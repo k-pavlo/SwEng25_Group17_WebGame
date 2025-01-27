@@ -1,0 +1,23 @@
+{
+  "name": "sweng25_group17_webgame",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.scss.tcd.ie/martindy/sweng25_group17_webgame.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "vite": "^6.0.11"
+  },
+  "dependencies": {
+    "pixi.js": "^8.7.2"
+  }
+}
