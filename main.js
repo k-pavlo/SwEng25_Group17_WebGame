@@ -21,12 +21,48 @@ import { Application, Graphics } from "pixi.js";
     });
     app.stage.addChild(rectangle);
 
-    const speed =3;
-    app.ticker.add(() =>{
-        rectangle.x += speed;
+    // const speed = 3;
+    // app.ticker.add(() =>{
+    //     rectangle.x += speed;
 
-        if(rectangle.x > app.screen.width){
-            rectangle.x =0;
+    //     if(rectangle.x > app.screen.width){
+    //         rectangle.x = 0;
+    //     }
+    // })
+    
+    
+
+    window.addEventListener("keydown", keysDown);
+    window.addEventListener("keyup", keysUp)
+    app.ticker.add(gameLoop);
+
+    let keys = {};
+
+    function keysDown(e){
+        keys[e.keyCode] = true;
+    }
+
+    function keysUp(e){
+        keys[e.keyCode] = false;
+    }
+
+    function gameLoop(){
+        // arrow left
+        if (keys["37"]){
+            rectangle.x -= 5;
         }
-    })
+        // arrow up
+        if (keys["38"]){
+            rectangle.y -= 5;
+        }
+        // arrow right
+        if (keys["39"]){
+            rectangle.x += 5;
+        }
+        // arrow down
+        if (keys["40"]){
+            rectangle.y += 5;
+        }
+    }
+
 })();
