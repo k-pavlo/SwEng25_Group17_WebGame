@@ -1,0 +1,81 @@
+# Node.js dependencies (if using a package manager like npm or yarn)
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build and output directories
+dist/
+build/
+out/
+.vite/
+.next/
+.vercel/
+.netlify/
+.temp/
+coverage/
+
+# WebGL asset processing/cache files
+*.glsl
+*.obj
+*.mtl
+*.fbx
+*.blend
+*.gltf
+*.glb
+*.bin
+.cache/
+.DS_Store
+Thumbs.db
+
+# Generated files from WebGL frameworks (if applicable)
+*.log
+*.temp
+*.bak
+*.map
+*.exe
+*.dll
+
+# Environment and system-specific files
+.env
+.env.local
+.env.development.local
+.env.production.local
+npm-debug.log*
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker-related ignores (if using containerization)
+docker-compose.override.yml
+.env.docker
+
+# Python virtual environment (if backend or preprocessing uses Python)
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VSCode & JetBrains IDE settings (optional)
+.vscode/
+*.iml
+.idea/
+*.sublime-*
+
+# Dependencies and generated files for WebGL frameworks
+public/libs/
+public/shaders/
+public/models/
+public/textures/
+public/scripts/
+*.cache/
+*.manifest
+
+# Logs and debugging
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+.pnp
+.pnp.js
