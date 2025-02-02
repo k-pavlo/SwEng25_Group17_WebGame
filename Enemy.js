@@ -1,24 +1,48 @@
 class Enemy{
-    
-    constructor(x, y, size, speedX, speedY){
-        this.x = x;
-        this.y = y;
+
+    constructor(size, speed){
         this.size = size;
-        this.speedX = speedX;
-        this.speedY = speedY;
+
+        // 0: left, 1: right, 2: top, 3: bottom
+        const spawnSide = Math.floor(Math.random() * 4);
+        switch(spawnSide){
+            case 0: // left
+                this.x = -1;
+                this.y = Math.random() * 2 - 1; // Random number between -1 and 1
+                this.speedX = speed;
+                this.speedY = (Math.random() - 0.5) * speed;
+                break;
+            case 1: // right
+                this.x = 1;
+                this.y = (Math.random() - 0.5) * speed;
+                this.speedX = -speed;
+                this.speedY = (Math.random() - 0.5) * speed;
+                break;
+            case 2: // top
+                this.x = Math.random() * 2 -1;
+                this.y = 1;
+                this.speedX = (Math.random() - 0.5) * speed;
+                this.speedY = -speed;
+                break;
+            case 3: // bottom
+                this.x = Math.random() * 2 - 1;
+                this.y = -1
+                this.speedX = (Math.random() - 0.5) * speed;
+                this.speedY = speed;
+                break;
+        }
+        this.isActive = true; // flag to track if enemy is active;
     }
 
     update(){
-        // Move enemy
+        // move enemy
         this.x += this.speedX;
         this.y += this.speedY;
-
-        // Bounce when reaching edges
-        if(this.x > 1 || this.x < -1) this.speedX *= -1;
-        if(this.y > 1 || this.y < -1) this.speedY *= -1;
+        // check if enemy is off-screen
+        if(this.x < -1.2 || this.x > 1.2 || this.y < -1.2 || this.y > 1.2){
+            this.isActive = false; // mark enemy inactive
+        }
     }
-
-
 }
 
 export default Enemy;

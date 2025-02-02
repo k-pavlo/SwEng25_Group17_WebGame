@@ -5,14 +5,28 @@ class EnemyRenderer {
         this.gl = gl;
         this.shaderProgram = shaderProgram;
 
-        // Create a sample enemy
-        this.enemy = new Enemy(0.0, 0.0, 0.1, 0.01, 0.01);
-        
+        this.enemy = null; // initialize with no enemy
+        this.vertexBuffer = null; // ensure buffer is reset when enemy respawns
+
+        // Create an enemy
+        this.spawnNewEnemy();
+           
         // Create buffer for rendering
-        this.vertexBuffer = this.createBuffer();
+       //this.vertexBuffer = this.createBuffer();
+    }
+
+    spawnNewEnemy(){
+        console.log("spawning new enemy")
+        this.enemy = new Enemy(0.1, 0.01);// adjust enemy size and speed
+        if(this.vertexBuffer){
+            this.gl.deleteBuffer(this.vertexBuffer);// delete old buffer to prevent memory leaks
+        }
+        this.vertexBuffer = this.createBuffer();// always recreate new buffer
     }
 
     createBuffer() {
+        console.log("creating buffer for new enemy");
+
         const gl = this.gl;
         const size = this.enemy.size;
 
@@ -30,12 +44,20 @@ class EnemyRenderer {
     }
 
     update() {
-        this.enemy.x = Math.round(this.enemy.x * 1000) / 1000; // Reduce precision issues
-        this.enemy.y = Math.round(this.enemy.y * 1000) / 1000;
+        console.log("update function is running");
+        console.log(`enemy position: x=${this.enemy.x}, y=${this.enemy.y}`);
+
+        if(!this.enemy) return; // prevent updates when enemy is missing
         this.enemy.update(); // Move enemy
+        // check if enemy moved out of bounds
+        if(this.enemy.x < -1.2 || this.enemy.x > 1.2 || this.enemy.y < -1.2 || this.enemy.y > 1.2){
+            console.log("enemy moved out, replace with new enemy");
+            this.spawnNewEnemy();
+        }
     }
 
     draw() {
+        if(!this.enemy) return; // prevent rendering if no enemy exists
         const gl = this.gl;
         
         // Get shader attributes
