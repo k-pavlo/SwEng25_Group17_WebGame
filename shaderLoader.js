@@ -31,6 +31,7 @@ async function setupShaders(gl) {
     gl.attachShader(shaderProgram, fragmentShader);
     gl.linkProgram(shaderProgram);
 
+    // check if the linking was successful
     if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
         console.error("Shader program linking error:", gl.getProgramInfoLog(shaderProgram));
         return null;

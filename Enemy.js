@@ -1,34 +1,34 @@
 class Enemy{
 
-    constructor(size, speed){
-        this.size = size;
+    constructor(speed){
+        //this.size = size;
 
         // 0: left, 1: right, 2: top, 3: bottom
         const spawnSide = Math.floor(Math.random() * 4);
         switch(spawnSide){
-            case 0: // left
-                this.x = -1;
+            case 0: // spawn from the left
+                this.x = -1; // start from the leftmost side of the screen
                 this.y = Math.random() * 2 - 1; // Random number between -1 and 1
-                this.speedX = speed;
-                this.speedY = (Math.random() - 0.5) * speed;
+                this.speedX = speed; // move right
+                this.speedY = (Math.random() - 0.5) * speed; // random vertical movement
                 break;
-            case 1: // right
-                this.x = 1;
+            case 1: // spawn from the right
+                this.x = 1; // start at the rightmost side of the screen
                 this.y = (Math.random() - 0.5) * speed;
-                this.speedX = -speed;
+                this.speedX = -speed; // move left
                 this.speedY = (Math.random() - 0.5) * speed;
                 break;
             case 2: // top
                 this.x = Math.random() * 2 -1;
-                this.y = 1;
-                this.speedX = (Math.random() - 0.5) * speed;
-                this.speedY = -speed;
+                this.y = 1; // start at the top of the screen
+                this.speedX = (Math.random() - 0.5) * speed; // random horizental movement
+                this.speedY = -speed; // move downward
                 break;
             case 3: // bottom
                 this.x = Math.random() * 2 - 1;
-                this.y = -1
+                this.y = -1 // start at the bottom of the screen
                 this.speedX = (Math.random() - 0.5) * speed;
-                this.speedY = speed;
+                this.speedY = speed; // move upward
                 break;
         }
         this.isActive = true; // flag to track if enemy is active;

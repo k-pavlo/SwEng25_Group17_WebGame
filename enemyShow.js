@@ -2,7 +2,7 @@ import Enemy from "./Enemy.js";
 
 class EnemyRenderer {
     constructor(gl, shaderProgram) {
-        this.gl = gl;
+        this.gl = gl; // store WebGL rendering context
         this.shaderProgram = shaderProgram;
 
         this.enemy = null; // initialize with no enemy
@@ -11,35 +11,39 @@ class EnemyRenderer {
         // Create an enemy
         this.spawnNewEnemy();
            
-        // Create buffer for rendering
-       //this.vertexBuffer = this.createBuffer();
     }
 
     spawnNewEnemy(){
         console.log("spawning new enemy")
-        this.enemy = new Enemy(0.1, 0.01);// adjust enemy size and speed
+        this.enemy = new Enemy(0.01);// adjust enemy speed
         if(this.vertexBuffer){
             this.gl.deleteBuffer(this.vertexBuffer);// delete old buffer to prevent memory leaks
         }
         this.vertexBuffer = this.createBuffer();// always recreate new buffer
     }
-
+    
+    // in WebGL, a buffer is a memory space on the GPU used to store data such as vertices, colors,
+    // texture coordinates, or normals. The GPU uses buffers to render graphics efficiently.
     createBuffer() {
         console.log("creating buffer for new enemy");
 
         const gl = this.gl;
-        const size = this.enemy.size;
-
-        const vertices = [
-            -size, -size, 
-             size, -size, 
-             size,  size,
-            -size,  size
-        ];
-
+        
+        // define a single point at (0,0) in normalized device coordinates (NDC)
+        const vertices = new Float32Array([0.0, 0.0]);
+        
+        // create a buffer object to store the vertex data
+        // think of it as an empty container where you will later store vertex positions
         const buffer = gl.createBuffer();
+
+        // binds the buffer object so WebGL knows which buffer to use
+        // al.ARRAY_BUFFER tells WebGL that this buffer will hold vertex attributes(e.g., positions, colors, etc.)
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+
+        // copies the vertices array(your point's position data) into the currently bound buffer
+        // gl.STATIC_DRAW -> data doesn't change often(faster performance)
+        // gl.DYNAMIC_DRAW -> data changes frequently(good for animations)
+        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
         return buffer;
     }
 
@@ -60,19 +64,24 @@ class EnemyRenderer {
         if(!this.enemy) return; // prevent rendering if no enemy exists
         const gl = this.gl;
         
-        // Get shader attributes
+        // Get shader attribute adn unform locations from the shader program
         const positionAttrib = gl.getAttribLocation(this.shaderProgram, "a_position");
         const translationUniform = gl.getUniformLocation(this.shaderProgram, "u_translation");
 
+        // enable the vertex attribute array for position
         gl.enableVertexAttribArray(positionAttrib);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
         gl.vertexAttribPointer(positionAttrib, 2, gl.FLOAT, false, 0, 0);
         
+        // activate the shader program
         gl.useProgram(this.shaderProgram);
+
         // Update enemy position
         gl.uniform2f(translationUniform, this.enemy.x, this.enemy.y);
 
-        gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);
+        console.log(`drawing enemy at x=${this.enemy.x}, y=${this.enemy.y}`);
+        console.log("executing draw call with gl.POINTS...");
+        gl.drawArrays(gl.POINTS, 0, 1);
     }
 }
 
