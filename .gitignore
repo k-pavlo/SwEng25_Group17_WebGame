@@ -16,7 +16,6 @@ out/
 coverage/
 
 # WebGL asset processing/cache files
-*.glsl
 *.obj
 *.mtl
 *.fbx
