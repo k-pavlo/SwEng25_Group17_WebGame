@@ -1,3 +1,10 @@
+import { projectile } from "./projectile.js";
+
+//CONSTANTS
+const projectileSpeed = 5;
+const projectileCooldown = 20;
+
+
 //implementation without libraries (no pixi.js)
 const canvas = document.getElementById("canvas");
 canvas.width = window.innerWidth;
@@ -86,9 +93,17 @@ let keys = {};
 window.addEventListener("keydown", (e) => keys[e.key] = true);
 window.addEventListener("keyup", (e) => keys[e.key] = false);
 
+let cursorPosition = { x: 0, y: 0 };
+window.addEventListener("mousemove", (e) => cursorPosition = { x: e.clientX, y: e.clientY });
+window.addEventListener("mousedown", (e) => keys["leftClick"] = true);
+window.addEventListener("mouseup", (e) => keys["leftClick"] = false);
+
 //movement variables
 let position = { x: 0, y: 0 };
 const speed = 5;
+
+let projectiles=[];
+let projectileCooldownTimer=0;
 
 //game loop
 function update() {
@@ -105,6 +120,19 @@ function update() {
     if (keys["w"]) position.y -= speed;
     if (keys["s"]) position.y += speed;
 
+    if(projectileCooldownTimer>0) projectileCooldownTimer--;
+    else{
+        if(keys[" "] || keys["leftClick"]) {
+            projectiles.push(new projectile(cursorPosition.x, cursorPosition.y));
+            projectileCooldownTimer=projectileCooldown;
+        }
+        for (let i = 0; i < projectiles.length; i++) {
+            if (projectiles[i].checkDeletable()) projectiles.splice(i, 1);
+        }
+    }
+
+
+
     draw();
     requestAnimationFrame(update);
 }
@@ -115,6 +143,11 @@ function draw() {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(translationUniform, position.x, position.y);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    for (let i = 0; i < projectiles.length; i++) {
+        projectiles[i].update(projectileSpeed);
+        projectiles[i].draw(gl, translationUniform);
+    }
 }
 
 //start game loop
