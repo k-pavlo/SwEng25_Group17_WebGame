@@ -78,3 +78,15 @@ yarn-debug.log
 yarn-error.log
 .pnp
 .pnp.js
+
+# Ignore dependency cruiser config file (optional)
+.dependency-cruiser.js
+
+# Ignore dependency graph output
+dependency_graph.png
+
+# Ignore other common generated files
+*.dot
+*.svg
+*.log
+
