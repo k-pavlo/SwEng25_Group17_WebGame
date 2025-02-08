@@ -8,26 +8,18 @@ class Enemy{
             case 0: // spawn from the left
                 this.x = -1; // start from the leftmost side of the screen
                 this.y = Math.random() * 2 - 1; // Random number between -1 and 1
-                //this.speedX = speed; // move right
-                //this.speedY = (Math.random() - 0.5) * speed; // random vertical movement
                 break;
             case 1: // spawn from the right
                 this.x = 1; // start at the rightmost side of the screen
                 this.y = (Math.random() * 2 - 1) * speed;
-                //this.speedX = -speed; // move left
-                //this.speedY = (Math.random() - 0.5) * speed;
                 break;
             case 2: // top
                 this.x = Math.random() * 2 -1;
                 this.y = 1; // start at the top of the screen
-                //this.speedX = (Math.random() - 0.5) * speed; // random horizental movement
-                //this.speedY = -speed; // move downward
                 break;
             case 3: // bottom
                 this.x = Math.random() * 2 - 1;
                 this.y = -1 // start at the bottom of the screen
-                //this.speedX = (Math.random() - 0.5) * speed;
-                //this.speedY = speed; // move upward
                 break;
         }
         this.speed = speed;
