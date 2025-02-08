@@ -11,6 +11,9 @@ async function main() {
         return;
     }
 
+    // Ensure the canvas resolution matches the CSS size
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
     // Adjust viewport to match canvas size
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 1); // Set background to black

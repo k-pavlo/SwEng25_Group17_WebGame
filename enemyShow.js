@@ -15,7 +15,7 @@ class EnemyRenderer {
 
     spawnNewEnemy(){
         console.log("spawning new enemy")
-        this.enemy = new Enemy(0.01);// adjust enemy speed
+        this.enemy = new Enemy(0.005);// adjust enemy speed
         if(this.vertexBuffer){
             this.gl.deleteBuffer(this.vertexBuffer);// delete old buffer to prevent memory leaks
         }
