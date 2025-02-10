@@ -1,8 +1,8 @@
-const canvas = document.getElementById('GFG');
+const bgcanvas = document.getElementById('GFG');
 
 // Resize the canvas to match window size
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+bgcanvas.width = window.innerWidth;
+bgcanvas.height = window.innerHeight;
 
 // Function to update the background position based on mouse position
 document.addEventListener('mousemove', (event) => {
@@ -14,5 +14,5 @@ document.addEventListener('mousemove', (event) => {
     const offsetY = (mouseY / window.innerHeight) * 100;
 
     // Set the background position to create a movement effect
-    canvas.style.backgroundPosition = `${offsetX}% ${offsetY}%';
+    bgcanvas.style.backgroundPosition = `${offsetX}% ${offsetY}%`;
 });
