@@ -6,11 +6,23 @@
     <title>Custom WebGL Game</title>   
     <style>
        body { margin: 0; overflow: hidden; }
-       canvas { display: block; }
+       #GFG {
+            width: 100%;
+            height: 100vh;
+            margin: auto;
+            background-image: url(
+'file:///C:/Users/livmo/Downloads/DALL%C2%B7E%202025-02-10%2016.35.17%20-%20A%20close-up%20top-down%20cartoonish%20terrain%20background%20for%20a%20video%20game,%20similar%20to%20Survivor.io.%20The%20scene%20is%20a%20zoomed-in%20view%20showing%20grassy%20patches,%20dirt.webp');
+            background-size: cover;
+            background-repeat: no-repeat;
+            transition: background-position 0.1s ease;
+        }
+       /* canvas { display: block; } */
     </style>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
+    <canvas id="GFG"></canvas>
+    <script src="playerscreen.js"></script>
     <script src="game.js"></script>
+
 </body>
 </html>
