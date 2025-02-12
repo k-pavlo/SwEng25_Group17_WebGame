@@ -1,0 +1,6 @@
+lint:
+  stage: lint
+  image: node:18
+  script:
+    - npm install
+    - npx eslint src/
