@@ -16,10 +16,10 @@ function compileShader(gl, source, type) {
     return shader;
 }
 
-async function setupShaders(gl) {
+async function setupShaders(gl, vertexShaderPath, fragmentShaderPath) {
     // Load shader sources from files
-    const vertexShaderSource = await loadShaderFile("/shaders/vertexShader.glsl");
-    const fragmentShaderSource = await loadShaderFile("/shaders/fragmentShader.glsl");
+    const vertexShaderSource = await loadShaderFile(vertexShaderPath);
+    const fragmentShaderSource = await loadShaderFile(fragmentShaderPath);
 
     // Compile shaders
     const vertexShader = compileShader(gl, vertexShaderSource, gl.VERTEX_SHADER);

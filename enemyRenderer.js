@@ -17,16 +17,16 @@ class EnemyRenderer {
     spawnNewEnemy(){
         const enemy = new Enemy(0.005);
         //if(this.enemies.length < MAX_ENEMIES){
-            console.log(`Spawning new enemy at x=${enemy.x}, y=${enemy.y}`);
+            // console.log(`Spawning new enemy at x=${enemy.x}, y=${enemy.y}`);
             this.enemies.push(enemy);
-            console.log(`Total enemies after spawn: ${this.enemies.length}`);
+            // console.log(`Total enemies after spawn: ${this.enemies.length}`);
         //}
     }
     
     // in WebGL, a buffer is a memory space on the GPU used to store data such as vertices, colors,
     // texture coordinates, or normals. The GPU uses buffers to render graphics efficiently.
     createBuffer() {
-        console.log("creating buffer for new enemy");
+        // console.log("creating buffer for new enemy");
 
         const gl = this.gl;
         
@@ -49,16 +49,16 @@ class EnemyRenderer {
     }
 
     update() {
-        console.log("update function is running");
-        console.log(`Total enemies at start of update: ${this.enemies.length}`);
+        // console.log("update function is running");
+        // console.log(`Total enemies at start of update: ${this.enemies.length}`);
 
         if(this.enemies.length === 0){
-            console.log("Enemy list is empty during update!");
+            // console.log("Enemy list is empty during update!");
         }
 
         this.enemies.forEach(enemy => {
             enemy.update();
-            console.log(`Enemy position before removal check: x=${enemy.x}, y=${enemy.y}`);
+            // console.log(`Enemy position before removal check: x=${enemy.x}, y=${enemy.y}`);
         });
 
         const beforeRemoval = this.enemies.length;
@@ -66,11 +66,11 @@ class EnemyRenderer {
         this.enemies = this.enemies.filter(enemy => enemy.isActive);
         const afterRemoval = this.enemies.length;
 
-        console.log(`Enemies before removal: ${beforeRemoval}, after removal: ${afterRemoval}`);
+        // console.log(`Enemies before removal: ${beforeRemoval}, after removal: ${afterRemoval}`);
 
         while(this.enemies.length < MAX_ENEMIES){
             this.spawnNewEnemy();
-            console.log(`Enemy spawned, total: ${this.enemies.length}`);
+            // console.log(`Enemy spawned, total: ${this.enemies.length}`);
         }
 
 
@@ -78,18 +78,18 @@ class EnemyRenderer {
         // this.enemy.update(); // Move enemy
         // // check if enemy moved out of bounds
         // if(this.enemy.x < -1.2 || this.enemy.x > 1.2 || this.enemy.y < -1.2 || this.enemy.y > 1.2){
-        //     console.log("enemy moved out, replace with new enemy");
+        //     // console.log("enemy moved out, replace with new enemy");
         //     this.spawnNewEnemy();
         // }
     }
 
     draw() {
-        console.log("Executing draw function...");
-        console.log("Enemies array before draw check:", this.enemies);
-        console.log(`Total enemies before draw: ${this.enemies.length}`);
+        // console.log("Executing draw function...");
+        // console.log("Enemies array before draw check:", this.enemies);
+        // console.log(`Total enemies before draw: ${this.enemies.length}`);
 
         if(!this.enemies.length === 0){
-            console.log("No enemies to draw!");
+            // console.log("No enemies to draw!");
             return;
         }
         const gl = this.gl;
@@ -98,7 +98,7 @@ class EnemyRenderer {
         const positionAttrib = gl.getAttribLocation(this.shaderProgram, "a_position");
         const translationUniform = gl.getUniformLocation(this.shaderProgram, "u_translation");
 
-        console.log("Drawing enemies...");
+        // console.log("Drawing enemies...");
 
         // enable the vertex attribute array for position
         gl.enableVertexAttribArray(positionAttrib);
@@ -113,7 +113,7 @@ class EnemyRenderer {
             gl.uniform2f(translationUniform, enemy.x, enemy.y);
             gl.drawArrays(gl.POINTS, 0, 1);
         });
-        console.log(`Rnendering ${this.enemies.length} enemies...`);
+        // console.log(`Rnendering ${this.enemies.length} enemies...`);
     }
 }
 
