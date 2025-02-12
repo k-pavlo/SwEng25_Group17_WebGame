@@ -113,7 +113,7 @@ class EnemyRenderer {
             gl.uniform2f(translationUniform, enemy.x, enemy.y);
             gl.drawArrays(gl.POINTS, 0, 1);
         });
-        // console.log(`Rnendering ${this.enemies.length} enemies...`);
+        // console.log(`Rendering ${this.enemies.length} enemies...`);
     }
 }
 
