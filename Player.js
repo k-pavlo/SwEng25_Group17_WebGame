@@ -75,4 +75,8 @@ class Player {
         // Draw the player
         gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
+
+    getPosition() {
+        return this.position;
+    }
 }
