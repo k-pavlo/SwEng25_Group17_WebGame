@@ -41,13 +41,13 @@ class Player {
 
         // Update the buffer with the new position
         const newVertices = new Float32Array([
-            this.position.x, this.position.y, // bottom left
-            this.position.x + 200, this.position.y, // bottom right
-            this.position.x, this.position.y + 200, // top left
+            this.position.x - 100, this.position.y - 100, // bottom left
+            this.position.x + 100, this.position.y - 100, // bottom right
+            this.position.x - 100, this.position.y + 100, // top left
 
-            this.position.x, this.position.y + 200, // top left
-            this.position.x + 200, this.position.y, // bottom right
-            this.position.x + 200, this.position.y + 200 // top right
+            this.position.x - 100, this.position.y + 100, // top left
+            this.position.x + 100, this.position.y - 100, // bottom right
+            this.position.x + 100, this.position.y + 100 // top right
         ]);
 
         this.positionAttribute = gl.getAttribLocation(this.program, "a_position");

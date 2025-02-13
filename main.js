@@ -16,6 +16,8 @@ async function main() {
     //console.log("starting main function...");
     // Get canvas element
     const canvas = document.getElementById("canvas");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
     const gl = canvas.getContext("webgl");
 
     
@@ -61,7 +63,7 @@ async function main() {
     // console.log("enemy renderer created:", enemyRenderer);
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, 250, 150, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
+    const player = new Player(gl, playerShaderProgram, canvas.width / 4, canvas.height / 4, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
 
 
     function update() {
