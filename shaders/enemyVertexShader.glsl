@@ -1,4 +1,4 @@
-precision highp float;
+precision mediump float;
 
 // attribute: a per-vertex input variable (provided from the vertex buffer)
 // 'a_position' holds the 2D position of the vertex 
@@ -13,7 +13,7 @@ uniform vec2 u_translation;
 void main() {
 
     // gl_PointSize defines the size of the point primitive in pixels
-    gl_PointSize = 10.0; // each point will be 8x8 pixels on the screen
+    gl_PointSize = 40.0; // each point will be 40 X 40 pixels on the screen
 
     // compute the final position of the vertex in clip space
     // the input 'a_position' is shifted by 'u_translation' before being assigned to gl_Position

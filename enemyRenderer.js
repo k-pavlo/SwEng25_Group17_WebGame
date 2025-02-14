@@ -1,10 +1,12 @@
 import Enemy from "./Enemy.js";
 
-const MAX_ENEMIES = 10;
+const MAX_ENEMIES = 2;
 class EnemyRenderer {
-    constructor(gl, shaderProgram) {
+    constructor(gl, shaderProgram, player, canvas) {
         this.gl = gl; // store WebGL rendering context
         this.shaderProgram = shaderProgram;
+        this.player = player;
+        this.canvas = canvas;
         this.enemies = []; // enemies array
         this.vertexBuffer = this.createBuffer(); // Create a reusable buffer
 
@@ -15,7 +17,7 @@ class EnemyRenderer {
     }
 
     spawnNewEnemy(){
-        const enemy = new Enemy(0.005);
+        const enemy = new Enemy(0.005, this.player, canvas);
         //if(this.enemies.length < MAX_ENEMIES){
             // console.log(`Spawning new enemy at x=${enemy.x}, y=${enemy.y}`);
             this.enemies.push(enemy);
@@ -73,14 +75,6 @@ class EnemyRenderer {
             // console.log(`Enemy spawned, total: ${this.enemies.length}`);
         }
 
-
-        // if(!this.enemy) return; // prevent updates when enemy is missing
-        // this.enemy.update(); // Move enemy
-        // // check if enemy moved out of bounds
-        // if(this.enemy.x < -1.2 || this.enemy.x > 1.2 || this.enemy.y < -1.2 || this.enemy.y > 1.2){
-        //     // console.log("enemy moved out, replace with new enemy");
-        //     this.spawnNewEnemy();
-        // }
     }
 
     draw() {

@@ -9,16 +9,12 @@ const projectileSpeed = 5;
 const projectileCooldown = 20;
 
 async function main() {
-    let cursorPosition = { x: 0, y: 0 };
-    
-    
+    let cursorPosition = { x: 0, y: 0 };   
 
     //console.log("starting main function...");
     // Get canvas element
     const canvas = document.getElementById("canvas");
-    const gl = canvas.getContext("webgl");
-
-    
+    const gl = canvas.getContext("webgl");   
 
     if (!gl) {
         console.error("WebGL not supported");
@@ -55,43 +51,78 @@ async function main() {
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
     
-    // Create enemy renderer
-    // console.log("creating enemy renderer...");
-    const enemyRenderer = new EnemyRenderer(gl, enemyShaderProgram);
-    // console.log("enemy renderer created:", enemyRenderer);
-
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 250, 150, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
+    // Create enemy renderer
+    // console.log("creating enemy renderer...");
+    const enemyRenderer = new EnemyRenderer(gl, enemyShaderProgram, player, canvas);
+    // console.log("enemy renderer created:", enemyRenderer);
+
+ 
 
     // enemy-player collision detection 
     function checkCollision(player, enemies, canvas) {
         const playerPos = player.getPosition();
-        const playerWidth = 200;
-        const playerHeight = 200;
+        const playerSize = 200;
+
+         // Convert player position to NDC
+        const playerHalfSizeX = (playerSize / canvas.width) * 2 / 2;
+        const playerHalfSizeY = (playerSize / canvas.height) * 2 / 2;
 
         // Convert player position and size to Normalized Device Coordinates (NDC)
+        // const playerLeft = (playerPos.x / canvas.width) * 2 - 1;
+        // const playerRight = ((playerPos.x + playerSize) / canvas.width) * 2 - 1;
+        // const playerTop = 1 - (playerPos.y / canvas.height) * 2; 
+        // const playerBottom = 1 - ((playerPos.y + playerSize) / canvas.height) * 2;
+
         const playerLeft = (playerPos.x / canvas.width) * 2 - 1;
-        const playerRight = ((playerPos.x + playerWidth) / canvas.width) * 2 - 1;
-        const playerTop = 1 - (playerPos.y / canvas.height) * 2; 
-        const playerBottom = 1 - ((playerPos.y + playerHeight) / canvas.height) * 2;
+        const playerRight = playerLeft + playerHalfSizeX * 2;
+        const playerBottom = 1 - (playerPos.y / canvas.height) * 2;
+        const playerTop = playerBottom + playerHalfSizeY * 2;
 
         console.log(`Player Bounds: Left=${playerLeft}, Right=${playerRight}, Bottom=${playerBottom}, Top=${playerTop}`);
 
         for(let enemy of enemies){
-            console.log(`Checking enemy at x=${enemy.x}, y=${enemy.y}`);
-            if(enemy.x >= playerLeft &&
-                enemy.x <= playerRight &&
-                enemy.y <= playerTop &&
-                enemy.y >= playerBottom
-            ){
+            console.log(`Checking enemy at x=${enemy.x}, y=${enemy.y}, size=${enemy.size}`);
+
+                   // Scale enemy size properly in NDC
+            const enemyHalfSizeX = (enemy.size * canvas.width) / 2;  
+            const enemyHalfSizeY = (enemy.size * canvas.height) / 2;
+
+            const enemyLeft = (enemy.x * canvas.width - enemyHalfSizeX) / canvas.width * 2;
+            const enemyRight = (enemy.x * canvas.width + enemyHalfSizeX) / canvas.width * 2;
+            const enemyBottom = (enemy.y * canvas.height - enemyHalfSizeY) / canvas.height * 2;
+            const enemyTop = (enemy.y * canvas.height + enemyHalfSizeY) / canvas.height * 2;
+
+        // Reduce enemy size for more precise collision detection
+        // const halfSizeX = (enemy.size / canvas.width) * 4.0; // Scale down
+        // const halfSizeY = (enemy.size / canvas.height) * 4.0; // Scale down
+
+            // const halfSize = enemy.size / 2;
+
+            // // Compute actual bounding box of the enemy
+            // const enemyLeft = enemy.x - halfSize;
+            // const enemyRight = enemy.x + halfSize;
+            // const enemyBottom = enemy.y - halfSize;
+            // const enemyTop = enemy.y + halfSize;
+
+             console.log(`Comparing Enemy and Player Bounds:
+                Enemy: Left=${enemyLeft}, Right=${enemyRight}, Top=${enemyTop}, Bottom=${enemyBottom}
+                Player: Left=${playerLeft}, Right=${playerRight}, Top=${playerTop}, Bottom=${playerBottom}`);         
+
+            if (
+                enemyRight > playerLeft &&
+                enemyLeft < playerRight &&
+                enemyTop > playerBottom &&
+                enemyBottom < playerTop
+            ) {
                 console.log("Collision detected!");
                 return true;
             }
+            
         }
         return false;
     }
-
-
 
     function update() {
         // console.log("Render function is running");
