@@ -83,7 +83,8 @@ class EnemyRenderer {
         // }
     }
 
-    draw() {
+    draw(playerOffset) {
+        const playerOffsetAsADecimalOfTheWholeScreen = {x:playerOffset.x/canvas.width, y:playerOffset.y/canvas.height};
         // console.log("Executing draw function...");
         // console.log("Enemies array before draw check:", this.enemies);
         // console.log(`Total enemies before draw: ${this.enemies.length}`);
@@ -110,7 +111,7 @@ class EnemyRenderer {
 
         // Update enemy position
         this.enemies.forEach(enemy => {
-            gl.uniform2f(translationUniform, enemy.x, enemy.y);
+            gl.uniform2f(translationUniform, enemy.x-playerOffsetAsADecimalOfTheWholeScreen.x, enemy.y+playerOffsetAsADecimalOfTheWholeScreen.y);
             gl.drawArrays(gl.POINTS, 0, 1);
         });
         // console.log(`Rendering ${this.enemies.length} enemies...`);

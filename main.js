@@ -72,7 +72,7 @@ async function main() {
 
         enemyRenderer.update(); // Update enemy position
         // console.log("Calling draw()...");
-        enemyRenderer.draw(); // Render enemy
+        enemyRenderer.draw(player.getOffset()); // Render enemy
         player.update(keys);
         player.draw();
         if(projectileCooldownTimer>0){
