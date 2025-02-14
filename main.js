@@ -51,7 +51,7 @@ async function main() {
 
     //user input management
     let keys = {};
-    window.addEventListener("mousemove", (e) => cursorPosition = { x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", (e) => cursorPosition = { x: e.clientX/2, y: e.clientY/2 });
     window.addEventListener("mousedown", (e) => keys["leftClick"] = true);
     window.addEventListener("mouseup", (e) => keys["leftClick"] = false);
     window.addEventListener("keydown", (e) => keys[e.key] = true);
@@ -89,7 +89,7 @@ async function main() {
         }
         for (let i = 0; i < projectiles.length; i++) {
             projectiles[i].update(projectileSpeed);
-            projectiles[i].draw();
+            projectiles[i].draw(player.getOffset());
         }
     
 

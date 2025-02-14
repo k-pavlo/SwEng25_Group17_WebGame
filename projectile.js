@@ -1,9 +1,10 @@
 export class projectile{
-    constructor(gl, program, cursorPosition, playerPosition,color){
+    constructor(gl, program, cursorPosition, playerMapPosition,color){
         this.gl = gl;
         this.program = program;
-        this.position={x:playerPosition.x, y:playerPosition.y};
-        this.angle = Math.atan2(this.position.y-cursorPosition.y+playerPosition.y, this.position.x - cursorPosition.x+playerPosition.x);
+        this.mapPosition={x:playerMapPosition.x, y:playerMapPosition.y};
+        this.visualPosition={x:canvas.width/4, y:canvas.height/4};
+        this.angle = Math.atan2(this.visualPosition.y-cursorPosition.y, this.visualPosition.x - cursorPosition.x);
         this.color=color;
         this.buffer = gl.createBuffer();
         this.vertices = new Float32Array([
@@ -28,8 +29,8 @@ export class projectile{
     }
 
     update(projectileSpeed){
-        this.position.x -= Math.cos(this.angle) * projectileSpeed;
-        this.position.y -= Math.sin(this.angle) * projectileSpeed;
+        this.mapPosition.x -= Math.cos(this.angle) * projectileSpeed;
+        this.mapPosition.y -= Math.sin(this.angle) * projectileSpeed;
     }
 
 
@@ -38,28 +39,28 @@ export class projectile{
         gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
-    draw(){
+    draw(playerOffset){
         const gl = this.gl;
-
+        this.visualPosition = {x:-playerOffset.x+this.mapPosition.x, y:-playerOffset.y+this.mapPosition.y};
         // Update the buffer with the new position
         const newVertices = new Float32Array([
-            this.position.x - 50, this.position.y - 50, // bottom left
-            this.position.x + 50, this.position.y - 50, // bottom right
-            this.position.x - 50, this.position.y + 50, // top left
+            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
 
-            this.position.x - 50, this.position.y + 50, // top left
-            this.position.x + 50, this.position.y - 50, // bottom right
-            this.position.x + 50, this.position.y + 50 // top right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
+            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
         ]);
 
-        this.positionAttribute = gl.getAttribLocation(this.program, "a_position");
+        this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
         this.colorUniform = gl.getUniformLocation(this.program, "u_color");
         
-        gl.enableVertexAttribArray(this.positionAttribute);
+        gl.enableVertexAttribArray(this.mapPositionAttribute);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-        gl.vertexAttribPointer(this.positionAttribute, 2, gl.FLOAT, false, 0, 0);
+        gl.vertexAttribPointer(this.mapPositionAttribute, 2, gl.FLOAT, false, 0, 0);
 
         gl.useProgram(this.program);
 
@@ -72,15 +73,15 @@ export class projectile{
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
-        gl.uniform2f(this.translationUniform, this.position.x, this.position.y);
+        gl.uniform2f(this.translationUniform, this.visualPosition.x, this.visualPosition.y);
         
         // Draw the player
         gl.drawArrays(gl.TRIANGLES, 0, 6);
-        console.log("Projectile drawn at" + this.position.x + "," + this.position.y);
+        console.log("Projectile drawn at" + this.visualPosition.x + "," + this.visualPosition.y);
     }
 
     checkDeletable(){
-        if(this.position.x<-canvas.width || this.position.x>canvas.width || this.position.y<-canvas.height || this.position.y>canvas.height) return true;
+        if(this.visualPosition.x<-canvas.width || this.visualPosition.x>canvas.width || this.visualPosition.y<-canvas.height || this.visualPosition.y>canvas.height) return true;
         else return false;
     }
 }

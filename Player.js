@@ -8,13 +8,13 @@ class Player {
         this.color = color;
         this.buffer = gl.createBuffer();
         this.vertices = new Float32Array([
-            400, 400,  // bottom left
-            600, 400,  // bottom right
-            400, 600,  // top left
+            this.position.x - 100, this.position.y - 100, // bottom left
+            this.position.x + 100, this.position.y - 100, // bottom right
+            this.position.x - 100, this.position.y + 100, // top left
 
-            400, 600,  // top left
-            600, 400,  // bottom right
-            600, 600   // top right
+            this.position.x - 100, this.position.y + 100, // top left
+            this.position.x + 100, this.position.y - 100, // bottom right
+            this.position.x + 100, this.position.y + 100 // top right
         ]);
 
         
@@ -39,16 +39,6 @@ class Player {
     draw() {
         const gl = this.gl;
 
-        // Update the buffer with the new position
-        const newVertices = new Float32Array([
-            this.position.x - 100, this.position.y - 100, // bottom left
-            this.position.x + 100, this.position.y - 100, // bottom right
-            this.position.x - 100, this.position.y + 100, // top left
-
-            this.position.x - 100, this.position.y + 100, // top left
-            this.position.x + 100, this.position.y - 100, // bottom right
-            this.position.x + 100, this.position.y + 100 // top right
-        ]);
 
         this.positionAttribute = gl.getAttribLocation(this.program, "a_position");
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
@@ -63,14 +53,14 @@ class Player {
 
         // Update the buffer data
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, newVertices, gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
 
         // Set the color of the player
         gl.uniform4f(this.colorUniform, ...this.color);
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
-        gl.uniform2f(this.translationUniform, this.position.x, this.position.y);
+        gl.uniform2f(this.translationUniform, canvas.width/4, canvas.height/4);
         
         // Draw the player
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -78,5 +68,9 @@ class Player {
 
     getPosition() {
         return this.position;
+    }
+
+    getOffset(){
+        return({x:this.position.x-canvas.width/4, y:this.position.y-canvas.height/4});
     }
 }
