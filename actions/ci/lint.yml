@@ -4,3 +4,5 @@ lint:
   script:
     - npm install
     - npx eslint src/
+  rules:
+    - if: "$CI_PIPELINE_SOURCE == 'push'"
