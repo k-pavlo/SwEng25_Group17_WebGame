@@ -3,6 +3,6 @@ lint:
   image: node:18
   script:
     - npm install
-    - npx eslint src/
+    - npx eslint
   rules:
     - if: "$CI_PIPELINE_SOURCE == 'push'"
