@@ -1,50 +1,139 @@
-class Enemy{
+const REROUTETIMER=20;
+export class Enemy{
 
-    constructor(speed){
-
+    constructor(gl, program, speed, playerPosition, color){
+        this.gl=gl;
+        this.program = program;
+        this.color=color;
+        this.rerouteCounter=0;
+        this.mapPosition = { x: 0, y: 0 };
         // 0: left, 1: right, 2: top, 3: bottom
-        const spawnSide = Math.floor(Math.random() * 4);
+        let spawnSide = Math.floor(Math.random() * 4);
         switch(spawnSide){
             case 0: // spawn from the left
-                this.x = -1; // start from the leftmost side of the screen
-                this.y = Math.random() * 2 - 1; // Random number between -1 and 1
+                this.mapPosition.x = playerPosition.x - canvas.width/4; // start from the leftmost side of the screen
+                this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4; // Random number between -1 and 1
                 break;
             case 1: // spawn from the right
-                this.x = 1; // start at the rightmost side of the screen
-                this.y = (Math.random() * 2 - 1) * speed;
+                this.mapPosition.x = playerPosition.x + canvas.width/4; // start at the rightmost side of the screen
+                this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4;
                 break;
             case 2: // top
-                this.x = Math.random() * 2 -1;
-                this.y = 1; // start at the top of the screen
+                this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
+                this.mapPosition.y = playerPosition.y + canvas.height/4; // start at the top of the screen
                 break;
             case 3: // bottom
-                this.x = Math.random() * 2 - 1;
-                this.y = -1 // start at the bottom of the screen
+                this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
+                this.mapPosition.y = playerPosition.y -canvas.height/4 // start at the bottom of the screen
                 break;
         }
+        this.visualPosition = {
+            x:-playerPosition.x+this.mapPosition.x+canvas.width/4, 
+            y:+playerPosition.y-this.mapPosition.y+canvas.height/4
+        };
+        
+
+
         this.speed = speed;
         this.isActive = true; // flag to track if enemy is active;
-
         // compute direction vector towards (0,0)
-        let dx = 0 - this.x;
-        let dy = 0 - this.y;
+        let dx = playerPosition.x-this.mapPosition.x;
+        let dy = playerPosition.y-this.mapPosition.y;
         let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
 
         // normalize the direction vector
         this.speedX = (dx / distanceToCenter) * this.speed;
         this.speedY = (dy / distanceToCenter) * this.speed;
+
+        this.buffer = gl.createBuffer();
+        this.vertices = new Float32Array([
+            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
+            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
+        ]);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
     }
 
-    update(){
-        // move enemy
-        this.x += this.speedX;
-        this.y += this.speedY;
-        
+    recalculateDirection(cameraOffset){
+        //WIP
+    }
+
+    update(playerPosition){
+        if(this.rerouteCounter>0){
+            this.rerouteCounter--;
+        }
+        else{
+            this.rerouteCounter=REROUTETIMER;
+            // compute direction vector towards (0,0)
+            let dx = playerPosition.x-this.mapPosition.x;
+            let dy = playerPosition.y-this.mapPosition.y;
+            let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
+
+            // normalize the direction vector
+            this.speedX = (dx / distanceToCenter) * this.speed;
+            this.speedY = (dy / distanceToCenter) * this.speed;
+            }
+            this.mapPosition.x += this.speedX;
+            this.mapPosition.y += this.speedY;
+
         // check if enemy is off-screen
-        if(this.x < -1.2 || this.x > 1.2 || this.y < -1.2 || this.y > 1.2){
+        if(this.visualPosition.x < -1.2 || this.visualPosition.x > 1.2 || this.visualPosition.y < -1.2 || this.visualPosition.y > 1.2){
             this.isActive = false; // mark enemy inactive
         }
     }
-}
 
-export default Enemy;
+    detectCollision(collisionRange){
+        if(this.mapPosition.x<collisionRange.maxX && this.mapPosition.x>collisionRange.minX && this.mapPosition.y<collisionRange.maxY && this.mapPosition.y>collisionRange.minY){
+            this.isActive = false;
+        }
+    }
+
+    draw(playerOffset){
+        const gl = this.gl;
+        this.visualPosition = {
+            x:-playerOffset.x+this.mapPosition.x+canvas.width/4, 
+            y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
+        // Update the buffer with the new position
+        const newVertices = new Float32Array([
+            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
+            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
+        ]);
+
+        this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
+        this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
+        this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
+        this.colorUniform = gl.getUniformLocation(this.program, "u_color");
+        
+        gl.enableVertexAttribArray(this.mapPositionAttribute);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.vertexAttribPointer(this.mapPositionAttribute, 2, gl.FLOAT, false, 0, 0);
+
+        gl.useProgram(this.program);
+
+        // Update the buffer data
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, newVertices, gl.STATIC_DRAW);
+
+        // Set the color of the player
+        gl.uniform4f(this.colorUniform, ...this.color);
+        // Set the resolution of the player
+        gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
+        // Set the translation (position) of the player
+        gl.uniform2f(this.translationUniform, this.visualPosition.x, this.visualPosition.y);
+        
+        // Draw the player
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    }
+}

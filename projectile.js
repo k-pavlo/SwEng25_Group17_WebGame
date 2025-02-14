@@ -22,26 +22,17 @@ export class projectile{
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
     }
 
-    drawOLD2(){
-        this.gl.uniform2f(this.translationUniform, this.x, this.y);
-        this.gl.drawArrays(this.gl.TRIANGLES, 0, 6);
-
-    }
 
     update(projectileSpeed){
         this.mapPosition.x -= Math.cos(this.angle) * projectileSpeed;
-        this.mapPosition.y -= Math.sin(this.angle) * projectileSpeed;
-    }
-
-
-    drawOLD(gl, translationUniform){
-        gl.uniform2f(translationUniform, this.x, this.y);
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        this.mapPosition.y += Math.sin(this.angle) * projectileSpeed;
     }
 
     draw(playerOffset){
         const gl = this.gl;
-        this.visualPosition = {x:-playerOffset.x+this.mapPosition.x, y:-playerOffset.y+this.mapPosition.y};
+        this.visualPosition = {
+            x:-playerOffset.x+this.mapPosition.x+canvas.width/4, 
+            y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
         // Update the buffer with the new position
         const newVertices = new Float32Array([
             this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
@@ -77,11 +68,20 @@ export class projectile{
         
         // Draw the player
         gl.drawArrays(gl.TRIANGLES, 0, 6);
-        console.log("Projectile drawn at" + this.visualPosition.x + "," + this.visualPosition.y);
+        
     }
 
     checkDeletable(){
-        if(this.visualPosition.x<-canvas.width || this.visualPosition.x>canvas.width || this.visualPosition.y<-canvas.height || this.visualPosition.y>canvas.height) return true;
+        if(this.visualPosition.x<0 || this.visualPosition.x>canvas.width/2 || this.visualPosition.y<0 || this.visualPosition.y>canvas.height/2) return true;
         else return false;
+    }
+
+    getRange(){
+        return({
+            "minX":this.mapPosition.x-50,
+            "maxX":this.mapPosition.x+50,
+            "minY":this.mapPosition.y-50,
+            "maxY":this.mapPosition.y+50
+        })
     }
 }

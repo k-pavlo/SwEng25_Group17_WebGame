@@ -1,12 +1,14 @@
 import { setupShaders } from "./shaderLoader.js";
-import EnemyRenderer from "./enemyRenderer.js";
+import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
-import { setupProjectileShaders } from "./projectileRenderer.js";
 
 
 //CONSTANTS
 const projectileSpeed = 5;
 const projectileCooldown = 20;
+
+const MAX_ENEMIES = 100;
+const ENEMY_SPEED = 2;
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };
@@ -29,7 +31,8 @@ async function main() {
 
     let projectileCooldownTimer=0;
     let projectiles=[];
-    const projectileRendering = setupProjectileShaders(gl);
+
+    let enemies=[];
 
     // Ensure the canvas resolution matches the CSS size
     canvas.width = canvas.clientWidth;
@@ -48,6 +51,9 @@ async function main() {
 
     const projectileShaderProgram = await setupShaders(gl, "/shaders/projectileVertexShader.glsl", "/shaders/projectileFragmentShader.glsl");
     if (!projectileShaderProgram) return;
+    
+    const EnemyShaderProgram = await setupShaders(gl, "/shaders/enemyVertexShader.glsl", "/shaders/enemyFragmentShader.glsl");
+    if (!EnemyShaderProgram) return;
 
     //user input management
     let keys = {};
@@ -59,7 +65,7 @@ async function main() {
     
     // Create enemy renderer
     // console.log("creating enemy renderer...");
-    const enemyRenderer = new EnemyRenderer(gl, enemyShaderProgram);
+    //const enemyRenderer = new EnemyRenderer(gl, enemyShaderProgram);
     // console.log("enemy renderer created:", enemyRenderer);
 
     // Create Player Object
@@ -70,9 +76,16 @@ async function main() {
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
 
-        enemyRenderer.update(); // Update enemy position
+        for (let i = 0; i < enemies.length; i++) {
+            enemies[i].update(player.getPosition());
+            enemies[i].draw(player.getOffset());
+        }
+
+        while(enemies.length < MAX_ENEMIES){
+            enemies.push(new Enemy(gl, EnemyShaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0]));
+        }
+        //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
-        enemyRenderer.draw(player.getOffset()); // Render enemy
         player.update(keys);
         player.draw();
         if(projectileCooldownTimer>0){

@@ -3,19 +3,21 @@ class Player {
     constructor(gl, program, x, y, speed, color) {
         this.gl = gl;
         this.program = program;
-        this.position = { x, y };
+        this.mapPosition = { x: 0, y: 0 };
         this.speed = speed;
         this.color = color;
         this.buffer = gl.createBuffer();
         this.vertices = new Float32Array([
-            this.position.x - 100, this.position.y - 100, // bottom left
-            this.position.x + 100, this.position.y - 100, // bottom right
-            this.position.x - 100, this.position.y + 100, // top left
+            this.mapPosition.x - 100, this.mapPosition.y - 100, // bottom left
+            this.mapPosition.x + 100, this.mapPosition.y - 100, // bottom right
+            this.mapPosition.x - 100, this.mapPosition.y + 100, // top left
 
-            this.position.x - 100, this.position.y + 100, // top left
-            this.position.x + 100, this.position.y - 100, // bottom right
-            this.position.x + 100, this.position.y + 100 // top right
+            this.mapPosition.x - 100, this.mapPosition.y + 100, // top left
+            this.mapPosition.x + 100, this.mapPosition.y - 100, // bottom right
+            this.mapPosition.x + 100, this.mapPosition.y + 100 // top right
         ]);
+
+        this.visualPosition={x:this.mapPosition.x+canvas.width/4, y:this.mapPosition.y+canvas.height/4};
 
         
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -24,19 +26,22 @@ class Player {
 
     update(keys) {
         //arrow key system
-        if (keys["ArrowLeft"]) this.position.x -= this.speed;
-        if (keys["ArrowRight"]) this.position.x += this.speed;
-        if (keys["ArrowUp"]) this.position.y -= this.speed;
-        if (keys["ArrowDown"]) this.position.y += this.speed;
+        if (keys["ArrowLeft"]) this.mapPosition.x -= this.speed;
+        if (keys["ArrowRight"]) this.mapPosition.x += this.speed;
+        if (keys["ArrowUp"]) this.mapPosition.y += this.speed;
+        if (keys["ArrowDown"]) this.mapPosition.y -= this.speed;
 
         //WASD system
-        if (keys["a"]) this.position.x -= this.speed;
-        if (keys["d"]) this.position.x += this.speed;
-        if (keys["w"]) this.position.y -= this.speed;
-        if (keys["s"]) this.position.y += this.speed;
+        if (keys["a"]) this.mapPosition.x -= this.speed;
+        if (keys["d"]) this.mapPosition.x += this.speed;
+        if (keys["w"]) this.mapPosition.y += this.speed;
+        if (keys["s"]) this.mapPosition.y -= this.speed;
     }
 
     draw() {
+        this.visualPosition={
+            x:canvas.width/2, 
+            y:canvas.height/2};
         const gl = this.gl;
 
 
@@ -60,17 +65,17 @@ class Player {
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
-        gl.uniform2f(this.translationUniform, canvas.width/4, canvas.height/4);
+        gl.uniform2f(this.translationUniform, this.visualPosition.x, this.visualPosition.y);
         
         // Draw the player
         gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
     getPosition() {
-        return this.position;
+        return this.mapPosition;
     }
 
     getOffset(){
-        return({x:this.position.x-canvas.width/4, y:this.position.y-canvas.height/4});
+        return({x:this.mapPosition.x, y:this.mapPosition.y});
     }
 }

@@ -1,26 +1,20 @@
 import Enemy from "./Enemy.js";
-
-const MAX_ENEMIES = 10;
+let printStagger=10;
+const MAX_ENEMIES = 1;
+const ENEMY_SPEED = 10;
 class EnemyRenderer {
-    constructor(gl, shaderProgram) {
+    constructor(gl, program,cameraOffset) {
         this.gl = gl; // store WebGL rendering context
-        this.shaderProgram = shaderProgram;
+        this.program = program;
         this.enemies = []; // enemies array
         this.vertexBuffer = this.createBuffer(); // Create a reusable buffer
 
-        // Spawn initial enemies
-        for(let i = 0; i < MAX_ENEMIES; i++){
-            this.spawnNewEnemy();
-        }         
+
     }
 
-    spawnNewEnemy(){
-        const enemy = new Enemy(0.005);
-        //if(this.enemies.length < MAX_ENEMIES){
-            // console.log(`Spawning new enemy at x=${enemy.x}, y=${enemy.y}`);
+    spawnNewEnemy(cameraOffset){
+        const enemy = new Enemy(ENEMY_SPEED,cameraOffset);
             this.enemies.push(enemy);
-            // console.log(`Total enemies after spawn: ${this.enemies.length}`);
-        //}
     }
     
     // in WebGL, a buffer is a memory space on the GPU used to store data such as vertices, colors,
@@ -48,7 +42,7 @@ class EnemyRenderer {
         return buffer;
     }
 
-    update() {
+    update(cameraOffset) {
         // console.log("update function is running");
         // console.log(`Total enemies at start of update: ${this.enemies.length}`);
 
@@ -57,8 +51,8 @@ class EnemyRenderer {
         }
 
         this.enemies.forEach(enemy => {
-            enemy.update();
-            // console.log(`Enemy position before removal check: x=${enemy.x}, y=${enemy.y}`);
+            enemy.update(cameraOffset);
+            // console.log(`Enemy position before removal check: x=${enemy.visualX}, y=${enemy.visualY}`);
         });
 
         const beforeRemoval = this.enemies.length;
@@ -69,7 +63,7 @@ class EnemyRenderer {
         // console.log(`Enemies before removal: ${beforeRemoval}, after removal: ${afterRemoval}`);
 
         while(this.enemies.length < MAX_ENEMIES){
-            this.spawnNewEnemy();
+            this.spawnNewEnemy(cameraOffset);
             // console.log(`Enemy spawned, total: ${this.enemies.length}`);
         }
 
@@ -77,14 +71,24 @@ class EnemyRenderer {
         // if(!this.enemy) return; // prevent updates when enemy is missing
         // this.enemy.update(); // Move enemy
         // // check if enemy moved out of bounds
-        // if(this.enemy.x < -1.2 || this.enemy.x > 1.2 || this.enemy.y < -1.2 || this.enemy.y > 1.2){
+        // if(this.enemy.visualX < -1.2 || this.enemy.visualX > 1.2 || this.enemy.visualY < -1.2 || this.enemy.visualY > 1.2){
         //     // console.log("enemy moved out, replace with new enemy");
         //     this.spawnNewEnemy();
         // }
     }
 
+    detectCollisions(projectiles){
+        projectiles.forEach(projectile => {
+            this.enemies.forEach(enemy => {
+                enemy.detectCollision(projectile.getRange());
+            });
+        });
+    }
+
     draw(playerOffset) {
-        const playerOffsetAsADecimalOfTheWholeScreen = {x:playerOffset.x/canvas.width, y:playerOffset.y/canvas.height};
+        const playerOffsetAsADecimalOfTheWholeScreen = {
+            x:playerOffset.x/canvas.width, 
+            y:playerOffset.y/canvas.height};
         // console.log("Executing draw function...");
         // console.log("Enemies array before draw check:", this.enemies);
         // console.log(`Total enemies before draw: ${this.enemies.length}`);
@@ -96,8 +100,8 @@ class EnemyRenderer {
         const gl = this.gl;
         
         // Get shader attribute adn unform locations from the shader program
-        const positionAttrib = gl.getAttribLocation(this.shaderProgram, "a_position");
-        const translationUniform = gl.getUniformLocation(this.shaderProgram, "u_translation");
+        const positionAttrib = gl.getAttribLocation(this.program, "a_position");
+        const translationUniform = gl.getUniformLocation(this.program, "u_translation");
 
         // console.log("Drawing enemies...");
 
@@ -107,12 +111,20 @@ class EnemyRenderer {
         gl.vertexAttribPointer(positionAttrib, 2, gl.FLOAT, false, 0, 0);
         
         // activate the shader program
-        gl.useProgram(this.shaderProgram);
+        gl.useProgram(this.program);
 
         // Update enemy position
         this.enemies.forEach(enemy => {
-            gl.uniform2f(translationUniform, enemy.x-playerOffsetAsADecimalOfTheWholeScreen.x, enemy.y+playerOffsetAsADecimalOfTheWholeScreen.y);
+            gl.uniform2f(translationUniform, 2*(enemy.visualPosition.x-0.5), -2*(enemy.visualPosition.y-0.5));
             gl.drawArrays(gl.POINTS, 0, 1);
+            if(printStagger > 0){
+                printStagger--;
+            }
+            else{
+                printStagger=5;
+                console.log("Enemy at map position", enemy.mapPosition);
+                console.log("Enemy at visual position", enemy.visualPosition,"\n");
+            }
         });
         // console.log(`Rendering ${this.enemies.length} enemies...`);
     }
