@@ -63,6 +63,35 @@ async function main() {
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 250, 150, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
 
+    // enemy-player collision detection 
+    function checkCollision(player, enemies, canvas) {
+        const playerPos = player.getPosition();
+        const playerWidth = 200;
+        const playerHeight = 200;
+
+        // Convert player position and size to Normalized Device Coordinates (NDC)
+        const playerLeft = (playerPos.x / canvas.width) * 2 - 1;
+        const playerRight = ((playerPos.x + playerWidth) / canvas.width) * 2 - 1;
+        const playerTop = 1 - (playerPos.y / canvas.height) * 2; 
+        const playerBottom = 1 - ((playerPos.y + playerHeight) / canvas.height) * 2;
+
+        console.log(`Player Bounds: Left=${playerLeft}, Right=${playerRight}, Bottom=${playerBottom}, Top=${playerTop}`);
+
+        for(let enemy of enemies){
+            console.log(`Checking enemy at x=${enemy.x}, y=${enemy.y}`);
+            if(enemy.x >= playerLeft &&
+                enemy.x <= playerRight &&
+                enemy.y <= playerTop &&
+                enemy.y >= playerBottom
+            ){
+                console.log("Collision detected!");
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 
     function update() {
         // console.log("Render function is running");
@@ -90,7 +119,11 @@ async function main() {
             projectiles[i].draw();
         }
     
-
+        // check collision between player and enemy
+        if(checkCollision(player, enemyRenderer.enemies, canvas)){
+            console.log("Game Over!");
+            return;
+        }
 
         
 
