@@ -1,26 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom WebGL Game</title>   
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Custom WebGL Game</title>
     <style>
-       body { margin: 0; overflow: hidden; }
-       #GFG {
-            width: 100%;
-            height: 100vh;
-            margin: auto;
-            background-image: url(https://img.freepik.com/premium-vector/pirate-treasure-map-game-children_474577-52.jpg?w=826);
-            background-size: cover;
-            background-repeat: no-repeat;
-            transition: background-position 0.1s ease;
-        }
-       /* canvas { display: block; } */
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
     </style>
-</head>
-<body>
-    <canvas id="GFG"></canvas>
-    <script src="playerscreen.js"></script>
-    <script src="game.js"></script>
-</body>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <script src="Player.js"></script>
+    <script type="module" src="main.js"></script>
+  </body>
 </html>
