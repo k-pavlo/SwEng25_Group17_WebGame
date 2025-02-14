@@ -53,31 +53,11 @@ gl.attachShader(program, fragmentShader);
 gl.linkProgram(program);
 gl.useProgram(program);
 
-//define the square
-const rectangleVertices = new Float32Array([
-    400, 400,  // bottom left
-    600, 400,  // bottom right
-    400, 600,  // top left
-
-    400, 600,  // top left
-    600, 400,  // bottom right
-    600, 600   // top right
-]);
-
-const positionBuffer = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-gl.bufferData(gl.ARRAY_BUFFER, rectangleVertices, gl.STATIC_DRAW);
-
-//attribute locations
-const positionAttribute = gl.getAttribLocation(program, "a_position");
-gl.enableVertexAttribArray(positionAttribute);
-gl.vertexAttribPointer(positionAttribute, 2, gl.FLOAT, false, 0, 0);
-
 const resolutionUniform = gl.getUniformLocation(program, "u_resolution");
 const translationUniform = gl.getUniformLocation(program, "u_translation");
 const colorUniform = gl.getUniformLocation(program, "u_color");
 
-//resolution and color
+// resolution and color
 gl.uniform2f(resolutionUniform, canvas.width, canvas.height);
 gl.uniform4f(colorUniform, 1.0, 1.0, 0.0, 1.0); // yellow square
 
@@ -86,25 +66,12 @@ let keys = {};
 window.addEventListener("keydown", (e) => keys[e.key] = true);
 window.addEventListener("keyup", (e) => keys[e.key] = false);
 
-//movement variables
-let position = { x: 0, y: 0 };
-const speed = 5;
+// Create Player Object
+const player = new Player(gl, program, 250, 150, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
 
 //game loop
 function update() {
-
-    //arrow key system
-    if (keys["ArrowLeft"]) position.x -= speed;
-    if (keys["ArrowRight"]) position.x += speed;
-    if (keys["ArrowUp"]) position.y -= speed;
-    if (keys["ArrowDown"]) position.y += speed;
-
-    //WASD system
-    if (keys["a"]) position.x -= speed;
-    if (keys["d"]) position.x += speed;
-    if (keys["w"]) position.y -= speed;
-    if (keys["s"]) position.y += speed;
-
+    player.update(keys);
     draw();
     requestAnimationFrame(update);
 }
@@ -113,8 +80,7 @@ function update() {
 function draw() {
     gl.clearColor(0, 0.6, 0, 1);  // green background
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(translationUniform, position.x, position.y);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    player.draw();
 }
 
 //start game loop
