@@ -42,18 +42,8 @@ async function main() {
     gl.clearColor(0, 0, 0, 1); // Set background to black
 
     // Load Enemy shaders
-    const enemyShaderProgram = await setupShaders(gl, "/shaders/enemyVertexShader.glsl", "/shaders/enemyFragmentShader.glsl");
-    if (!enemyShaderProgram) return;
-
-    // Load Player shaders
-    const playerShaderProgram = await setupShaders(gl, "/shaders/playerVertexShader.glsl", "/shaders/playerFragmentShader.glsl");
-    if (!playerShaderProgram) return;
-
-    const projectileShaderProgram = await setupShaders(gl, "/shaders/projectileVertexShader.glsl", "/shaders/projectileFragmentShader.glsl");
-    if (!projectileShaderProgram) return;
-    
-    const EnemyShaderProgram = await setupShaders(gl, "/shaders/enemyVertexShader.glsl", "/shaders/enemyFragmentShader.glsl");
-    if (!EnemyShaderProgram) return;
+    const shaderProgram = await setupShaders(gl, "/shaders/vertexShader.glsl", "/shaders/fragmentShader.glsl");
+    if (!shaderProgram) return;
 
     //user input management
     let keys = {};
@@ -69,7 +59,7 @@ async function main() {
     // console.log("enemy renderer created:", enemyRenderer);
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, canvas.width / 4, canvas.height / 4, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
+    const player = new Player(gl, shaderProgram, canvas.width / 4, canvas.height / 4, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
 
 
     function update() {
@@ -82,7 +72,7 @@ async function main() {
         }
 
         while(enemies.length < MAX_ENEMIES){
-            enemies.push(new Enemy(gl, EnemyShaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0]));
+            enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0]));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
@@ -93,7 +83,7 @@ async function main() {
         }   
         else{
             if(keys[" "] || keys["leftClick"]) {
-                projectiles.push(new projectile(gl, projectileShaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0]));
+                projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0]));
                 projectileCooldownTimer=projectileCooldown;
             }
             for (let i = 0; i < projectiles.length; i++) {
