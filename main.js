@@ -81,6 +81,11 @@ async function main() {
         // console.log("Calling draw()...");
         player.update(keys);
         player.draw();
+        if(player.detectCollision(enemies)){
+            console.log("GAME OVER");
+            return;
+        }
+
         if(projectileCooldownTimer>0){
             projectileCooldownTimer--;
         }   

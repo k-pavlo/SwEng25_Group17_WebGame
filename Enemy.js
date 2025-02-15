@@ -144,4 +144,13 @@ export class Enemy{
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     }
+
+    getRange() {
+        return({
+            "minX":this.mapPosition.x-50,
+            "maxX":this.mapPosition.x+50,
+            "minY":this.mapPosition.y-50,
+            "maxY":this.mapPosition.y+50
+        })
+    }
 }
