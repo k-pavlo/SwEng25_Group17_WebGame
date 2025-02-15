@@ -7,8 +7,8 @@ import { projectile } from "./projectile.js";
 const projectileSpeed = 5;
 const projectileCooldown = 20;
 
-const MAX_ENEMIES = 100;
-const ENEMY_SPEED = 2;
+const MAX_ENEMIES = 10;
+const ENEMY_SPEED = 1;
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };
@@ -69,7 +69,10 @@ async function main() {
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
+            enemies[i].detectCollision(projectiles);
         }
+
+        enemies = enemies.filter((enemy) => enemy.isActive);
 
         while(enemies.length < MAX_ENEMIES){
             enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0]));
