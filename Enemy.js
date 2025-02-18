@@ -1,4 +1,4 @@
-const REROUTETIMER=20;
+const REROUTETIMER=60;
 export class Enemy{
 
     constructor(gl, program, speed, playerPosition, color, width, height){
@@ -70,8 +70,8 @@ export class Enemy{
         let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
 
         // normalize the direction vector
-        this.speedX = (dx / distanceToCenter) * this.speed;
-        this.speedY = (dy / distanceToCenter) * this.speed;
+        this.speedX = (dx / distanceToCenter) * this.speed*(0.875+Math.random()/4);
+        this.speedY = (dy / distanceToCenter) * this.speed*(0.875+Math.random()/4);
     }
 
     update(playerPosition){
@@ -155,5 +155,9 @@ export class Enemy{
             "minY":this.mapPosition.y-(this.height/2),
             "maxY":this.mapPosition.y+(this.height/2)
         })
+    }
+
+    setSpeed(speed) {
+        this.speed = speed;
     }
 }

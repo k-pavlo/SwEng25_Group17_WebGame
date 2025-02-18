@@ -19,14 +19,14 @@ const ENEMY_MAX_HEIGHT = 100;
 const PROJECTILE_WIDTH = 50;
 const PROJECTILE_HEIGHT = 50;
 
-const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0;
-const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0;
-const ENEMY_INCREASE_TIME = 120;
+const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
+const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
+const ENEMY_INCREASE_TIME = 400;
 let enemy_increase_timer=0;
 
 
 let MAX_ENEMIES = 10;
-let ENEMY_SPEED = 0.5;
+let ENEMY_SPEED = 0.1;
 
 let enemies_killed=0;
 
@@ -89,6 +89,9 @@ async function main() {
         else{
             MAX_ENEMIES+=ENEMY_COUNT_INCREASE_PER_TIMER_COUNT;
             ENEMY_SPEED+=ENEMY_SPEED_INCREASE_PER_TIMER_COUNT;
+            for (let i = 0; i < enemies.length; i++) {
+                enemies[i].setSpeed(ENEMY_SPEED);
+            }
             enemy_increase_timer=ENEMY_INCREASE_TIME;
         }
         // console.log("Render function is running");
