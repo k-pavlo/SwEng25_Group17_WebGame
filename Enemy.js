@@ -58,21 +58,29 @@ export class Enemy{
 
         this.buffer = gl.createBuffer();
         this.vertices = new Float32Array([
-            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
 
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
         ]);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
     }
 
-    recalculateDirection(cameraOffset){
-        //WIP
+    recalculateDirection(playerPosition){
+        this.rerouteCounter=REROUTETIMER;
+        // compute direction vector towards (0,0)
+        let dx = playerPosition.x-this.mapPosition.x;
+        let dy = playerPosition.y-this.mapPosition.y;
+        let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
+
+        // normalize the direction vector
+        this.speedX = (dx / distanceToCenter) * this.speed;
+        this.speedY = (dy / distanceToCenter) * this.speed;
     }
 
     update(playerPosition){
@@ -80,28 +88,28 @@ export class Enemy{
             this.rerouteCounter--;
         }
         else{
-            this.rerouteCounter=REROUTETIMER;
-            // compute direction vector towards (0,0)
-            let dx = playerPosition.x-this.mapPosition.x;
-            let dy = playerPosition.y-this.mapPosition.y;
-            let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
-
-            // normalize the direction vector
-            this.speedX = (dx / distanceToCenter) * this.speed;
-            this.speedY = (dy / distanceToCenter) * this.speed;
-            }
-            this.mapPosition.x += this.speedX;
-            this.mapPosition.y += this.speedY;
+            this.recalculateDirection(playerPosition);
+        }
+        this.mapPosition.x += this.speedX;
+        this.mapPosition.y += this.speedY;
 
         // check if enemy is off-screen
-        if(this.visualPosition.x < -1.2 || this.visualPosition.x > 1.2 || this.visualPosition.y < -1.2 || this.visualPosition.y > 1.2){
+        if(this.visualPosition.x < -canvas.width/1.5 || this.visualPosition.x > canvas.width/1.5 || this.visualPosition.y < -canvas.height/1.5 || this.visualPosition.y > canvas.height/1.5){
             this.isActive = false; // mark enemy inactive
         }
     }
 
-    detectCollision(collisionRange){
-        if(this.mapPosition.x<collisionRange.maxX && this.mapPosition.x>collisionRange.minX && this.mapPosition.y<collisionRange.maxY && this.mapPosition.y>collisionRange.minY){
-            this.isActive = false;
+    detectCollision(projectiles){
+        for (let i = 0; i < projectiles.length; i++) {
+            const projectileRange=projectiles[i].getRange();
+            if (
+                projectileRange.minX < this.mapPosition.x && 
+                projectileRange.maxX > this.mapPosition.x &&
+                projectileRange.minY < this.mapPosition.y && 
+                projectileRange.maxY > this.mapPosition.y) {
+                    this.isActive = false; // mark enemy inactive
+                    return true; // collision detected
+            }
         }
     }
 
@@ -112,13 +120,13 @@ export class Enemy{
             y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
         // Update the buffer with the new position
         const newVertices = new Float32Array([
-            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
 
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
         ]);
 
 
@@ -147,5 +155,14 @@ export class Enemy{
         // Draw the player
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
+    }
+
+    getRange() {
+        return({
+            "minX":this.mapPosition.x-50,
+            "maxX":this.mapPosition.x+50,
+            "minY":this.mapPosition.y-50,
+            "maxY":this.mapPosition.y+50
+        })
     }
 }

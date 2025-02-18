@@ -7,8 +7,16 @@ import { projectile } from "./projectile.js";
 const projectileSpeed = 5;
 const projectileCooldown = 20;
 
-const MAX_ENEMIES = 100;
-const ENEMY_SPEED = 2;
+const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0;
+const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0;
+const ENEMY_INCREASE_TIME = 120;
+let enemy_increase_timer=0;
+
+
+let MAX_ENEMIES = 10;
+let ENEMY_SPEED = 0.5;
+
+let enemies_killed=0;
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };
@@ -63,13 +71,24 @@ async function main() {
 
 
     function update() {
+        if(enemy_increase_timer>0){
+            enemy_increase_timer--;
+        }
+        else{
+            MAX_ENEMIES+=ENEMY_COUNT_INCREASE_PER_TIMER_COUNT;
+            ENEMY_SPEED+=ENEMY_SPEED_INCREASE_PER_TIMER_COUNT;
+            enemy_increase_timer=ENEMY_INCREASE_TIME;
+        }
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
 
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
+            enemies[i].detectCollision(projectiles);
         }
+
+        enemies = enemies.filter((enemy) => enemy.isActive);
 
         while(enemies.length < MAX_ENEMIES){
             enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0]));
@@ -78,6 +97,11 @@ async function main() {
         // console.log("Calling draw()...");
         player.update(keys);
         player.draw();
+        if(player.detectCollision(enemies)){
+            console.log("GAME OVER");
+            return;
+        }
+
         if(projectileCooldownTimer>0){
             projectileCooldownTimer--;
         }   
@@ -87,7 +111,10 @@ async function main() {
                 projectileCooldownTimer=projectileCooldown;
             }
             for (let i = 0; i < projectiles.length; i++) {
-                if (projectiles[i].checkDeletable()) projectiles.splice(i, 1);
+                if (projectiles[i].checkDeletable()){
+                    projectiles.splice(i, 1);
+                    console.log("enemies killed:" + enemies_killed++)
+                } 
             }
         }
         for (let i = 0; i < projectiles.length; i++) {

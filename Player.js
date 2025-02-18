@@ -78,4 +78,17 @@ class Player {
     getOffset(){
         return({x:this.mapPosition.x, y:this.mapPosition.y});
     }
+
+    detectCollision(enemies){
+        for (let i = 0; i < enemies.length; i++) {
+            const projectileRange=enemies[i].getRange();
+            if (
+                projectileRange.minX < this.mapPosition.x && 
+                projectileRange.maxX > this.mapPosition.x &&
+                projectileRange.minY < this.mapPosition.y && 
+                projectileRange.maxY > this.mapPosition.y) {
+                    return true; // collision detected
+            }
+        }
+    }
 }
