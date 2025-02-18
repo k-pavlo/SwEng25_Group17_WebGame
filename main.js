@@ -7,6 +7,18 @@ import { projectile } from "./projectile.js";
 const projectileSpeed = 5;
 const projectileCooldown = 20;
 
+const PLAYER_WIDTH = 100;
+const PLAYER_HEIGHT = 100;
+
+const ENEMY_MIN_WIDTH = 10;
+const ENEMY_MAX_WIDTH = 100;
+
+const ENEMY_MIN_HEIGHT = 10;
+const ENEMY_MAX_HEIGHT = 100;
+
+const PROJECTILE_WIDTH = 50;
+const PROJECTILE_HEIGHT = 50;
+
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0;
 const ENEMY_INCREASE_TIME = 120;
@@ -67,7 +79,7 @@ async function main() {
     // console.log("enemy renderer created:", enemyRenderer);
 
     // Create Player Object
-    const player = new Player(gl, shaderProgram, canvas.width / 4, canvas.height / 4, 5, [1.0, 1.0, 0.0, 1.0]); // gl, program, x, y, speed, color
+    const player = new Player(gl, shaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, x, y, speed, color
 
 
     function update() {
@@ -91,7 +103,9 @@ async function main() {
         enemies = enemies.filter((enemy) => enemy.isActive);
 
         while(enemies.length < MAX_ENEMIES){
-            enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0]));
+            const enemyWidth=ENEMY_MIN_WIDTH+(Math.random() * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
+            const enemyHeight=ENEMY_MIN_HEIGHT+(Math.random() * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
+            enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0],enemyWidth,enemyWidth));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
@@ -107,7 +121,7 @@ async function main() {
         }   
         else{
             if(keys[" "] || keys["leftClick"]) {
-                projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0]));
+                projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0],PROJECTILE_WIDTH,PROJECTILE_HEIGHT));
                 projectileCooldownTimer=projectileCooldown;
             }
             for (let i = 0; i < projectiles.length; i++) {

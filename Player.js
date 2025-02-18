@@ -1,6 +1,8 @@
 // Player Class
 class Player {
-    constructor(gl, program, x, y, speed, color) {
+    constructor(gl, program, speed, color,width, height) {
+        this.width=width;
+        this.height=height;
         this.gl = gl;
         this.program = program;
         this.mapPosition = { x: 0, y: 0 };
@@ -8,17 +10,16 @@ class Player {
         this.color = color;
         this.buffer = gl.createBuffer();
         this.vertices = new Float32Array([
-            this.mapPosition.x - 100, this.mapPosition.y - 100, // bottom left
-            this.mapPosition.x + 100, this.mapPosition.y - 100, // bottom right
-            this.mapPosition.x - 100, this.mapPosition.y + 100, // top left
+            this.mapPosition.x - this.width, this.mapPosition.y - this.height, // bottom left
+            this.mapPosition.x + this.width, this.mapPosition.y - this.height, // bottom right
+            this.mapPosition.x - this.width, this.mapPosition.y + this.height, // top left
 
-            this.mapPosition.x - 100, this.mapPosition.y + 100, // top left
-            this.mapPosition.x + 100, this.mapPosition.y - 100, // bottom right
-            this.mapPosition.x + 100, this.mapPosition.y + 100 // top right
+            this.mapPosition.x - this.width, this.mapPosition.y + this.height, // top left
+            this.mapPosition.x + this.width, this.mapPosition.y - this.height, // bottom right
+            this.mapPosition.x + this.width, this.mapPosition.y + this.height // top right
         ]);
 
         this.visualPosition={x:this.mapPosition.x+canvas.width/4, y:this.mapPosition.y+canvas.height/4};
-
         
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
@@ -78,15 +79,24 @@ class Player {
     getOffset(){
         return({x:this.mapPosition.x, y:this.mapPosition.y});
     }
+    getRange(){
+        return({
+            "minX":this.mapPosition.x-(this.width/2),
+            "maxX":this.mapPosition.x+(this.width/2),
+            "minY":this.mapPosition.y-(this.height/2),
+            "maxY":this.mapPosition.y+(this.height/2)
+        })
+    }
 
     detectCollision(enemies){
+        const thisRange=this.getRange();
         for (let i = 0; i < enemies.length; i++) {
-            const projectileRange=enemies[i].getRange();
+            const enemyRange=enemies[i].getRange();
             if (
-                projectileRange.minX < this.mapPosition.x && 
-                projectileRange.maxX > this.mapPosition.x &&
-                projectileRange.minY < this.mapPosition.y && 
-                projectileRange.maxY > this.mapPosition.y) {
+                enemyRange.minX < thisRange.maxX && 
+                enemyRange.maxX > thisRange.minX &&
+                enemyRange.minY < thisRange.maxY && 
+                enemyRange.maxY > thisRange.minY) {
                     return true; // collision detected
             }
         }

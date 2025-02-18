@@ -1,7 +1,9 @@
 const REROUTETIMER=20;
 export class Enemy{
 
-    constructor(gl, program, speed, playerPosition, color){
+    constructor(gl, program, speed, playerPosition, color, width, height){
+        this.width=width;
+        this.height=height;
         this.gl=gl;
         this.program = program;
         this.color=color;
@@ -47,12 +49,12 @@ export class Enemy{
 
         this.buffer = gl.createBuffer();
         this.vertices = new Float32Array([
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // bottom left
+            this.visualPosition.x + this.width, this.visualPosition.y + this.height, // bottom right
             this.visualPosition.x , this.visualPosition.y, // top
 
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // bottom left
+            this.visualPosition.x + this.width, this.visualPosition.y + this.height, // bottom right
             this.visualPosition.x , this.visualPosition.y, // top
         ]);
 
@@ -89,13 +91,14 @@ export class Enemy{
     }
 
     detectCollision(projectiles){
+        const thisRange=this.getRange();
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
             if (
-                projectileRange.minX < this.mapPosition.x && 
-                projectileRange.maxX > this.mapPosition.x &&
-                projectileRange.minY < this.mapPosition.y && 
-                projectileRange.maxY > this.mapPosition.y) {
+                projectileRange.minX < thisRange.maxX && 
+                projectileRange.maxX > thisRange.minX &&
+                projectileRange.minY < thisRange.maxY && 
+                projectileRange.maxY > thisRange.minY) {
                     this.isActive = false; // mark enemy inactive
                     return true; // collision detected
             }
@@ -109,13 +112,13 @@ export class Enemy{
             y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
         // Update the buffer with the new position
         const newVertices = new Float32Array([
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
-            this.visualPosition.x , this.visualPosition.y, // top
+            this.visualPosition.x - this.width, this.visualPosition.y - this.height, // bottom left
+            this.visualPosition.x + this.width, this.visualPosition.y - this.height, // bottom right
+            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // top left
 
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
-            this.visualPosition.x , this.visualPosition.y, // top
+            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // top left
+            this.visualPosition.x + this.width, this.visualPosition.y - this.height, // bottom right
+            this.visualPosition.x + this.width, this.visualPosition.y + this.height // top right
         ]);
 
         this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
@@ -147,10 +150,10 @@ export class Enemy{
 
     getRange() {
         return({
-            "minX":this.mapPosition.x-50,
-            "maxX":this.mapPosition.x+50,
-            "minY":this.mapPosition.y-50,
-            "maxY":this.mapPosition.y+50
+            "minX":this.mapPosition.x-(this.width/2),
+            "maxX":this.mapPosition.x+(this.width/2),
+            "minY":this.mapPosition.y-(this.height/2),
+            "maxY":this.mapPosition.y+(this.height/2)
         })
     }
 }

@@ -1,6 +1,8 @@
 export class projectile{
-    constructor(gl, program, cursorPosition, playerMapPosition,color){
+    constructor(gl, program, cursorPosition, playerMapPosition,color,width, height){
         this.gl = gl;
+        this.width=width;
+        this.height=height;
         this.program = program;
         this.mapPosition={x:playerMapPosition.x, y:playerMapPosition.y};
         this.visualPosition={x:canvas.width/4, y:canvas.height/4};
@@ -35,13 +37,13 @@ export class projectile{
             y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
         // Update the buffer with the new position
         const newVertices = new Float32Array([
-            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x - this.width, this.visualPosition.y - this.height, // bottom left
+            this.visualPosition.x + this.width, this.visualPosition.y - this.height, // bottom right
+            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // top left
 
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
+            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // top left
+            this.visualPosition.x + this.width, this.visualPosition.y - this.height, // bottom right
+            this.visualPosition.x + this.width, this.visualPosition.y + this.height // top right
         ]);
 
         this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
@@ -72,16 +74,20 @@ export class projectile{
     }
 
     checkDeletable(){
-        if(this.visualPosition.x<0 || this.visualPosition.x>canvas.width/2 || this.visualPosition.y<0 || this.visualPosition.y>canvas.height/2) return true;
-        else return false;
+        if(this.visualPosition.x<0 || this.visualPosition.x>canvas.width/2 || this.visualPosition.y<0 || this.visualPosition.y>canvas.height/2) {
+            return true;
+        }
+        else{ 
+            return false;
+        }
     }
 
     getRange(){
         return({
-            "minX":this.mapPosition.x-50,
-            "maxX":this.mapPosition.x+50,
-            "minY":this.mapPosition.y-50,
-            "maxY":this.mapPosition.y+50
+            "minX":this.mapPosition.x-(this.width/2),
+            "maxX":this.mapPosition.x+(this.width/2),
+            "minY":this.mapPosition.y-(this.height/2),
+            "maxY":this.mapPosition.y+(this.height/2)
         })
     }
 }
