@@ -7,6 +7,19 @@ export class Enemy{
         this.color=color;
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
+
+        this.enemyColours = {
+            0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
+            1 : [0.0, 1.0, 0.0, 1.0],   // Green Medium
+            2 : [0.0, 0.0, 1.0, 1.0]    // Blue Difficult
+
+        };
+
+        this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
+
+        // Set color based on the randomly assigned type
+        this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
+
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
         switch(spawnSide){
@@ -31,8 +44,6 @@ export class Enemy{
             x:-playerPosition.x+this.mapPosition.x+canvas.width/4, 
             y:+playerPosition.y-this.mapPosition.y+canvas.height/4
         };
-        
-
 
         this.speed = speed;
         this.isActive = true; // flag to track if enemy is active;
@@ -109,6 +120,7 @@ export class Enemy{
             this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
             this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
         ]);
+
 
         this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
