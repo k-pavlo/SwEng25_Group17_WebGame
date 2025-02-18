@@ -7,8 +7,16 @@ import { projectile } from "./projectile.js";
 const projectileSpeed = 5;
 const projectileCooldown = 20;
 
-const MAX_ENEMIES = 10;
-const ENEMY_SPEED = 1;
+const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0;
+const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0;
+const ENEMY_INCREASE_TIME = 120;
+let enemy_increase_timer=0;
+
+
+let MAX_ENEMIES = 10;
+let ENEMY_SPEED = 0.5;
+
+let enemies_killed=0;
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };
@@ -63,6 +71,14 @@ async function main() {
 
 
     function update() {
+        if(enemy_increase_timer>0){
+            enemy_increase_timer--;
+        }
+        else{
+            MAX_ENEMIES+=ENEMY_COUNT_INCREASE_PER_TIMER_COUNT;
+            ENEMY_SPEED+=ENEMY_SPEED_INCREASE_PER_TIMER_COUNT;
+            enemy_increase_timer=ENEMY_INCREASE_TIME;
+        }
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
 
@@ -95,7 +111,10 @@ async function main() {
                 projectileCooldownTimer=projectileCooldown;
             }
             for (let i = 0; i < projectiles.length; i++) {
-                if (projectiles[i].checkDeletable()) projectiles.splice(i, 1);
+                if (projectiles[i].checkDeletable()){
+                    projectiles.splice(i, 1);
+                    console.log("enemies killed:" + enemies_killed++)
+                } 
             }
         }
         for (let i = 0; i < projectiles.length; i++) {

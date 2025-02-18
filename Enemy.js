@@ -47,13 +47,13 @@ export class Enemy{
 
         this.buffer = gl.createBuffer();
         this.vertices = new Float32Array([
-            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
 
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
         ]);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -109,13 +109,13 @@ export class Enemy{
             y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
         // Update the buffer with the new position
         const newVertices = new Float32Array([
-            this.visualPosition.x - 50, this.visualPosition.y - 50, // bottom left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
 
-            this.visualPosition.x - 50, this.visualPosition.y + 50, // top left
-            this.visualPosition.x + 50, this.visualPosition.y - 50, // bottom right
-            this.visualPosition.x + 50, this.visualPosition.y + 50 // top right
+            this.visualPosition.x - 50, this.visualPosition.y + 50, // bottom left
+            this.visualPosition.x + 50, this.visualPosition.y + 50, // bottom right
+            this.visualPosition.x , this.visualPosition.y, // top
         ]);
 
         this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
