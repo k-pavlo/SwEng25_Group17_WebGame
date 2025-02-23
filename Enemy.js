@@ -9,6 +9,24 @@ export class Enemy{
         this.color=color;
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
+
+
+        this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
+        switch(this.type){
+            case 0:
+                this.speed = this.setSpeed(speed*1);
+                break;
+            case 1:
+                this.speed = this.setSpeed(speed*1);
+                break;
+            case 2:
+                this.speed = this.setSpeed(speed*1);
+                break;
+        }
+        this.speed = this.setSpeed(speed, this.type);
+
+
+
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
         switch(spawnSide){
