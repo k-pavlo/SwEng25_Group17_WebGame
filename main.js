@@ -90,8 +90,8 @@ async function main() {
             MAX_ENEMIES+=ENEMY_COUNT_INCREASE_PER_TIMER_COUNT;
             ENEMY_SPEED+=ENEMY_SPEED_INCREASE_PER_TIMER_COUNT;
             for (let i = 0; i < enemies.length; i++) {
-                enemies[i].setType(Math.floor(Math.random() * 3)); // gives 3 different enemy types)
-                enemies[i].setSpeed(ENEMY_SPEED);
+                //enemies[i].setType(Math.floor(Math.random() * 3)); // gives 3 different enemy types)
+                enemies[i].setSpeed(ENEMY_SPEED, Math.floor(Math.random() * 3), player.getPosition);
             }
             enemy_increase_timer=ENEMY_INCREASE_TIME;
         }
@@ -109,7 +109,7 @@ async function main() {
         while(enemies.length < MAX_ENEMIES){
             const enemyWidth=ENEMY_MIN_WIDTH+(Math.random() * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             const enemyHeight=ENEMY_MIN_HEIGHT+(Math.random() * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
-            enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0],enemyWidth,enemyWidth));
+            enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0],enemyWidth,enemyWidth, Math.floor(Math.random() * 3)));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");

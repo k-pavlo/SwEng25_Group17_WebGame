@@ -37,7 +37,7 @@ export class Enemy{
         };
         
 
-
+        this.type = type;
         this.speed = speed;
         this.isActive = true; // flag to track if enemy is active;
         // compute direction vector towards (0,0)
@@ -64,24 +64,26 @@ export class Enemy{
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
     }
 
-    recalculateDirection(playerPosition){
-        this.rerouteCounter=REROUTETIMER;
-        // compute direction vector towards (0,0)
-        let dx = playerPosition.x-this.mapPosition.x;
-        let dy = playerPosition.y-this.mapPosition.y;
-        let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
+    // --> reimplemented in setSpeed?
+    // recalculateDirection(playerPosition){
+    //     this.rerouteCounter=REROUTETIMER;
+    //     // compute direction vector towards (0,0)
+    //     let dx = playerPosition.x-this.mapPosition.x;
+    //     let dy = playerPosition.y-this.mapPosition.y;
+    //     let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
 
-        // normalize the direction vector
-        this.speedX = (dx / distanceToCenter) * this.speed*(0.875+Math.random()/4);
-        this.speedY = (dy / distanceToCenter) * this.speed*(0.875+Math.random()/4);
-    }
+    //     // normalize the direction vector
+    //     this.speedX = (dx / distanceToCenter) * this.speed*(0.875+Math.random()/4);
+    //     this.speedY = (dy / distanceToCenter) * this.speed*(0.875+Math.random()/4);
+    // }
 
     update(playerPosition){
         if(this.rerouteCounter>0){
             this.rerouteCounter--;
         }
         else{
-            this.recalculateDirection(playerPosition);
+            //this.recalculateDirection(playerPosition);
+            this.setSpeed(this.speed, this.type, playerPosition);
         }
         this.mapPosition.x += this.speedX;
         this.mapPosition.y += this.speedY;
@@ -159,19 +161,29 @@ export class Enemy{
         })
     }
 
-    setSpeed(speed) {
-        this.type = getType();
+    setSpeed(speed, type, playerPosition) {
+        //this.type = getType();
+        this.type = type;
         switch(this.type){
             case 0:
                 this.speed = speed*1;
                 break;
             case 1:
-                this.speed = speed*2;
+                this.speed = speed*100;
                 break;
             case 2:
-                this.speed = speed*3;
+                this.speed = speed*10000;
                 break;
         }
+        let dx = playerPosition.x-this.mapPosition.x;
+        let dy = playerPosition.y-this.mapPosition.y;
+        let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
+
+        // normalize the direction vector
+        this.speedX = (dx / distanceToCenter) * this.speed;
+        this.speedY = (dy / distanceToCenter) * this.speed;
+
+
         //this.speed = speed;
     }
 
