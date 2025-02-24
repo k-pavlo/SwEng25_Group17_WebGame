@@ -44,21 +44,21 @@ class Player {
             x:canvas.width/2, 
             y:canvas.height/2};
         const gl = this.gl;
-
-
+        gl.useProgram(this.program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        
+        // Retrieve and enable the position attribute
         this.positionAttribute = gl.getAttribLocation(this.program, "a_position");
+        gl.enableVertexAttribArray(this.positionAttribute);
+        gl.vertexAttribPointer(this.positionAttribute, 2, gl.FLOAT, false, 0, 0);
+        // Update uniforms
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
         this.colorUniform = gl.getUniformLocation(this.program, "u_color");
         
-        gl.enableVertexAttribArray(this.positionAttribute);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-        gl.vertexAttribPointer(this.positionAttribute, 2, gl.FLOAT, false, 0, 0);
+        
 
-        gl.useProgram(this.program);
-
-        // Update the buffer data
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        // Update the buffer data        
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
 
         // Set the color of the player
