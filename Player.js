@@ -1,7 +1,7 @@
 // Player Class
 import { Weapon } from "./weapon.js";
 
-class Player {
+export class Player {
     constructor(gl, program, speed, color,width, height) {
         this.width=width;
         this.height=height;
@@ -29,7 +29,7 @@ class Player {
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
     }
 
-    update(keys) {
+    update(keys, cursorPosition) {
         //arrow key system
         if (keys["ArrowLeft"]) this.mapPosition.x -= this.speed;
         if (keys["ArrowRight"]) this.mapPosition.x += this.speed;
@@ -42,7 +42,7 @@ class Player {
         if (keys["w"]) this.mapPosition.y += this.speed;
         if (keys["s"]) this.mapPosition.y -= this.speed;
 
-        //this.weapon.update(keys, cursorPosition, this.getPosition());
+        this.weapon.update(keys, cursorPosition, this.getPosition());
     }
 
     draw() {
