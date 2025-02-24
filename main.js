@@ -1,7 +1,7 @@
 import { setupShaders } from "./shaderLoader.js";
 import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
-import { gameOverScreen } from "./gameOverScreen.js";
+import { imageScreen } from "./imageScreen.js";
 
 //CONSTANTS
 const projectileSpeed = 5;
@@ -84,7 +84,7 @@ async function main() {
     });
 
     // Create Game Over Screen Object
-    const gameOverScr = new gameOverScreen(gl, gameOverScrShaderProgram);
+    const gameOverScr = new imageScreen(gl, gameOverScrShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
