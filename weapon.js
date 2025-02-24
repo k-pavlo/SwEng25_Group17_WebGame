@@ -37,4 +37,8 @@ export class Weapon {
             proj.draw(offset);
         }
     }
+
+    getProjectiles(){
+        return this.projectiles;
+    }
 }

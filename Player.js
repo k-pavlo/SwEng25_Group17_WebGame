@@ -107,4 +107,8 @@ export class Player {
             }
         }
     }
+
+    getProjectiles(){
+        return this.weapon.getProjectiles();
+    }
 } 

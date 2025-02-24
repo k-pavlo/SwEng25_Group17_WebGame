@@ -163,7 +163,7 @@ async function main() {
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
-            enemies[i].detectCollision(projectiles);
+            enemies[i].detectCollision(player.getProjectiles());
         }
 
         enemies = enemies.filter((enemy) => enemy.isActive);
