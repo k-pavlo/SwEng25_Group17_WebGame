@@ -166,13 +166,16 @@ export class Enemy{
         this.type = type;
         switch(this.type){
             case 0:
-                this.speed = speed*1;
+                this.speed = speed*0.3;
                 break;
             case 1:
-                this.speed = speed*100;
+                this.speed = speed*0.5;
                 break;
             case 2:
-                this.speed = speed*10000;
+                this.speed = speed*1;
+                break;
+            default:
+                this.speed = speed;
                 break;
         }
         let dx = playerPosition.x-this.mapPosition.x;
