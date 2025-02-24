@@ -1,4 +1,6 @@
 // Player Class
+import { Weapon } from "./weapon.js";
+
 class Player {
     constructor(gl, program, speed, color,width, height) {
         this.width=width;
@@ -9,6 +11,8 @@ class Player {
         this.speed = speed;
         this.color = color;
         this.buffer = gl.createBuffer();
+        this.weapon = new Weapon(gl, program); // Add weapon instance
+
         this.vertices = new Float32Array([
             this.mapPosition.x - this.width, this.mapPosition.y - this.height, // bottom left
             this.mapPosition.x + this.width, this.mapPosition.y - this.height, // bottom right
@@ -37,6 +41,8 @@ class Player {
         if (keys["d"]) this.mapPosition.x += this.speed;
         if (keys["w"]) this.mapPosition.y += this.speed;
         if (keys["s"]) this.mapPosition.y -= this.speed;
+
+        //this.weapon.update(keys, cursorPosition, this.getPosition());
     }
 
     draw() {
@@ -101,4 +107,4 @@ class Player {
             }
         }
     }
-}
+} 
