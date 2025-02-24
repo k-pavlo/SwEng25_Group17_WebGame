@@ -1,7 +1,7 @@
 const REROUTETIMER=60;
 export class Enemy{
 
-    constructor(gl, program, speed, playerPosition, color, width, height){
+    constructor(gl, program, speed, playerPosition, color, width, height, type){
         this.width=width;
         this.height=height;
         this.gl=gl;
@@ -9,22 +9,6 @@ export class Enemy{
         this.color=color;
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
-
-
-        this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
-        switch(this.type){
-            case 0:
-                this.speed = this.setSpeed(speed*1);
-                break;
-            case 1:
-                this.speed = this.setSpeed(speed*1);
-                break;
-            case 2:
-                this.speed = this.setSpeed(speed*1);
-                break;
-        }
-        this.speed = this.setSpeed(speed, this.type);
-
 
 
         // 0: left, 1: right, 2: top, 3: bottom
@@ -176,6 +160,26 @@ export class Enemy{
     }
 
     setSpeed(speed) {
-        this.speed = speed;
+        this.type = getType();
+        switch(this.type){
+            case 0:
+                this.speed = speed*1;
+                break;
+            case 1:
+                this.speed = speed*2;
+                break;
+            case 2:
+                this.speed = speed*3;
+                break;
+        }
+        //this.speed = speed;
+    }
+
+    setType(type){
+        this.type = type;
+    }
+
+    getType(){
+        return this.type;
     }
 }

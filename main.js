@@ -90,6 +90,7 @@ async function main() {
             MAX_ENEMIES+=ENEMY_COUNT_INCREASE_PER_TIMER_COUNT;
             ENEMY_SPEED+=ENEMY_SPEED_INCREASE_PER_TIMER_COUNT;
             for (let i = 0; i < enemies.length; i++) {
+                enemies[i].setType(Math.floor(Math.random() * 3)); // gives 3 different enemy types)
                 enemies[i].setSpeed(ENEMY_SPEED);
             }
             enemy_increase_timer=ENEMY_INCREASE_TIME;
