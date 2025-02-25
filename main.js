@@ -22,13 +22,13 @@ const PROJECTILE_HEIGHT = 50;
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
-let enemy_increase_timer=0;
-
+let enemy_increase_timer = 0;
+let isGameOver = false;
 
 let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 
-let enemies_killed=0;
+let enemies_killed = 0;
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -36,8 +36,6 @@ async function main() {
     //console.log("starting main function...");
     // Get canvas element
     const canvas = document.getElementById("canvas");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
     const gl = canvas.getContext("webgl");
 
     
@@ -59,9 +57,15 @@ async function main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 1); // Set background to black
 
-    // Load Enemy shaders
-    const shaderProgram = await setupShaders(gl, "/shaders/vertexShader.glsl", "/shaders/fragmentShader.glsl");
-    if (!shaderProgram) return;
+    // Load shaders
+    const playerShaderProgram = await setupShaders(gl, "/shaders/player.vs", "/shaders/player.fs");
+    if (!playerShaderProgram) return;
+    const enemyShaderProgram = await setupShaders(gl, "/shaders/enemy.vs", "/shaders/enemy.fs");
+    if (!enemyShaderProgram) return;
+    const projectileShaderProgram = await setupShaders(gl, "/shaders/projectile.vs", "/shaders/projectile.fs");
+    if (!projectileShaderProgram) return;
+    const gameOverScrShaderProgram = await setupShaders(gl, "/shaders/gameOverScr.vs", "/shaders/gameOverScr.fs");
+    if (!gameOverScrShaderProgram) return;
 
     //user input management
     let keys = {};
@@ -71,13 +75,17 @@ async function main() {
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
     
-    // Create enemy renderer
-    // console.log("creating enemy renderer...");
-    //const enemyRenderer = new EnemyRenderer(gl, enemyShaderProgram);
-    // console.log("enemy renderer created:", enemyRenderer);
+    // Restart buttons logic
+    document.getElementById("restartButton").addEventListener("click", function () {
+        restartGame();
+        document.getElementById("restartButton").style.display = "none";
+    });
+
+    // Create Game Over Screen Object
+    const gameOverScr = new imageScreen(gl, gameOverScrShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, shaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, x, y, speed, color
+    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
 
  
 
@@ -145,7 +153,7 @@ async function main() {
         return false;
     }
 
-    function update() {
+    function renderGame() {
         if(enemy_increase_timer>0){
             enemy_increase_timer--;
         }
@@ -171,7 +179,7 @@ async function main() {
         while(enemies.length < MAX_ENEMIES){
             const enemyWidth=ENEMY_MIN_WIDTH+(Math.random() * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             const enemyHeight=ENEMY_MIN_HEIGHT+(Math.random() * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
-            enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0],enemyWidth,enemyWidth));
+            enemies.push(new Enemy(gl, enemyShaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0], enemyWidth, enemyWidth));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
@@ -179,6 +187,7 @@ async function main() {
         player.draw();
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
+            isGameOver = true;
             return;
         }
 
@@ -213,6 +222,31 @@ async function main() {
         const error = gl.getError();
         if(error !== gl.NO_ERROR){
             console.error(`WebGL Error: ${error}`);
+        }
+    }
+
+    function renderGameOverScreen() {
+        gameOverScr.draw();
+        document.getElementById("restartButton").style.display = "block";
+    }
+
+    function restartGame() {
+        player.mapPosition = { x: 0, y: 0 };
+        enemies = [];
+        projectiles = [];
+        enemy_increase_timer = 0;
+        MAX_ENEMIES = 10;
+        ENEMY_SPEED = 0.1;
+        enemies_killed = 0;
+        isGameOver = false;
+    }
+
+    function update() {
+        if (!isGameOver) {
+            renderGame();
+        }
+        else {
+            renderGameOverScreen();
         }
 
         requestAnimationFrame(update); // Loop
