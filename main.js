@@ -1,7 +1,8 @@
 import { setupShaders } from "./shaderLoader.js";
 import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
-
+import {Player} from "./Player.js";
+import { imageScreen } from "./imageScreen.js";
 
 //CONSTANTS
 const projectileSpeed = 5;
@@ -22,24 +23,20 @@ const PROJECTILE_HEIGHT = 50;
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
-let enemy_increase_timer=0;
-
+let enemy_increase_timer = 0;
+let isGameOver = false;
 
 let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 
-let enemies_killed=0;
+let enemies_killed = 0;
 
 async function main() {
-    let cursorPosition = { x: 0, y: 0 };
-    
-    
+    let cursorPosition = { x: 0, y: 0 };   
 
     //console.log("starting main function...");
     // Get canvas element
     const canvas = document.getElementById("canvas");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
     const gl = canvas.getContext("webgl");
 
     
@@ -61,9 +58,15 @@ async function main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 1); // Set background to black
 
-    // Load Enemy shaders
-    const shaderProgram = await setupShaders(gl, "/shaders/vertexShader.glsl", "/shaders/fragmentShader.glsl");
-    if (!shaderProgram) return;
+    // Load shaders
+    const playerShaderProgram = await setupShaders(gl, "/shaders/player.vs", "/shaders/player.fs");
+    if (!playerShaderProgram) return;
+    const enemyShaderProgram = await setupShaders(gl, "/shaders/enemy.vs", "/shaders/enemy.fs");
+    if (!enemyShaderProgram) return;
+    const projectileShaderProgram = await setupShaders(gl, "/shaders/projectile.vs", "/shaders/projectile.fs");
+    if (!projectileShaderProgram) return;
+    const gameOverScrShaderProgram = await setupShaders(gl, "/shaders/gameOverScr.vs", "/shaders/gameOverScr.fs");
+    if (!gameOverScrShaderProgram) return;
 
     //user input management
     let keys = {};
@@ -73,16 +76,85 @@ async function main() {
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
     
-    // Create enemy renderer
-    // console.log("creating enemy renderer...");
-    //const enemyRenderer = new EnemyRenderer(gl, enemyShaderProgram);
-    // console.log("enemy renderer created:", enemyRenderer);
+    // Restart buttons logic
+    document.getElementById("restartButton").addEventListener("click", function () {
+        restartGame();
+        document.getElementById("restartButton").style.display = "none";
+    });
+
+    // Create Game Over Screen Object
+    const gameOverScr = new imageScreen(gl, gameOverScrShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, shaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, x, y, speed, color
+    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
 
+ 
 
-    function update() {
+    // enemy-player collision detection 
+    function checkCollision(player, enemies, canvas) {
+        const playerPos = player.getPosition();
+        const playerSize = 200;
+
+         // Convert player position to NDC
+        const playerHalfSizeX = (playerSize / canvas.width) * 2 / 2;
+        const playerHalfSizeY = (playerSize / canvas.height) * 2 / 2;
+
+        // Convert player position and size to Normalized Device Coordinates (NDC)
+        // const playerLeft = (playerPos.x / canvas.width) * 2 - 1;
+        // const playerRight = ((playerPos.x + playerSize) / canvas.width) * 2 - 1;
+        // const playerTop = 1 - (playerPos.y / canvas.height) * 2; 
+        // const playerBottom = 1 - ((playerPos.y + playerSize) / canvas.height) * 2;
+
+        const playerLeft = (playerPos.x / canvas.width) * 2 - 1;
+        const playerRight = playerLeft + playerHalfSizeX * 2;
+        const playerBottom = 1 - (playerPos.y / canvas.height) * 2;
+        const playerTop = playerBottom + playerHalfSizeY * 2;
+
+        console.log(`Player Bounds: Left=${playerLeft}, Right=${playerRight}, Bottom=${playerBottom}, Top=${playerTop}`);
+
+        for(let enemy of enemies){
+            console.log(`Checking enemy at x=${enemy.x}, y=${enemy.y}, size=${enemy.size}`);
+
+                   // Scale enemy size properly in NDC
+            const enemyHalfSizeX = (enemy.size * canvas.width) / 2;  
+            const enemyHalfSizeY = (enemy.size * canvas.height) / 2;
+
+            const enemyLeft = (enemy.x * canvas.width - enemyHalfSizeX) / canvas.width * 2;
+            const enemyRight = (enemy.x * canvas.width + enemyHalfSizeX) / canvas.width * 2;
+            const enemyBottom = (enemy.y * canvas.height - enemyHalfSizeY) / canvas.height * 2;
+            const enemyTop = (enemy.y * canvas.height + enemyHalfSizeY) / canvas.height * 2;
+
+        // Reduce enemy size for more precise collision detection
+        // const halfSizeX = (enemy.size / canvas.width) * 4.0; // Scale down
+        // const halfSizeY = (enemy.size / canvas.height) * 4.0; // Scale down
+
+            // const halfSize = enemy.size / 2;
+
+            // // Compute actual bounding box of the enemy
+            // const enemyLeft = enemy.x - halfSize;
+            // const enemyRight = enemy.x + halfSize;
+            // const enemyBottom = enemy.y - halfSize;
+            // const enemyTop = enemy.y + halfSize;
+
+             console.log(`Comparing Enemy and Player Bounds:
+                Enemy: Left=${enemyLeft}, Right=${enemyRight}, Top=${enemyTop}, Bottom=${enemyBottom}
+                Player: Left=${playerLeft}, Right=${playerRight}, Top=${playerTop}, Bottom=${playerBottom}`);         
+
+            if (
+                enemyRight > playerLeft &&
+                enemyLeft < playerRight &&
+                enemyTop > playerBottom &&
+                enemyBottom < playerTop
+            ) {
+                console.log("Collision detected!");
+                return true;
+            }
+            
+        }
+        return false;
+    }
+
+    function renderGame() {
         if(enemy_increase_timer>0){
             enemy_increase_timer--;
         }
@@ -101,7 +173,7 @@ async function main() {
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
-            enemies[i].detectCollision(projectiles);
+            enemies[i].detectCollision(player.getProjectiles());
         }
 
         enemies = enemies.filter((enemy) => enemy.isActive);
@@ -113,32 +185,37 @@ async function main() {
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
-        player.update(keys);
+        player.update(keys, cursorPosition);
         player.draw();
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
+            isGameOver = true;
             return;
         }
 
-        if(projectileCooldownTimer>0){
-            projectileCooldownTimer--;
-        }   
-        else{
-            if(keys[" "] || keys["leftClick"]) {
-                projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0],PROJECTILE_WIDTH,PROJECTILE_HEIGHT));
-                projectileCooldownTimer=projectileCooldown;
-            }
-            for (let i = 0; i < projectiles.length; i++) {
-                if (projectiles[i].checkDeletable()){
-                    projectiles.splice(i, 1);
-                    console.log("enemies killed:" + enemies_killed++)
-                } 
-            }
-        }
-        for (let i = 0; i < projectiles.length; i++) {
-            projectiles[i].update(projectileSpeed);
-            projectiles[i].draw(player.getOffset());
-        }
+
+        player.weapon.update(keys, cursorPosition, player.getPosition());
+    	player.weapon.draw(player.getOffset());
+
+        // if(projectileCooldownTimer>0){
+        //     projectileCooldownTimer--;
+        // }   
+        // else{
+        //     if(keys[" "] || keys["leftClick"]) {
+        //         projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0],PROJECTILE_WIDTH,PROJECTILE_HEIGHT));
+        //         projectileCooldownTimer=projectileCooldown;
+        //     }
+        //     for (let i = 0; i < projectiles.length; i++) {
+        //         if (projectiles[i].checkDeletable()){
+        //             projectiles.splice(i, 1);
+        //             console.log("enemies killed:" + enemies_killed++)
+        //         } 
+        //     }
+        // }
+        // for (let i = 0; i < projectiles.length; i++) {
+        //     projectiles[i].update(projectileSpeed);
+        //     projectiles[i].draw(player.getOffset());
+        // }
     
 
 
@@ -147,6 +224,31 @@ async function main() {
         const error = gl.getError();
         if(error !== gl.NO_ERROR){
             console.error(`WebGL Error: ${error}`);
+        }
+    }
+
+    function renderGameOverScreen() {
+        gameOverScr.draw();
+        document.getElementById("restartButton").style.display = "block";
+    }
+
+    function restartGame() {
+        player.mapPosition = { x: 0, y: 0 };
+        enemies = [];
+        projectiles = [];
+        enemy_increase_timer = 0;
+        MAX_ENEMIES = 10;
+        ENEMY_SPEED = 0.1;
+        enemies_killed = 0;
+        isGameOver = false;
+    }
+
+    function update() {
+        if (!isGameOver) {
+            renderGame();
+        }
+        else {
+            renderGameOverScreen();
         }
 
         requestAnimationFrame(update); // Loop

@@ -11,6 +11,18 @@ export class Enemy{
         this.mapPosition = { x: 0, y: 0 };
 
 
+        this.enemyColours = {
+            0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
+            1 : [0.0, 1.0, 0.0, 1.0],   // Green Medium
+            2 : [0.0, 0.0, 1.0, 1.0]    // Blue Difficult
+
+        };
+
+        this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
+
+        // Set color based on the randomly assigned type
+        this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
+
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
         switch(spawnSide){
@@ -35,9 +47,13 @@ export class Enemy{
             x:-playerPosition.x+this.mapPosition.x+canvas.width/4, 
             y:+playerPosition.y-this.mapPosition.y+canvas.height/4
         };
+
         
 
         this.type = type;
+
+
+
         this.speed = speed;
         this.isActive = true; // flag to track if enemy is active;
         // compute direction vector towards (0,0)
@@ -111,6 +127,8 @@ export class Enemy{
 
     draw(playerOffset){
         const gl = this.gl;
+        gl.useProgram(this.program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
         this.visualPosition = {
             x:-playerOffset.x+this.mapPosition.x+canvas.width/4, 
             y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
@@ -125,21 +143,20 @@ export class Enemy{
             this.visualPosition.x + this.width, this.visualPosition.y + this.height // top right
         ]);
 
+
         this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
         this.colorUniform = gl.getUniformLocation(this.program, "u_color");
-        
+
+
         gl.enableVertexAttribArray(this.mapPositionAttribute);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
         gl.vertexAttribPointer(this.mapPositionAttribute, 2, gl.FLOAT, false, 0, 0);
 
-        gl.useProgram(this.program);
-
         // Update the buffer data
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
         gl.bufferData(gl.ARRAY_BUFFER, newVertices, gl.STATIC_DRAW);
 
+        
         // Set the color of the player
         gl.uniform4f(this.colorUniform, ...this.color);
         // Set the resolution of the player
