@@ -181,7 +181,7 @@ async function main() {
         while(enemies.length < MAX_ENEMIES){
             const enemyWidth=ENEMY_MIN_WIDTH+(Math.random() * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             const enemyHeight=ENEMY_MIN_HEIGHT+(Math.random() * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
-            enemies.push(new Enemy(gl, shaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0],enemyWidth,enemyWidth, Math.floor(Math.random() * 3)));
+            enemies.push(new Enemy(gl, enemyShaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0],enemyWidth,enemyWidth, Math.floor(Math.random() * 3)));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
