@@ -77,13 +77,13 @@ export class Enemy{
     //     this.speedY = (dy / distanceToCenter) * this.speed*(0.875+Math.random()/4);
     // }
 
-    update(playerPosition){
+    update(playerPosition,speed){
         if(this.rerouteCounter>0){
             this.rerouteCounter--;
         }
         else{
             //this.recalculateDirection(playerPosition);
-            this.setSpeed(this.speed, this.type, playerPosition);
+            this.setSpeed(speed, this.type, playerPosition);
         }
         this.mapPosition.x += this.speedX;
         this.mapPosition.y += this.speedY;

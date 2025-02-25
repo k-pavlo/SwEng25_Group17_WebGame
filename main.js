@@ -99,7 +99,7 @@ async function main() {
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
 
         for (let i = 0; i < enemies.length; i++) {
-            enemies[i].update(player.getPosition());
+            enemies[i].update(player.getPosition(),ENEMY_SPEED);
             enemies[i].draw(player.getOffset());
             enemies[i].detectCollision(projectiles);
         }
