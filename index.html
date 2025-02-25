@@ -14,11 +14,27 @@
         width: 100vw;
         height: 100vh;
       }
+      .button {
+        background-color: black;
+        border: 1px solid;
+        color: white;
+        border-radius: 5px;
+        position: absolute;
+        text-align: center;
+        text-decoration: none;
+        transform: translate(-50%, -50%);
+        font-size: 50px;
+        padding: 10px 20px;
+        display: none;
+      }
     </style>
   </head>
   <body>
     <canvas id="canvas"></canvas>
     <script src="Player.js"></script>
     <script type="module" src="main.js"></script>
+    <button id="restartButton" class="button" style="top: 70%; left: 52.5%">
+      Restart
+    </button>
   </body>
 </html>
