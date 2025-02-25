@@ -2,6 +2,7 @@ import { setupShaders } from "./shaderLoader.js";
 import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
 import {Player} from "./Player.js";
+import { imageScreen } from "./imageScreen.js";
 
 //CONSTANTS
 const projectileSpeed = 5;
