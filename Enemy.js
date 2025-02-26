@@ -172,4 +172,9 @@ export class Enemy{
     setSpeed(speed) {
         this.speed = speed;
     }
+
+
+    health(health){
+        this.health = health;
+    }
 }
