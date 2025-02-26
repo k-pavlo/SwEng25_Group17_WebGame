@@ -1,7 +1,7 @@
 const REROUTETIMER=60;
 export class Enemy{
 
-    constructor(gl, program, speed, playerPosition, color, width, height){
+    constructor(gl, program, speed, playerPosition, color, width, height,health){
         this.width=width;
         this.height=height;
         this.gl=gl;
@@ -9,6 +9,7 @@ export class Enemy{
         this.color=color;
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
+        this.health = 3; // Start all enemies with health status of 3
 
         this.enemyColours = {
             0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
@@ -101,8 +102,9 @@ export class Enemy{
         }
     }
 
-    detectCollision(projectiles){
+    detectCollision(projectiles, health){
         const thisRange=this.getRange();
+        this.health = health;
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
             if (
@@ -110,7 +112,25 @@ export class Enemy{
                 projectileRange.maxX > thisRange.minX &&
                 projectileRange.minY < thisRange.maxY && 
                 projectileRange.maxY > thisRange.minY) {
-                    this.isActive = false; // mark enemy inactive
+
+                    switch(this.health){
+                        case 3:
+                            this.health =2;
+                            break;
+                        case 2:
+                            this.health =1;
+                            break;
+                        case 1:
+                            this.health =0;
+                            break;
+                        case 0:
+                            this.isActive = false; // mark enemy inactive
+                            break;
+                        default:
+                            break;
+                    }
+
+                    //this.isActive = false; // mark enemy inactive
                     return true; // collision detected
             }
         }
@@ -174,7 +194,25 @@ export class Enemy{
     }
 
 
-    health(health){
-        this.health = health;
-    }
+    // health(health, projectile){
+    //     // if hit with projectile
+    //     const thisRange=this.getRange();
+    //     for (let i = 0; i < projectile.length; i++) {
+    //         const projectileRange=projectile[i].getRange();
+    //         if (
+    //             projectileRange.minX < thisRange.maxX && 
+    //             projectileRange.maxX > thisRange.minX &&
+    //             projectileRange.minY < thisRange.maxY && 
+    //             projectileRange.maxY > thisRange.minY) {
+    //                 return true; // collision detected
+    //         }
+    //     }
+        
+    //         this.health = health --; // Health decrease
+    //         if(health > 0){
+    //             this.isActive = false;
+    //         }
+
+    
+    // }
 }
