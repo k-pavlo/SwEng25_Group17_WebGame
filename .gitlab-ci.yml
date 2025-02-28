@@ -1,7 +1,25 @@
-include:
-  - local: ci/lint.yml
-  - local: ci/test.yml
+default:
+  tags:
+    - docker
 
 stages:
   - lint
   - test
+
+lint:
+  stage: lint
+  image: node:18
+  script:
+    - npm install
+    - npx eslint
+  rules:
+    - if: "$CI_PIPELINE_SOURCE == 'push'"
+
+test:
+  stage: test
+  image: node:18
+  script:
+    - npm install
+    - npm test
+  rules:
+    - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
