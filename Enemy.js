@@ -9,7 +9,7 @@ export class Enemy{
         this.color=color;
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
-        this.health = 3; // Start all enemies with health status of 3
+        this.health = health; // Start all enemies with health status of 3
 
         this.enemyColours = {
             0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
@@ -113,24 +113,19 @@ export class Enemy{
                 projectileRange.minY < thisRange.maxY && 
                 projectileRange.maxY > thisRange.minY) {
 
-                    switch(this.health){
-                        case 3:
-                            this.health =2;
-                            break;
-                        case 2:
-                            this.health =1;
-                            break;
-                        case 1:
-                            this.health =0;
-                            break;
-                        case 0:
-                            this.isActive = false; // mark enemy inactive
-                            break;
-                        default:
-                            break;
+                    this.health --;
+                    if(this.health <= 0){
+                        this.isActive = false;
+                        console.log("Enemy Killed");
+                        
+                    }
+                    else{
+                        console.log(`Enemy hit: ${this.health}`)
                     }
 
                     //this.isActive = false; // mark enemy inactive
+                    // Remove the projectile after collision
+                    projectiles.splice(i, 1);
                     return true; // collision detected
             }
         }
