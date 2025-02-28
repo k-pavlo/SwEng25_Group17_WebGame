@@ -83,6 +83,9 @@ async function main() {
         document.getElementById("restartButton").style.display = "none";
     });
 
+    // Create Background Object
+    const pinkBg = new imageScreen(gl, gameOverScrShaderProgram, "/assets/pinkBg.png");
+
     // Create Game Over Screen Object
     const gameOverScr = new imageScreen(gl, gameOverScrShaderProgram, "/assets/GameOverScreen.png");
 
@@ -104,6 +107,7 @@ async function main() {
         }
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
+        pinkBg.draw();
 
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
