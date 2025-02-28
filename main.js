@@ -2,6 +2,8 @@ import { setupShaders } from "./shaderLoader.js";
 import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
 import { imageScreen } from "./imageScreen.js";
+import { Obstacle } from "./obstacles.js";
+import { obstacleFrames } from "./obstacleFrames.js";
 
 //CONSTANTS
 const projectileSpeed = 5;
@@ -30,6 +32,10 @@ let ENEMY_SPEED = 0.1;
 
 let enemies_killed = 0;
 
+
+
+
+
 async function main() {
     let cursorPosition = { x: 0, y: 0 };
     
@@ -46,6 +52,9 @@ async function main() {
         console.error("WebGL not supported");
         return;
     }
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     let projectileCooldownTimer=0;
     let projectiles=[];
@@ -68,6 +77,9 @@ async function main() {
     if (!projectileShaderProgram) return;
     const gameOverScrShaderProgram = await setupShaders(gl, "/shaders/gameOverScr.vs", "/shaders/gameOverScr.fs");
     if (!gameOverScrShaderProgram) return;
+    const spriteShaderProgram = await setupShaders(gl, "/shaders/obstacle.vs", "/shaders/obstacle.fs");
+    if (!spriteShaderProgram) return;
+ 
 
     //user input management
     let keys = {};
@@ -82,6 +94,10 @@ async function main() {
         restartGame();
         document.getElementById("restartButton").style.display = "none";
     });
+
+      // Create an obstacle at a specific position
+    const obstacle = new Obstacle(gl, spriteShaderProgram, obstacleFrames, { x: 300, y: 200 }, 50, 50);
+
 
     // Create Background Object
     const pinkBg = new imageScreen(gl, gameOverScrShaderProgram, "/assets/pinkBg.png");
@@ -108,6 +124,9 @@ async function main() {
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         pinkBg.draw();
+        // Update and draw the obstacle
+        obstacle.update();
+        obstacle.draw();
 
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
