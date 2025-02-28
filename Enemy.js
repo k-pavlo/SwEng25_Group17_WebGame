@@ -102,9 +102,8 @@ export class Enemy{
         }
     }
 
-    detectCollision(projectiles, health){
+    detectCollision(projectiles){
         const thisRange=this.getRange();
-        this.health = health;
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
             if (
