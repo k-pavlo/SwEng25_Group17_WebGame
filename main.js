@@ -96,7 +96,27 @@ async function main() {
     });
 
       // Create an obstacle at a specific position
-    const obstacle = new Obstacle(gl, spriteShaderProgram, obstacleFrames, { x: 300, y: 200 }, 50, 50);
+   // const obstacle = new Obstacle(gl, spriteShaderProgram, obstacleFrames, { x: 300, y: 200 }, 50, 50);
+
+   
+   // Create multiple obstacles at random positions
+   const obstacles = [];
+   const numberOfObstacles = 5;
+   const safeZone = 150; // make sure the obstacles won't spawn too close to the player
+   const margin = 50; // to ensure obstacles are fully on-screen
+
+   function isInSafeZond(x, y){
+        return Math.hypot(x, y) < safeZone; //
+   }
+   for(let i = 0; i < numberOfObstacles; i++){
+        let randomX, randomY;
+        do{
+            randomX = margin + Math.random() * (canvas.width - 2 * margin);
+            randomY = margin + Math.random() * (canvas.height - 2 * margin);
+        }while(isInSafeZond(randomX, randomY));
+
+        obstacles.push(new Obstacle(gl, spriteShaderProgram, obstacleFrames, { x: randomX, y: randomY}, 50, 50));
+   }
 
 
     // Create Background Object
@@ -124,9 +144,13 @@ async function main() {
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         pinkBg.draw();
+
         // Update and draw the obstacle
-        obstacle.update();
-        obstacle.draw();
+        obstacles.forEach(obstacle => {
+            obstacle.update();
+            obstacle.draw(player.getOffset());
+        });
+
 
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());

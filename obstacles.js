@@ -38,13 +38,15 @@ export class Obstacle {
     }
   }
 
-  draw() {
+  draw(offset = { x: 0, y: 0 }) {
     const gl = this.gl;
     gl.useProgram(this.program);
+
+    const screenX = canvas.width / 2 + (this.position.x - offset.x) - this.width;
+    const screenY = canvas.height / 2 - (this.position.y - offset.y) - this.height;
     
     // Calculate translation vector based on obstacle position.
-    const translation = [this.position.x - this.width, this.position.y - this.height];
-  
+    const translation = [screenX, screenY];
     // Bind the buffer and update attribute pointers.
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     const a_position = gl.getAttribLocation(this.program, "a_position");
