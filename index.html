@@ -16,16 +16,24 @@
       }
       .button {
         background-color: black;
-        border: 1px solid;
+        border: 8px solid;
         color: white;
-        border-radius: 5px;
+        border-radius: 50px;
         position: absolute;
         text-align: center;
-        text-decoration: none;
         transform: translate(-50%, -50%);
-        font-size: 50px;
-        padding: 10px 20px;
+        transition-duration: 0.4s;
+        font-family: "Rockwell";
+        font-weight: bold;
+        font-size: 30px;
+        padding: 20px 100px;
+        width: 400px;
+        cursor: pointer;
         display: none;
+      }
+      .button:hover {
+        background-color: white;
+        color: black;
       }
     </style>
   </head>
@@ -33,8 +41,47 @@
     <canvas id="canvas"></canvas>
     <script src="Player.js"></script>
     <script type="module" src="main.js"></script>
-    <button id="restartButton" class="button" style="top: 70%; left: 52.5%">
-      Restart
+    <!-- Start Screen Button -->
+    <button
+      id="playButton"
+      class="button"
+      style="top: 55%; left: 50%; font-size: 50px; width: 500px"
+    >
+      PLAY
+    </button>
+    <button id="settingsButton_S" class="button" style="top: 72%; left: 50%">
+      SETTINGS
+    </button>
+    <button id="aboutButton_S" class="button" style="top: 87.5%; left: 50%">
+      ABOUT
+    </button>
+    <!-- Pause Screen Buttons -->
+    <button
+      id="resumeButton"
+      class="button"
+      style="top: 50%; left: 50%; font-size: 50px; width: 500px"
+    >
+      RESUME
+    </button>
+    <button id="restartButton_P" class="button" style="top: 68%; left: 50%">
+      RESTART
+    </button>
+    <button id="settingsButton_P" class="button" style="top: 84.5%; left: 50%">
+      SETTINGS
+    </button>
+    <!-- Game Over Screen Button -->
+    <button
+      id="restartButton_GO"
+      class="button"
+      style="top: 50%; left: 50%; font-size: 50px; width: 500px"
+    >
+      RESTART
+    </button>
+    <button id="settingsButton_GO" class="button" style="top: 67%; left: 50%">
+      SETTINGS
+    </button>
+    <button id="aboutButton_GO" class="button" style="top: 82.5%; left: 50%">
+      ABOUT
     </button>
   </body>
 </html>
