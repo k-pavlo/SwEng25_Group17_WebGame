@@ -6,7 +6,7 @@ export class shotgun extends Weapon {
         super(gl, program);
         this.gl = gl;
         this.shaderProgram = program; 
-        this.cooldown = 30;  // Fire every 15 frames
+        this.cooldown = 30;  
         this.cooldownTimer = 0;
         this.speed = 5;
     }
@@ -21,7 +21,6 @@ export class shotgun extends Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        console.log("Gun: Firing a single bullet!");
         this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10));
     }
 }

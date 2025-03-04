@@ -73,7 +73,7 @@ export class projectile{
         
     }
 
-    checkDeletable(){
+    checkDeletable(maxRange){
         if(this.visualPosition.x<0 || this.visualPosition.x>canvas.width/2 || this.visualPosition.y<0 || this.visualPosition.y>canvas.height/2) {
             return true;
         }
