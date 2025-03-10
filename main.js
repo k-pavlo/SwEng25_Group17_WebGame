@@ -23,6 +23,7 @@ const PROJECTILE_HEIGHT = 50;
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
+const ENEMY_HEALTH =3;
 let enemy_increase_timer = 0;
 let isGameOver = false;
 let gameStarted = true;
@@ -221,7 +222,7 @@ async function main() {
         while(enemies.length < MAX_ENEMIES){
             const enemyWidth=ENEMY_MIN_WIDTH+(Math.random() * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             const enemyHeight=ENEMY_MIN_HEIGHT+(Math.random() * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
-            enemies.push(new Enemy(gl, enemyShaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0], enemyWidth, enemyWidth));
+            enemies.push(new Enemy(gl, enemyShaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0], enemyWidth, enemyWidth, ENEMY_HEALTH));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
