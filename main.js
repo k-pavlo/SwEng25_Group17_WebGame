@@ -25,6 +25,8 @@ const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
 let enemy_increase_timer = 0;
 let isGameOver = false;
+let gameStarted = true;
+let gamePaused = false;
 
 let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
@@ -65,8 +67,8 @@ async function main() {
     if (!enemyShaderProgram) return;
     const projectileShaderProgram = await setupShaders(gl, "/shaders/projectile.vs", "/shaders/projectile.fs");
     if (!projectileShaderProgram) return;
-    const gameOverScrShaderProgram = await setupShaders(gl, "/shaders/gameOverScr.vs", "/shaders/gameOverScr.fs");
-    if (!gameOverScrShaderProgram) return;
+    const imageScreenShaderProgram = await setupShaders(gl, "/shaders/imageScreen.vs", "/shaders/imageScreen.fs");
+    if (!imageScreenShaderProgram) return;
 
     //user input management
     let keys = {};
@@ -76,14 +78,53 @@ async function main() {
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
     
-    // Restart buttons logic
-    document.getElementById("restartButton").addEventListener("click", function () {
-        restartGame();
-        document.getElementById("restartButton").style.display = "none";
+    // Play buttons logic
+    document.getElementById("playButton").addEventListener("click", function () {
+        gameStarted = false;
+        document.getElementById("playButton").style.display = "none";
+        document.getElementById("settingsButton_S").style.display = "none";
+        document.getElementById("aboutButton_S").style.display = "none";
     });
 
+    // Resume logic
+    document.getElementById("resumeButton").addEventListener("click", function () { resumeGame(); });
+    function resumeGame() {
+        gamePaused = false;
+        document.getElementById("resumeButton").style.display = "none";
+        document.getElementById("restartButton_P").style.display = "none";
+        document.getElementById("settingsButton_P").style.display = "none";
+    }
+
+    // Restart buttons logic
+    document.getElementById("restartButton_GO").addEventListener("click", function () {
+        restartGame();
+        document.getElementById("restartButton_GO").style.display = "none";
+        document.getElementById("settingsButton_GO").style.display = "none";
+        document.getElementById("aboutButton_GO").style.display = "none";
+    });
+    document.getElementById("restartButton_P").addEventListener("click", function () {
+        restartGame();
+        gamePaused = false;
+        document.getElementById("resumeButton").style.display = "none";
+        document.getElementById("restartButton_P").style.display = "none";
+        document.getElementById("settingsButton_P").style.display = "none";
+    });
+
+    // Debounce key logic
+    function debounce(func, delay) {
+        let timeout;  // Stores the timer ID
+        return function (...args) { // Returns a new function that wraps the original function
+            clearTimeout(timeout); // Clears any previously set timeout
+            timeout = setTimeout(() => func.apply(this, args), delay); // Sets a new timeout
+        };  
+    }
+    const debouncedPause = debounce(() => (gamePaused = true), 25);
+    const debouncedUnpause = debounce(resumeGame, 100);
+
     // Create Game Over Screen Object
-    const gameOverScr = new imageScreen(gl, gameOverScrShaderProgram, "/assets/GameOverScreen.png");
+    const startScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/StartScreen.png");
+    const pauseScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/PauseScreen.png");
+    const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
@@ -217,7 +258,7 @@ async function main() {
         // }
     
 
-
+        if (keys["Escape"]) debouncedPause();
         
 
         const error = gl.getError();
@@ -226,9 +267,26 @@ async function main() {
         }
     }
 
+    function renderStartScreen() {
+        startScr.draw();
+        document.getElementById("playButton").style.display = "block";
+        document.getElementById("settingsButton_S").style.display = "block";
+        document.getElementById("aboutButton_S").style.display = "block";
+    }
+
+    function renderPauseScreen() {
+        pauseScr.draw();
+        document.getElementById("resumeButton").style.display = "block";
+        document.getElementById("restartButton_P").style.display = "block";
+        document.getElementById("settingsButton_P").style.display = "block";
+        if (keys["Escape"]) debouncedUnpause(); 
+    }
+
     function renderGameOverScreen() {
         gameOverScr.draw();
-        document.getElementById("restartButton").style.display = "block";
+        document.getElementById("restartButton_GO").style.display = "block";
+        document.getElementById("settingsButton_GO").style.display = "block";
+        document.getElementById("aboutButton_GO").style.display = "block";
     }
 
     function restartGame() {
@@ -243,11 +301,17 @@ async function main() {
     }
 
     function update() {
-        if (!isGameOver) {
-            renderGame();
+        if (gameStarted){
+            renderStartScreen();
+        }
+        else if (gamePaused){
+            renderPauseScreen();
+        }
+        else if (isGameOver) {
+            renderGameOverScreen();
         }
         else {
-            renderGameOverScreen();
+            renderGame();
         }
 
         requestAnimationFrame(update); // Loop
