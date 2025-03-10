@@ -9,6 +9,7 @@ export class assaultRifle extends Weapon {
         this.cooldown = 10;  
         this.cooldownTimer = 0;
         this.speed = 7;
+        this.range = 350;
     }
 
     update(keys, cursorPosition, playerPosition) {
@@ -21,6 +22,6 @@ export class assaultRifle extends Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10));
+        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range));
     }
 }

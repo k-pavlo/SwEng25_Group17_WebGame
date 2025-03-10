@@ -9,6 +9,7 @@ export class shotgun extends Weapon {
         this.cooldown = 30;  
         this.cooldownTimer = 0;
         this.speed = 5;
+        this.range = 150;
     }
 
     update(keys, cursorPosition, playerPosition) {
@@ -21,6 +22,6 @@ export class shotgun extends Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10));
+        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range));
     }
 }
