@@ -1,10 +1,12 @@
 export class projectile{
-    constructor(gl, program, cursorPosition, playerMapPosition,color,width, height){
+    constructor(gl, program, cursorPosition, playerMapPosition,color,width, height, maxRange){
         this.gl = gl;
         this.width=width;
         this.height=height;
         this.program = program;
+        this.maxRange = maxRange;
         this.mapPosition={x:playerMapPosition.x, y:playerMapPosition.y};
+        this.startPosition = { x: playerMapPosition.x, y: playerMapPosition.y }; // Store where it started
         this.visualPosition={x:canvas.width/4, y:canvas.height/4};
         this.angle = Math.atan2(this.visualPosition.y-cursorPosition.y, this.visualPosition.x - cursorPosition.x);
         this.color=color;
@@ -74,12 +76,17 @@ export class projectile{
     }
 
     checkDeletable(){
-        if(this.visualPosition.x<0 || this.visualPosition.x>canvas.width/2 || this.visualPosition.y<0 || this.visualPosition.y>canvas.height/2) {
-            return true;
-        }
-        else{ 
-            return false;
-        }
+        // if(this.visualPosition.x<0 || this.visualPosition.x>canvas.width/2 || this.visualPosition.y<0 || this.visualPosition.y>canvas.height/2) {
+        //     return true;
+        // }
+        // else{ 
+        //     return false;
+        // }
+        const dx = this.mapPosition.x - this.startPosition.x;
+        const dy = this.mapPosition.y - this.startPosition.y;
+        const distanceTraveled = Math.sqrt(dx * dx + dy * dy);
+
+        return distanceTraveled > this.maxRange; // True if projectile exceeded range
     }
 
     getRange(){

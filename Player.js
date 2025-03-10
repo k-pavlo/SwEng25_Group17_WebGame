@@ -1,17 +1,25 @@
 // Player Class
 import { Weapon } from "./weapon.js";
+import { pistol } from "./pistol.js";
+import { shotgun } from "./shotgun.js";
+import { assaultRifle } from "./assaultRifle.js";
 
 export class Player {
-    constructor(gl, program, speed, color,width, height) {
-        this.width=width;
-        this.height=height;
+    constructor(gl, program, speed, color, width, height) {
+        this.width = width;
+        this.height = height;
         this.gl = gl;
         this.program = program;
         this.mapPosition = { x: 0, y: 0 };
         this.speed = speed;
         this.color = color;
         this.buffer = gl.createBuffer();
-        this.weapon = new Weapon(gl, program); // Add weapon instance
+        this.weapons = {
+            pistol: new pistol(gl, program),
+            shotgun: new shotgun(gl, program),
+            assaultRifle: new assaultRifle(gl, program) 
+        };
+        this.weapon = this.weapons.pistol; // Default to pistol
 
         this.vertices = new Float32Array([
             this.mapPosition.x - this.width, this.mapPosition.y - this.height, // bottom left
@@ -41,6 +49,12 @@ export class Player {
         if (keys["d"]) this.mapPosition.x += this.speed;
         if (keys["w"]) this.mapPosition.y += this.speed;
         if (keys["s"]) this.mapPosition.y -= this.speed;
+
+        // **Weapon switching using number keys**
+         if (keys["1"]) this.weapon = this.weapons.pistol;
+         if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
+         if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
+    
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
     }
