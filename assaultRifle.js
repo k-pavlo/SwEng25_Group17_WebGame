@@ -16,7 +16,7 @@ export class assaultRifle extends Weapon {
         super.update(keys, cursorPosition, playerPosition); // Call parent update
 
         if ((keys[" "] || keys["leftClick"]) && this.cooldownTimer === 0) {
-            this.shoot(playerPosition, cursorPosition);
+            this.shoot(cursorPosition, playerPosition);
             this.cooldownTimer = this.cooldown;
         }
     }
