@@ -1,7 +1,7 @@
 const REROUTETIMER=60;
 export class Enemy{
 
-    constructor(gl, program, speed, playerPosition, color, width, height,health){
+    constructor(gl, program, speed, playerPosition, color, width, height, health, type){
         this.width=width;
         this.height=height;
         this.gl=gl;
@@ -18,7 +18,9 @@ export class Enemy{
 
         };
 
-        this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
+        //this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
+
+        this.type = type;
 
         // Set color based on the randomly assigned type
         this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined

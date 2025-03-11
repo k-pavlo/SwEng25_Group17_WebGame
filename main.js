@@ -23,7 +23,7 @@ const PROJECTILE_HEIGHT = 50;
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
-const ENEMY_HEALTH =3;
+let enemy_health =0;
 let enemy_increase_timer = 0;
 let isGameOver = false;
 let gameStarted = true;
@@ -220,9 +220,26 @@ async function main() {
         enemies = enemies.filter((enemy) => enemy.isActive);
 
         while(enemies.length < MAX_ENEMIES){
+            let enemy_type = Math.floor(Math.random() * 3); // gives 3 different enemy types
+            let i = 0;
             const enemyWidth=ENEMY_MIN_WIDTH+(Math.random() * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             const enemyHeight=ENEMY_MIN_HEIGHT+(Math.random() * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
-            enemies.push(new Enemy(gl, enemyShaderProgram, ENEMY_SPEED, player.getPosition(), [1.0, 0.0, 1.0, 1.0], enemyWidth, enemyWidth, ENEMY_HEALTH));
+            switch(enemies[i].type){
+                case 1:     // smaller enemy -> faster, less health
+                    enemy_health = 1;
+                    enemy_speed = ENEMY_SPEED * 2;
+                    break;
+                case 2:     // middle enemy -> middle on all 
+                    enemy_health = 3;
+                    enemy_speed = ENEMY_SPEED * 2;
+                    break;
+                case 3:     // bigger enemy -> slower, more health
+                    enemy_health = 6; 
+                    enemy_speed = ENEMY_SPEED / 2;
+                    break;
+            }
+            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), [1.0, 0.0, 1.0, 1.0], enemyWidth, enemyWidth, enemy_health, enemy_type));
+            i ++;
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
