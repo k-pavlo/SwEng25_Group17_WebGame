@@ -106,13 +106,14 @@ export class Enemy{
         const thisRange=this.getRange();
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
+            const projectileDamage=projectiles[i].damage;
             if (
                 projectileRange.minX < thisRange.maxX && 
                 projectileRange.maxX > thisRange.minX &&
                 projectileRange.minY < thisRange.maxY && 
                 projectileRange.maxY > thisRange.minY) {
 
-                    this.health --;
+                    this.health = this.health - projectileDamage;
                     if(this.health <= 0){
                         this.isActive = false;
                         console.log("Enemy Killed");

@@ -10,6 +10,7 @@ export class Weapon {
         this.color = color;
         this.projectiles = [];
         this.range = 100;
+        this.damage = 2;
     }
 
     update(keys, cursorPosition, playerPosition) {
@@ -29,7 +30,7 @@ export class Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range));
+        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
     }
 
     draw(offset) {
