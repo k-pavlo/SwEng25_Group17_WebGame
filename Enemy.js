@@ -11,19 +11,20 @@ export class Enemy{
         this.mapPosition = { x: 0, y: 0 };
         this.health = health; // Start all enemies with health status of 3
 
-        this.enemyColours = {
-            0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
-            1 : [0.0, 1.0, 0.0, 1.0],   // Green Medium
-            2 : [0.0, 0.0, 1.0, 1.0]    // Blue Difficult
+        // this.enemyColours = {
+        //     0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
+        //     1 : [0.0, 1.0, 0.0, 1.0],   // Green Medium
+        //     2 : [0.0, 0.0, 1.0, 1.0]    // Blue Difficult
 
-        };
+        // };
 
         //this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
 
         this.type = type;
 
         // Set color based on the randomly assigned type
-        this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
+        //this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
+        this.color = color;
 
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);

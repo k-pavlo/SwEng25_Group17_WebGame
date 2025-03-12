@@ -31,6 +31,8 @@ let gamePaused = false;
 
 let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
+let enemy_speed =0;
+let enemy_color = [] ;
 
 let enemies_killed = 0;
 
@@ -219,27 +221,36 @@ async function main() {
 
         enemies = enemies.filter((enemy) => enemy.isActive);
 
-        while(enemies.length < MAX_ENEMIES){
-            let enemy_type = Math.floor(Math.random() * 3); // gives 3 different enemy types
-            let i = 0;
-            const enemyWidth=ENEMY_MIN_WIDTH+(Math.random() * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
-            const enemyHeight=ENEMY_MIN_HEIGHT+(Math.random() * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
-            switch(enemies[i].type){
-                case 1:     // smaller enemy -> faster, less health
-                    enemy_health = 1;
+        for(let i = 0; enemies.length < MAX_ENEMIES; i++){
+            let enemy_type = (parseInt) (Math.floor(Math.random() * 3) ); // gives 3 different enemy types
+            let enemyWidth=ENEMY_MIN_WIDTH+(0.5 * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
+            let enemyHeight=ENEMY_MIN_HEIGHT+(0.5 * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
+            switch(enemy_type){
+                case 0:     // smaller enemy -> faster, less health
+                    enemy_health = 2;
                     enemy_speed = ENEMY_SPEED * 2;
+                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
+                    enemyWidth = enemyWidth /2;
+                    enemyHeight = enemyHeight /2;
                     break;
-                case 2:     // middle enemy -> middle on all 
+                case 1:     // middle enemy -> middle on all 
                     enemy_health = 3;
                     enemy_speed = ENEMY_SPEED * 2;
+                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
+                    enemyWidth = enemyWidth;
+                    enemyHeight = enemyHeight;
                     break;
-                case 3:     // bigger enemy -> slower, more health
-                    enemy_health = 6; 
-                    enemy_speed = ENEMY_SPEED / 2;
+                case 2:     // bigger enemy -> slower, more health
+                    enemy_health = 4; 
+                    enemy_speed = ENEMY_SPEED / 1.5;
+                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
+                    enemyWidth = enemyWidth *2;
+                    enemyHeight = enemyHeight *2;
                     break;
+                default:
+                    console.error(`Unknown enemy type: ${enemy_type}`);
             }
-            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), [1.0, 0.0, 1.0, 1.0], enemyWidth, enemyWidth, enemy_health, enemy_type));
-            i ++;
+            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
