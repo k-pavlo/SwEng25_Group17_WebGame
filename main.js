@@ -3,6 +3,8 @@ import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
 import {Player} from "./Player.js";
 import { imageScreen } from "./imageScreen.js";
+import { Background } from "./background.js";
+
 
 //CONSTANTS
 const projectileSpeed = 5;
@@ -73,6 +75,7 @@ async function main() {
     const imageScreenShaderProgram = await setupShaders(gl, "/shaders/imageScreen.vs", "/shaders/imageScreen.fs");
     if (!imageScreenShaderProgram) return;
 
+    const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
     //user input management
     let keys = {};
     window.addEventListener("mousemove", (e) => cursorPosition = { x: e.clientX/2, y: e.clientY/2 });
@@ -199,6 +202,10 @@ async function main() {
     }
 
     function renderGame() {
+        // console.log("Render function is running");
+        gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
+        background.update();
+        background.draw();
         if(enemy_increase_timer>0){
             enemy_increase_timer--;
         }
@@ -210,8 +217,7 @@ async function main() {
             }
             enemy_increase_timer=ENEMY_INCREASE_TIME;
         }
-        // console.log("Render function is running");
-        gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
+
 
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
