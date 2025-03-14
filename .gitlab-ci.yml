@@ -6,15 +6,6 @@ stages:
   - lint
   - test
 
-cache:
-  key: ${CI_COMMIT_REF_SLUG}
-  paths:
-    - node_modules/
-
-before_script:
-  - npm cache clean --force
-  - npm config set cache /tmp/.npm
-
 lint:
   stage: lint
   image: node:18
