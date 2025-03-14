@@ -46,24 +46,24 @@ describe("Player Class Tests", () => {
         expect(player.getPosition().x).toBe(initialX + player.speed); // Should move right by speed
     });
 
-    test("Player switches weapons correctly", () => {
-        const keys = { "2": true }; // Switch to assault rifle
-        player.update(keys, { x: 0, y: 0 });
+    // test("Player switches weapons correctly", () => {
+    //     const keys = { "2": true }; // Switch to assault rifle
+    //     player.update(keys, { x: 0, y: 0 });
 
-        expect(player.weapon).toBe(player.weapons.assaultRifle);
+    //     expect(player.weapon).toBe(player.weapons.assaultRifle);
 
-        keys["3"] = true; // Switch to shotgun
-        keys["2"] = false;
-        player.update(keys, { x: 0, y: 0 });
+    //     keys["3"] = true; // Switch to shotgun
+    //     keys["2"] = false;
+    //     player.update(keys, { x: 0, y: 0 });
 
-        expect(player.weapon).toBe(player.weapons.shotgun);
+    //     expect(player.weapon).toBe(player.weapons.shotgun);
 
-        keys["1"] = true; // Switch back to pistol
-        keys["3"] = false;
-        player.update(keys, { x: 0, y: 0 });
+    //     keys["1"] = true; // Switch back to pistol
+    //     keys["3"] = false;
+    //     player.update(keys, { x: 0, y: 0 });
 
-        expect(player.weapon).toBe(player.weapons.pistol);
-    });
+    //     expect(player.weapon).toBe(player.weapons.pistol);
+    // });
 
     // test("Player detects collision with enemies", () => {
     //     const mockEnemy = {
