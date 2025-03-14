@@ -120,6 +120,7 @@ export class Player {
                     return true; // collision detected
             }
         }
+        return false;
     }
 
     getProjectiles(){
