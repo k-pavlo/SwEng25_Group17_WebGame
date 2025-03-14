@@ -10,6 +10,7 @@ export class pistol extends Weapon {
         this.cooldownTimer = 0;
         this.speed = 3;
         this.range = 250;
+        this.damage = 2;
     }
 
     update(keys, cursorPosition, playerPosition) {
@@ -22,6 +23,6 @@ export class pistol extends Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range));
+        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
     }
 }
