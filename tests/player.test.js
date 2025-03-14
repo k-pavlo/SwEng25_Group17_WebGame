@@ -46,6 +46,7 @@ describe("Player Class Tests", () => {
         expect(player.getPosition().x).toBe(initialX + player.speed); // Should move right by speed
     });
 
+    //
     // test("Player switches weapons correctly", () => {
     //     const keys = { "2": true }; // Switch to assault rifle
     //     player.update(keys, { x: 0, y: 0 });
