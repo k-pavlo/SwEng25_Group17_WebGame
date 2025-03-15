@@ -3,6 +3,7 @@ import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
 import {Player} from "./Player.js";
 import { imageScreen } from "./imageScreen.js";
+import {score} from "./score.js";
 
 //CONSTANTS
 const projectileSpeed = 5;
@@ -33,8 +34,11 @@ let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
 let enemy_color = [] ;
+let current_score =0;
 
 let enemies_killed = 0;
+let hit= false;
+
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -131,7 +135,7 @@ async function main() {
 
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
-
+    let score = new score(current_score, current_score, hit);
  
 
     // enemy-player collision detection 
@@ -217,6 +221,10 @@ async function main() {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
             enemies[i].detectCollision(player.getProjectiles());
+            if(enemies[i].detectCollision(player.getProjectiles())){
+                hit = true;
+                score.updateScore(hit, current_score);
+            }
         }
 
         enemies = enemies.filter((enemy) => enemy.isActive);
