@@ -4,9 +4,33 @@ import { projectile } from "./projectile.js";
 import {Player} from "./Player.js";
 import { imageScreen } from "./imageScreen.js";
 import { Background } from "./background.js";
-
+import { Meteor } from "./meteor.js";
 
 //CONSTANTS
+const meteorImages = [
+    "/assets/meteors/meteorBrown_big1.png",
+    "/assets/meteors/meteorBrown_big2.png",
+    "/assets/meteors/meteorBrown_big3.png",
+    "/assets/meteors/meteorBrown_big4.png",
+    "/assets/meteors/meteorBrown_med1.png",
+    "/assets/meteors/meteorBrown_med3.png",
+    "/assets/meteors/meteorBrown_small1.png",
+    "/assets/meteors/meteorBrown_small2.png",
+    "/assets/meteors/meteorBrown_tiny1.png",
+    "/assets/meteors/meteorBrown_tiny2.png",
+    "/assets/meteors/meteorGrey_big1.png",
+    "/assets/meteors/meteorGrey_big2.png",
+    "/assets/meteors/meteorGrey_big3.png",
+    "/assets/meteors/meteorGrey_big4.png",
+    "/assets/meteors/meteorGrey_med1.png",
+    "/assets/meteors/meteorGrey_med2.png",
+    "/assets/meteors/meteorGrey_small1.png",
+    "/assets/meteors/meteorGrey_small2.png",
+    "/assets/meteors/meteorGrey_tiny1.png",
+    "/assets/meteors/meteorGrey_tiny2.png" 
+  ];
+
+
 const projectileSpeed = 5;
 const projectileCooldown = 20;
 
@@ -44,14 +68,13 @@ async function main() {
     //console.log("starting main function...");
     // Get canvas element
     const canvas = document.getElementById("canvas");
-    const gl = canvas.getContext("webgl");
-
-    
-
+    const gl = canvas.getContext("webgl", {alpha: true});
     if (!gl) {
         console.error("WebGL not supported");
         return;
     }
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     let projectileCooldownTimer=0;
     let projectiles=[];
@@ -74,8 +97,25 @@ async function main() {
     if (!projectileShaderProgram) return;
     const imageScreenShaderProgram = await setupShaders(gl, "/shaders/imageScreen.vs", "/shaders/imageScreen.fs");
     if (!imageScreenShaderProgram) return;
+    const meteorShaderProgram = await setupShaders(gl, "/shaders/meteor.vs", "/shaders/meteor.fs");
+    if (!meteorShaderProgram) return;
 
     const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
+    const numberOfMeteors = 5;
+    const meteors = [];
+    for (let i = 0; i < numberOfMeteors; i++) {
+        let x = Math.random() * 2 - 1;                  // Random x between -1 and 1
+        let y = Math.random() * 2 - 1;                // Random y between -1 and 1
+        let speed = { x: 0, y: 0.0001 + Math.random() * 0.00001 }; // Gentle downward speed
+        let rotationSpeed = 0.001 + Math.random() * 0.00001;        // Random rotation speed
+        let scale = 0.05 + Math.random() * 0.05;                    // Varying scale for size
+        
+        // Pick a random texture from the meteorImages array
+        const texturePath = meteorImages[Math.floor(Math.random() * meteorImages.length)];
+        
+        meteors.push(new Meteor(gl, meteorShaderProgram, texturePath, { x, y }, speed, rotationSpeed, scale));
+    }
+
     //user input management
     let keys = {};
     window.addEventListener("mousemove", (e) => cursorPosition = { x: e.clientX/2, y: e.clientY/2 });
@@ -206,6 +246,13 @@ async function main() {
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.update();
         background.draw();
+
+        // Update meteor (pass in a deltaTime value; use a fixed value or compute the real elapsed time)
+        meteors.forEach(meteor => {
+            meteor.update(16);  // assuming 16ms per frame (or use an actual delta time)
+            meteor.draw();
+        });
+
         if(enemy_increase_timer>0){
             enemy_increase_timer--;
         }
