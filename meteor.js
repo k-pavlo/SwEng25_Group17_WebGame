@@ -24,22 +24,27 @@ export class Meteor {
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
     }
     
-    update(deltaTime) {
-        // Move downward slowly
+    update(deltaTime, playerVelocity = { x: 0, y: 0 }) {
+        // Natural movement
         this.position.y -= this.speed.y * deltaTime;
-        // Optionally, add a slight horizontal drift
         this.position.x += this.speed.x * deltaTime;
-        // Update rotation for the rolling effect
+    
+        // Parallax movement — use negative player movement as background scroll effect
+        this.position.y -= playerVelocity.y * 0.01;
+        this.position.x -= playerVelocity.x * 0.01;
+    
         this.rotation += this.rotationSpeed * deltaTime;
-        // Wrap around vertically when going off-screen
+    
+        // Wrap around vertically
         if (this.position.y < -1.1) {
             this.position.y = 1.1;
-            this.position.x = Math.random() * 2 - 1; // random x in NDC [-1, 1]
+            this.position.x = Math.random() * 2 - 1;
         }
-        // Optionally, wrap horizontally if desired
         if (this.position.x > 1.1) this.position.x = -1.1;
         if (this.position.x < -1.1) this.position.x = 1.1;
     }
+    
+    
     
     draw() {
         const gl = this.gl;

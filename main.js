@@ -241,15 +241,24 @@ async function main() {
         return false;
     }
 
+    let previousPlayerPos = {x: 0, y: 0};
     function renderGame() {
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.update();
         background.draw();
 
+        const currentPlayerPos = player.getPosition();
+        const playerVelocity = {
+            x: currentPlayerPos.x - previousPlayerPos.x,
+            y: currentPlayerPos.y - previousPlayerPos.y
+        };
+        previousPlayerPos = { ...currentPlayerPos };
+
+
         // Update meteor (pass in a deltaTime value; use a fixed value or compute the real elapsed time)
         meteors.forEach(meteor => {
-            meteor.update(16);  // assuming 16ms per frame (or use an actual delta time)
+            meteor.update(16,playerVelocity);  // assuming 16ms per, make speed relative to player movement
             meteor.draw();
         });
 
