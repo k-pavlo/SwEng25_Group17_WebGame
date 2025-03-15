@@ -35,12 +35,30 @@
         background-color: white;
         color: black;
       }
+      #scoreBox {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        color: white;
+        background-color: rgba(0,0,0,0.5);
+        padding:20px;
+        border-radius: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 24px;
+      }
+
+
     </style>
   </head>
   <body>
     <canvas id="canvas"></canvas>
     <script src="Player.js"></script>
     <script type="module" src="main.js"></script>
+
+    <!-- Score Box-->
+     <div id="scoreBox">Score: 0</div>
+
+
     <!-- Start Screen Button -->
     <button
       id="playButton"
@@ -83,5 +101,13 @@
     <button id="aboutButton_GO" class="button" style="top: 82.5%; left: 50%">
       ABOUT
     </button>
+
+    <score  id="score" class="score" style="top: 20%; left: 25%">
+      SCORE
+      </score>
+
+
+
+
   </body>
 </html>

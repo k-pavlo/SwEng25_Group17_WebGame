@@ -34,7 +34,10 @@ let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
 let enemy_color = [] ;
+
+
 let current_score =0;
+const scoreBox = document.getElementById('scoreBox');
 
 let enemies_killed = 0;
 let hit= false;
@@ -220,10 +223,11 @@ async function main() {
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
-            enemies[i].detectCollision(player.getProjectiles());
-            if(enemies[i].detectCollision(player.getProjectiles())){
+            const hasCollided = enemies[i].detectCollision(player.getProjectiles());
+            if(hasCollided){
                 hit = true;
-                score.updateScore(hit, current_score);
+                current_score = score.updateScore(hit, current_score);
+                updateScore(current_score);
             }
         }
 
@@ -302,6 +306,11 @@ async function main() {
         if(error !== gl.NO_ERROR){
             console.error(`WebGL Error: ${error}`);
         }
+    }
+
+    function updateScore(newScore){
+        current_score = newScore;
+        scoreBox.innerHTML = `Score: ${currentScore}`;
     }
 
     function renderStartScreen() {
