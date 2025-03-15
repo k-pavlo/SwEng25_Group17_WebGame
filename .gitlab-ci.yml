@@ -1,5 +1,6 @@
-tags:
-  - docker
+default:
+  tags:
+    - docker
 
 stages:
   - cleanup
