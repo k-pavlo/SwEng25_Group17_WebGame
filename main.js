@@ -3,7 +3,7 @@ import {Enemy} from "./Enemy.js";
 import { projectile } from "./projectile.js";
 import {Player} from "./Player.js";
 import { imageScreen } from "./imageScreen.js";
-import {score} from "./score.js";
+import {scoreClass} from "./score.js";
 
 //CONSTANTS
 const projectileSpeed = 5;
@@ -138,7 +138,7 @@ async function main() {
 
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
-    let score = new score(current_score, current_score, hit);
+    let score = new scoreClass(current_score, current_score, hit);
  
 
     // enemy-player collision detection 
@@ -310,7 +310,7 @@ async function main() {
 
     function updateScore(newScore){
         current_score = newScore;
-        scoreBox.innerHTML = `Score: ${currentScore}`;
+        scoreBox.innerHTML = `Score: ${current_score}`;
     }
 
     function renderStartScreen() {

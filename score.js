@@ -1,4 +1,4 @@
-export class score {
+export class scoreClass {
     constructor(highScore1, score, hit){
 
         this.score = score;
