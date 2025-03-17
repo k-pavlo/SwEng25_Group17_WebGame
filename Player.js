@@ -51,12 +51,14 @@ export class Player {
         if (keys["s"]) this.mapPosition.y -= this.speed;
 
         // **Weapon switching using number keys**
-         if (keys["1"]) this.weapon = this.weapons.pistol;
-         if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
-         if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
-    
+        if (keys["1"]) this.weapon = this.weapons.pistol;
+        if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
+        if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
+        if (keys["r"]) this.weapon.reload();
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
+
+
     }
 
     draw() {
