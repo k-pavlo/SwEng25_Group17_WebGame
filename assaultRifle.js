@@ -13,6 +13,7 @@ export class assaultRifle extends Weapon {
         this.damage = 1;
         this.magAmmo = 30;
         this.currentAmmo = 30;
+        this.maxAmmo = this.magAmmo * 10;
     }
 
     update(keys, cursorPosition, playerPosition) {

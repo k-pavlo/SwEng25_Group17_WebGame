@@ -11,8 +11,8 @@ export class Weapon {
         this.projectiles = [];
         this.range = 250;
         this.damage = 2;
-        this.magAmmo = 10;
-        this.currentAmmo = 10;
+        this.magAmmo = 15;
+        this.currentAmmo = 15;
         this.maxAmmo = this.magAmmo * 10;
     }
 
@@ -40,7 +40,10 @@ export class Weapon {
     }
 
     reload() {
+        if(this.maxAmmo > 0) {
+        this.maxAmmo = this.maxAmmo - (this.magAmmo - this.currentAmmo);  
         this.currentAmmo = this.magAmmo;
+        }
     }
 
     draw(offset) {

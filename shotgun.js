@@ -13,6 +13,7 @@ export class shotgun extends Weapon {
         this.damage = 3;
         this.magAmmo = 10;
         this.currentAmmo = 10;
+        this.maxAmmo = this.magAmmo * 10;
     }
 
     update(keys, cursorPosition, playerPosition) {
