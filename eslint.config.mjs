@@ -10,6 +10,7 @@ export default [
         ...globals.browser,
         ...globals.node,
         ...globals.jest,  // Add Jest globals
+        canvas: "readonly",
       },
     },
   },
