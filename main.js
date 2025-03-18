@@ -38,8 +38,9 @@ let enemy_color = [] ;
 
 let current_score =0;
 let newHighScore = 0;
+let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
-const leaderBoard = document.getElementById('HighScore-list');
+//const leaderBoard = document.getElementById('HighScore-list');
 
 let enemies_killed = 0;
 let hit= false;
@@ -121,6 +122,7 @@ async function main() {
         document.getElementById("restartButton_P").style.display = "none";
         document.getElementById("settingsButton_P").style.display = "none";
     });
+
 
     // Debounce key logic
     function debounce(func, delay) {
@@ -208,6 +210,7 @@ async function main() {
     }
 
     function renderGame() {
+        scoreBox.innerHTML = `Score: ${current_score}`;
         if(enemy_increase_timer>0){
             enemy_increase_timer--;
         }
@@ -274,6 +277,7 @@ async function main() {
             console.log("GAME OVER");
             isGameOver = true;
             let highScoreCompare = score.leaderScore(current_score);
+            displayScore = current_score;
             if(highScoreCompare){
                 score = new scoreClass(newHighScore, current_score, hit);
             }
@@ -363,8 +367,7 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
-            scoreBox.innerHTML = `Score: ${0}`;
-
+            scoreBox.innerHTML = `Score: ${displayScore}`;
         }
         else {
             renderGame();
