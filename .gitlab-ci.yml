@@ -14,7 +14,7 @@ docker_cleanup:
     # Remove all unused Docker objects; the "|| true" ensures the pipeline continues even if cleanup fails.
     - docker system prune -af || true
   rules:
-    - when: always
+    - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
 
 lint:
   stage: lint
