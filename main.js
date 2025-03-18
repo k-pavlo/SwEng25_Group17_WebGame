@@ -37,7 +37,9 @@ let enemy_color = [] ;
 
 
 let current_score =0;
+let newHighScore = 0;
 const scoreBox = document.getElementById('scoreBox');
+const leaderBoard = document.getElementById('HighScore-list');
 
 let enemies_killed = 0;
 let hit= false;
@@ -271,6 +273,11 @@ async function main() {
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
             isGameOver = true;
+            let highScoreCompare = score.leaderScore(current_score);
+            if(highScoreCompare){
+                score = new scoreClass(newHighScore, current_score, hit);
+            }
+            current_score = score.resetScore(current_score); 
             return;
         }
 
@@ -311,6 +318,7 @@ async function main() {
     function updateScore(newScore){
         current_score = newScore;
         scoreBox.innerHTML = `Score: ${current_score}`;
+
     }
 
     function renderStartScreen() {
@@ -355,6 +363,8 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
+            scoreBox.innerHTML = `Score: ${0}`;
+
         }
         else {
             renderGame();
