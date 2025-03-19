@@ -1,10 +1,11 @@
 export class projectile{
-    constructor(gl, program, cursorPosition, playerMapPosition,color,width, height, maxRange){
+    constructor(gl, program, cursorPosition, playerMapPosition,color,width, height, maxRange, damage){
         this.gl = gl;
         this.width=width;
         this.height=height;
         this.program = program;
         this.maxRange = maxRange;
+        this.damage = damage;
         this.mapPosition={x:playerMapPosition.x, y:playerMapPosition.y};
         this.startPosition = { x: playerMapPosition.x, y: playerMapPosition.y }; // Store where it started
         this.visualPosition={x:canvas.width/4, y:canvas.height/4};
