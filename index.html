@@ -47,21 +47,29 @@
         font-size: 24px;
       }
       #leaderBoard {
-        background-color: black;
-        border: 8px solid;
+        top: 100px;
+        left: 20px;
+        background-color: #9e1681;
         color: white;
-        border-radius: 50px;
-        position: absolute;
+        padding: 20px;
+        border-radius: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 24px;
+      }
+      #leaderBoard h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      }
+      #leaderBoard ul {
+        list-style: none;
+        padding: 0;
+      }
+      #leaderBoard ul li {
+        background-color: #34495e;
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 8px;
         text-align: center;
-        transform: translate(-50%, -50%);
-        transition-duration: 0.4s;
-        font-family: "Rockwell";
-        font-weight: bold;
-        font-size: 30px;
-        padding: 20px 100px;
-        width: 400px;
-        cursor: pointer;
-        display: none;
       }
 
 
@@ -77,15 +85,14 @@
      <div id="scoreBox">Score: 0</div>
 
     <!-- Leader Board -->
-     <div id ="leaderBoard" 
-     style="top: 75%; left: 0%; font-size: 50px; width: 500px"> 
-     Leaderboard:
-  </div>
+    <div id ="leaderBoard">
+      <h2>LeaderBoard</h2>
+      <ul>
+          <li>High Score: 0 pts</li>
+          <li>You: 0 pts</li>
+      </ul>
+    </div>
 
-  <div id ="HighScore1" 
-     style="top: 75%; left: 0%; font-size: 50px; width: 500px"> 
-     HighScore:
-  </div>
 
     <!-- Start Screen Button -->
     <button

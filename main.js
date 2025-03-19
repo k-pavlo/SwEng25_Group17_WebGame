@@ -40,7 +40,7 @@ let current_score =0;
 let newHighScore = 0;
 let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
-//const leaderBoard = document.getElementById('HighScore-list');
+const leaderBoard = document.getElementById('leaderBoard');
 
 let enemies_killed = 0;
 let hit= false;
@@ -53,7 +53,6 @@ async function main() {
     // Get canvas element
     const canvas = document.getElementById("canvas");
     const gl = canvas.getContext("webgl");
-
     
 
     if (!gl) {
@@ -65,7 +64,7 @@ async function main() {
     let projectiles=[];
 
     let enemies=[];
-
+    document.getElementById("leaderBoard").style.display = "none";
     // Ensure the canvas resolution matches the CSS size
     canvas.width = canvas.clientWidth;
     canvas.height = canvas.clientHeight;
@@ -342,6 +341,7 @@ async function main() {
 
     function renderGameOverScreen() {
         gameOverScr.draw();
+        document.getElementById("leaderBoard").style.display = "block";  // Show the leaderboard
         document.getElementById("restartButton_GO").style.display = "block";
         document.getElementById("settingsButton_GO").style.display = "block";
         document.getElementById("aboutButton_GO").style.display = "block";
@@ -367,7 +367,15 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
+            leaderBoard.innerHTML = `
+            <h2>LeaderBoard</h2>
+            <ul>
+                <li>High Score: ${score.highScore1} pts</li>
+                <li>You: ${displayScore} pts</li>
+            </ul>
+            `;
             scoreBox.innerHTML = `Score: ${displayScore}`;
+            
         }
         else {
             renderGame();
