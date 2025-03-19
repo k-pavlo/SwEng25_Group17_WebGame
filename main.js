@@ -188,7 +188,7 @@ async function main() {
 
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
-    let score = new scoreClass(current_score, current_score, hit);
+    let score = new scoreClass(newHighScore, current_score, hit);
  
 
     // enemy-player collision detection 
@@ -298,6 +298,12 @@ async function main() {
                 hit = true;
                 current_score = score.updateScore(hit, current_score);
                 updateScore(current_score);
+                if (score.highScore1 < current_score){
+                    scoreBox.style.backgroundColor = "#dad612c8";
+                }
+                else {
+                    scoreBox.style.backgroundColor = "#c81fbaac";
+                }
             }
         }
 
@@ -344,7 +350,7 @@ async function main() {
             let highScoreCompare = score.leaderScore(current_score);
             displayScore = current_score;
             if(highScoreCompare){
-                score = new scoreClass(newHighScore, current_score, hit);
+                score = new scoreClass(current_score, 0, hit);
             }
             current_score = score.resetScore(current_score); 
             return;
@@ -441,6 +447,7 @@ async function main() {
             </ul>
             `;
             scoreBox.innerHTML = `Score: ${displayScore}`;
+            scoreBox.style.backgroundColor = "#c81fbaac";
             
         }
         else {
