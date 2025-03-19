@@ -444,6 +444,7 @@ async function main() {
             
         }
         else {
+            leaderBoard.style.display="none";
             renderGame();
         }
 
