@@ -3,6 +3,8 @@ import {Enemy} from "./Enemy.js";
 // import { projectile } from "./projectile.js";
 import {Player} from "./Player.js";
 import { imageScreen } from "./imageScreen.js";
+import {scoreClass} from "./score.js";
+
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
 
@@ -60,7 +62,16 @@ let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
 let enemy_color = [] ;
 
-// let enemies_killed = 0;
+
+let current_score =0;
+let newHighScore = 0;
+let displayScore = current_score;
+const scoreBox = document.getElementById('scoreBox');
+const leaderBoard = document.getElementById('leaderBoard');
+
+let enemies_killed = 0;
+let hit= false;
+
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -68,7 +79,9 @@ async function main() {
     //console.log("starting main function...");
     // Get canvas element
     const canvas = document.getElementById("canvas");
+
     const gl = canvas.getContext("webgl", {alpha: true});
+
     if (!gl) {
         console.error("WebGL not supported");
         return;
@@ -80,7 +93,7 @@ async function main() {
     // let projectiles=[];
 
     let enemies=[];
-
+    document.getElementById("leaderBoard").style.display = "none";
     // Ensure the canvas resolution matches the CSS size
     canvas.width = canvas.clientWidth;
     canvas.height = canvas.clientHeight;
@@ -156,6 +169,7 @@ async function main() {
         document.getElementById("settingsButton_P").style.display = "none";
     });
 
+
     // Debounce key logic
     function debounce(func, delay) {
         let timeout;  // Stores the timer ID
@@ -174,7 +188,7 @@ async function main() {
 
     // Create Player Object
     const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
-
+    let score = new scoreClass(newHighScore, current_score, hit);
  
 
     // enemy-player collision detection 
@@ -243,6 +257,7 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function renderGame() {
+        scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.update();
@@ -278,7 +293,18 @@ async function main() {
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
-            enemies[i].detectCollision(player.getProjectiles());
+            const hasCollided = enemies[i].detectCollision(player.getProjectiles());
+            if(hasCollided){
+                hit = true;
+                current_score = score.updateScore(hit, current_score);
+                updateScore(current_score);
+                if (score.highScore1 < current_score){
+                    scoreBox.style.backgroundColor = "#dad612c8";
+                }
+                else {
+                    scoreBox.style.backgroundColor = "#c81fbaac";
+                }
+            }
         }
 
         enemies = enemies.filter((enemy) => enemy.isActive);
@@ -321,6 +347,12 @@ async function main() {
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
             isGameOver = true;
+            let highScoreCompare = score.leaderScore(current_score);
+            displayScore = current_score;
+            if(highScoreCompare){
+                score = new scoreClass(current_score, 0, hit);
+            }
+            current_score = score.resetScore(current_score); 
             return;
         }
 
@@ -358,6 +390,12 @@ async function main() {
         }
     }
 
+    function updateScore(newScore){
+        current_score = newScore;
+        scoreBox.innerHTML = `Score: ${current_score}`;
+
+    }
+
     function renderStartScreen() {
         startScr.draw();
         document.getElementById("playButton").style.display = "block";
@@ -375,6 +413,7 @@ async function main() {
 
     function renderGameOverScreen() {
         gameOverScr.draw();
+        document.getElementById("leaderBoard").style.display = "block";  // Show the leaderboard
         document.getElementById("restartButton_GO").style.display = "block";
         document.getElementById("settingsButton_GO").style.display = "block";
         document.getElementById("aboutButton_GO").style.display = "block";
@@ -400,8 +439,19 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
+            leaderBoard.innerHTML = `
+            <h2>LeaderBoard</h2>
+            <ul>
+                <li>High Score: ${score.highScore1} pts</li>
+                <li>You: ${displayScore} pts</li>
+            </ul>
+            `;
+            scoreBox.innerHTML = `Score: ${displayScore}`;
+            scoreBox.style.backgroundColor = "#c81fbaac";
+            
         }
         else {
+            leaderBoard.style.display="none";
             renderGame();
         }
 
