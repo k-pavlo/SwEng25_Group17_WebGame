@@ -336,13 +336,20 @@ async function main() {
                     enemyHeight = enemyHeight *2;
                     break;
                 case 3:
-                    if (current_score => 25 && !boss_enemy){
+                    if (current_score >= 25 && !boss_enemy){
                         enemy_health = 5;
                         enemy_speed = ENEMY_SPEED / 2;
                         enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
                         enemyWidth = enemyWidth * 1.5;
                         enemyHeight = enemyHeight * 1.5;
                         boss_enemy = true; 
+                    }
+                    else{
+                        enemy_health = 0;
+                        enemy_speed = 0;
+                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
+                        enemyWidth = 0;
+                        enemyHeight =0;
                     }
                     break;
                 default:
