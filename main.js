@@ -61,6 +61,8 @@ let enemy_speed =0;
 let enemy_color = [] ;
 
 let enemies_killed = 0;
+let current_score =0;
+let boss_enemy = false;
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -274,7 +276,7 @@ async function main() {
             enemy_increase_timer=ENEMY_INCREASE_TIME;
         }
 
-
+// pull code --> detect collision, check no boss enemy -> set to false if not spawned 
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
@@ -284,7 +286,7 @@ async function main() {
         enemies = enemies.filter((enemy) => enemy.isActive);
 
         for(let i = 0; enemies.length < MAX_ENEMIES; i++){
-            let enemy_type = (parseInt) (Math.floor(Math.random() * 3) ); // gives 3 different enemy types
+            let enemy_type = (parseInt) (Math.floor(Math.random() * 4) ); // gives 3 different enemy types
             let enemyWidth=ENEMY_MIN_WIDTH+(0.5 * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             let enemyHeight=ENEMY_MIN_HEIGHT+(0.5 * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
             switch(enemy_type){
@@ -308,6 +310,16 @@ async function main() {
                     enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemyWidth = enemyWidth *2;
                     enemyHeight = enemyHeight *2;
+                    break;
+                case 3:
+                    if (current_score => 25 && !boss_enemy){
+                        enemy_health = 5;
+                        enemy_speed = ENEMY_SPEED / 2;
+                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
+                        enemyWidth = enemyWidth * 1.5;
+                        enemyHeight = enemyHeight * 1.5;
+                        boss_enemy = true; 
+                    }
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
