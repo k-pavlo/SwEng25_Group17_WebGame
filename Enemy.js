@@ -1,7 +1,7 @@
 const REROUTETIMER=60;
 export class Enemy{
 
-    constructor(gl, program, speed, playerPosition, color, width, height, health, type){
+    constructor(gl, program, speed, playerPosition, color, width, height, health, type, bosstype){
         this.width=width;
         this.height=height;
         this.gl=gl;
@@ -10,6 +10,7 @@ export class Enemy{
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
         this.health = health; // Start all enemies with health status of 3
+        this.bosstype = bosstype;
 
         // this.enemyColours = {
         //     0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
@@ -189,6 +190,23 @@ export class Enemy{
 
     setSpeed(speed) {
         this.speed = speed;
+    }
+
+    boss(bosstype){
+        this.bosstype = bosstype;
+
+        if(bosstype){
+            if (this.health == 0){
+                return false;
+            }
+            else { 
+                this.speed * this.health;
+                return false;
+             }
+        }
+
+        
+
     }
 
 

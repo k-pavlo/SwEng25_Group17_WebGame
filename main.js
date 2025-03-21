@@ -294,6 +294,7 @@ async function main() {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
             const hasCollided = enemies[i].detectCollision(player.getProjectiles());
+            boss_enemy = enemies[i].boss(true);
             if(hasCollided){
                 hit = true;
                 current_score = score.updateScore(hit, current_score);
@@ -325,8 +326,6 @@ async function main() {
                     enemy_health = 3;
                     enemy_speed = ENEMY_SPEED * 2;
                     enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
-                    // enemyWidth = enemyWidth;
-                    // enemyHeight = enemyHeight;
                     break;
                 case 2:     // bigger enemy -> slower, more health
                     enemy_health = 4; 
@@ -336,26 +335,19 @@ async function main() {
                     enemyHeight = enemyHeight *2;
                     break;
                 case 3:
-                    if (current_score >= 25 && !boss_enemy){
-                        enemy_health = 5;
-                        enemy_speed = ENEMY_SPEED / 2;
-                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
-                        enemyWidth = enemyWidth * 1.5;
-                        enemyHeight = enemyHeight * 1.5;
+                    if (current_score >= 25 && !!boss_enemy){
                         boss_enemy = true; 
-                    }
-                    else{
-                        enemy_health = 0;
-                        enemy_speed = 0;
+                        enemy_health = 10;
+                        enemy_speed = ENEMY_SPEED / 1.2;
                         enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
-                        enemyWidth = 0;
-                        enemyHeight =0;
+                        enemyWidth = enemyWidth * 2.1;
+                        enemyHeight = enemyHeight * 2.1;
                     }
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
             }
-            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type));
+            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
@@ -399,7 +391,6 @@ async function main() {
     
 
         if (keys["Escape"]) debouncedPause();
-        
 
         const error = gl.getError();
         if(error !== gl.NO_ERROR){
