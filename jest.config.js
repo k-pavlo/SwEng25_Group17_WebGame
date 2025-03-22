@@ -22,8 +22,7 @@ const config = {
 
   // An array of glob patterns indicating a set of files for which coverage information should be collected
    collectCoverageFrom: [
-    "*.js", // Include all JS files
-    "!**/*.test.js", // Exclude test files from coverage
+    "src/**/*.js", // Include all JS files in source code
   ],
 
   // The directory where Jest should output its coverage files
