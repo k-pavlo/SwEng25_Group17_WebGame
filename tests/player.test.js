@@ -1,5 +1,5 @@
 // Import the Player class
-import { Player } from "../Player.js";
+import { Player } from "../src/Player.js";
 
 // Mock the global canvas object
 global.canvas = {

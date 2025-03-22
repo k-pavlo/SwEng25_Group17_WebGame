@@ -1,5 +1,5 @@
 // Import the Projectile class
-import { projectile } from "../projectile.js";
+import { projectile } from "../src/projectile.js";
 
 // Mock the global canvas object
 global.canvas = {
