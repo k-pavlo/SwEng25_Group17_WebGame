@@ -1,7 +1,7 @@
 import { loadTexture } from "./textureLoader.js";
 
 export class Meteor {
-    constructor(gl, program, texturePath, initialPosition, speed, rotationSpeed, scale = 0.2) {
+    constructor(gl, program, texturePath, initialPosition, speed, rotationSpeed, scale = 0.2, parallaxFactor = 0.001) {
         this.gl = gl;
         this.program = program;
         this.texture = loadTexture(gl, texturePath);
@@ -10,6 +10,7 @@ export class Meteor {
         this.rotation = Math.random() * Math.PI * 2; // Random initial rotation
         this.rotationSpeed = rotationSpeed;
         this.scale = scale;
+        this.parallaxFactor = parallaxFactor;
         
         // Create geometry: a square centered at the origin
         this.buffer = gl.createBuffer();
@@ -30,8 +31,8 @@ export class Meteor {
         this.position.x += this.speed.x * deltaTime;
     
         // Parallax movement — use negative player movement as background scroll effect
-        this.position.y -= playerVelocity.y * 0.001;
-        this.position.x -= playerVelocity.x * 0.001;
+        this.position.y -= playerVelocity.y * this.parallaxFactor;
+        this.position.x -= playerVelocity.x * this.parallaxFactor;
     
         this.rotation += this.rotationSpeed * deltaTime;
     

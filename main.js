@@ -122,11 +122,11 @@ async function main() {
         let speed = { x: 0, y: 0.0001 + Math.random() * 0.00001 }; // Gentle downward speed
         let rotationSpeed = 0.001 + Math.random() * 0.00001;        // Random rotation speed
         let scale = 0.05 + Math.random() * 0.05;                    // Varying scale for size
-        
+        let parallaxFactor = 0.001 + Math.random() * 0.002;         // Random parallax factor
         // Pick a random texture from the meteorImages array
         const texturePath = meteorImages[Math.floor(Math.random() * meteorImages.length)];
         
-        meteors.push(new Meteor(gl, meteorShaderProgram, texturePath, { x, y }, speed, rotationSpeed, scale));
+        meteors.push(new Meteor(gl, meteorShaderProgram, texturePath, { x, y }, speed, rotationSpeed, scale, parallaxFactor));
     }
 
     //user input management
