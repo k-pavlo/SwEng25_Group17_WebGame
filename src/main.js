@@ -69,7 +69,7 @@ let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
 
-let enemies_killed = 0;
+// let enemies_killed = 0;
 let hit= false;
 
 
