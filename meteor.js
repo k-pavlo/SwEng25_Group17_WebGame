@@ -30,8 +30,8 @@ export class Meteor {
         this.position.x += this.speed.x * deltaTime;
     
         // Parallax movement — use negative player movement as background scroll effect
-        this.position.y -= playerVelocity.y * 0.01;
-        this.position.x -= playerVelocity.x * 0.01;
+        this.position.y -= playerVelocity.y * 0.001;
+        this.position.x -= playerVelocity.x * 0.001;
     
         this.rotation += this.rotationSpeed * deltaTime;
     
