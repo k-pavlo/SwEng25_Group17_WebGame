@@ -71,6 +71,7 @@ const leaderBoard = document.getElementById('leaderBoard');
 
 let enemies_killed = 0;
 let hit= false;
+let timeDash = true;
 
 
 async function main() {
@@ -344,6 +345,12 @@ async function main() {
         // console.log("Calling draw()...");
         player.update(keys, cursorPosition);
         player.draw();
+
+        // Set the timer for 3 seconds (3000 milliseconds)
+        if (keys['v']){
+            dashSpeed(player.getSpeed, timeDash)
+        }
+        
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
             isGameOver = true;
@@ -388,6 +395,18 @@ async function main() {
         if(error !== gl.NO_ERROR){
             console.error(`WebGL Error: ${error}`);
         }
+    }
+
+    function dashSpeed(speed, dashTime){
+        while(dashTime){
+            player.dashSpeedUpdate(speed);
+            dashTime = setTimeout(dashSetPlayer, 3000);
+        }
+    }
+
+    function dashSetPlayer(dashTime){
+        dashTime = false;
+        return dashTime;
     }
 
     function updateScore(newScore){

@@ -37,6 +37,7 @@ export class Player {
     }
 
     update(keys, cursorPosition) {
+
         //arrow key system
         if (keys["ArrowLeft"]) this.mapPosition.x -= this.speed;
         if (keys["ArrowRight"]) this.mapPosition.x += this.speed;
@@ -56,6 +57,7 @@ export class Player {
     
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
+
     }
 
     draw() {
@@ -107,6 +109,10 @@ export class Player {
         })
     }
 
+    getSpeed(){
+        return this.speed;
+    }
+
     detectCollision(enemies){
         const thisRange=this.getRange();
         for (let i = 0; i < enemies.length; i++) {
@@ -124,5 +130,10 @@ export class Player {
 
     getProjectiles(){
         return this.weapon.getProjectiles();
+    }
+
+    dashSpeedUpdate(speed){
+        this.speed = speed;
+        return this.speed*100;
     }
 } 
