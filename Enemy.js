@@ -2,14 +2,14 @@ const REROUTETIMER=60;
 export class Enemy{
 
     constructor(gl, program, speed, playerPosition, color, width, height, health, type, bosstype){
-        this.width=width;
-        this.height=height;
+        this.width= width;
+        this.height=  height;
         this.gl=gl;
         this.program = program;
         this.color=color;
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
-        this.health = health; // Start all enemies with health status of 3
+        this.health =  health; // Start all enemies with health status of 3
         this.bosstype = bosstype;
 
         // this.enemyColours = {
@@ -52,7 +52,7 @@ export class Enemy{
             y:+playerPosition.y-this.mapPosition.y+canvas.height/4
         };
 
-        this.speed = speed;
+        this.speed =  speed;
         this.isActive = true; // flag to track if enemy is active;
         // compute direction vector towards (0,0)
         let dx = playerPosition.x-this.mapPosition.x;
@@ -91,6 +91,12 @@ export class Enemy{
     }
 
     update(playerPosition){
+
+        if (this.bosstype){
+           // this.specialBossBehavior(playerPosition);
+           this.boss(this.bosstype);
+        }
+
         if(this.rerouteCounter>0){
             this.rerouteCounter--;
         }
@@ -104,6 +110,11 @@ export class Enemy{
         if(this.visualPosition.x < -canvas.width/1.5 || this.visualPosition.x > canvas.width/1.5 || this.visualPosition.y < -canvas.height/1.5 || this.visualPosition.y > canvas.height/1.5){
             this.isActive = false; // mark enemy inactive
         }
+    }
+
+    specialBossBehavior(playerPosition) {
+        // Example: Boss shoots projectiles at intervals or changes direction
+        // Add boss-specific behavior like attacks or unique movement patterns
     }
 
     detectCollision(projectiles){
@@ -203,6 +214,9 @@ export class Enemy{
                 this.speed * this.health;
                 return false;
              }
+        }
+        else {
+            return false;
         }
 
         

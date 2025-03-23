@@ -70,6 +70,7 @@ const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
 
 let enemies_killed = 0;
+const MAX_BOSSES = 1;
 let boss_enemy = false;
 let hit= false;
 
@@ -294,7 +295,7 @@ async function main() {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
             const hasCollided = enemies[i].detectCollision(player.getProjectiles());
-            boss_enemy = enemies[i].boss(true);
+            //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
                 hit = true;
                 current_score = score.updateScore(hit, current_score);
@@ -309,40 +310,39 @@ async function main() {
         }
 
         enemies = enemies.filter((enemy) => enemy.isActive);
-
         for(let i = 0; enemies.length < MAX_ENEMIES; i++){
             let enemy_type = (parseInt) (Math.floor(Math.random() * 4) ); // gives 3 different enemy types
             let enemyWidth=ENEMY_MIN_WIDTH+(0.5 * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             let enemyHeight=ENEMY_MIN_HEIGHT+(0.5 * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
             switch(enemy_type){
                 case 0:     // smaller enemy -> faster, less health
+                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemy_health = 2;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemyWidth = enemyWidth /2;
                     enemyHeight = enemyHeight /2;
                     break;
                 case 1:     // middle enemy -> middle on all 
+                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
                     enemy_health = 3;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
                     break;
                 case 2:     // bigger enemy -> slower, more health
+                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemy_health = 4; 
                     enemy_speed = ENEMY_SPEED / 1.5;
-                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemyWidth = enemyWidth *2;
                     enemyHeight = enemyHeight *2;
                     break;
-                case 3:
-                    if (current_score >= 25 && !!boss_enemy){
-                        boss_enemy = true; 
+                case 3: // Boss enemy
+                    if (current_score >= 25 && !boss_enemy && (current_score % 20 == 0)){
+                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
+                        boss_enemy = true;
                         enemy_health = 10;
                         enemy_speed = ENEMY_SPEED / 1.2;
-                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
                         enemyWidth = enemyWidth * 2.1;
                         enemyHeight = enemyHeight * 2.1;
-                    }
+                    } 
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
