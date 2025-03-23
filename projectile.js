@@ -48,17 +48,15 @@ export class projectile{
             this.visualPosition.x + this.width, this.visualPosition.y - this.height, // bottom right
             this.visualPosition.x + this.width, this.visualPosition.y + this.height // top right
         ]);
+        gl.useProgram(this.program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.enableVertexAttribArray(this.mapPositionAttribute);
+        gl.vertexAttribPointer(this.mapPositionAttribute, 2, gl.FLOAT, false, 0, 0);
 
         this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
         this.colorUniform = gl.getUniformLocation(this.program, "u_color");
-        
-        gl.enableVertexAttribArray(this.mapPositionAttribute);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-        gl.vertexAttribPointer(this.mapPositionAttribute, 2, gl.FLOAT, false, 0, 0);
-
-        gl.useProgram(this.program);
 
         // Update the buffer data
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);

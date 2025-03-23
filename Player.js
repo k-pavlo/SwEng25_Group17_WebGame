@@ -3,17 +3,23 @@ import { Weapon } from "./weapon.js";
 import { pistol } from "./pistol.js";
 import { shotgun } from "./shotgun.js";
 import { assaultRifle } from "./assaultRifle.js";
+import { loadTexture } from "./textureLoader.js";
 
 export class Player {
-    constructor(gl, program, speed, color, width, height) {
+    constructor(gl, program, textureSrc, speed, width, height) {
         this.width = width;
         this.height = height;
         this.gl = gl;
         this.program = program;
         this.mapPosition = { x: 0, y: 0 };
         this.speed = speed;
-        this.color = color;
-        this.buffer = gl.createBuffer();
+        this.vertexBuffer = gl.createBuffer();
+        this.textureBuffer = gl.createBuffer();
+        this.texture = loadTexture(gl, textureSrc);
+        // Retrieve and enable the attributes
+        this.positionAttribute = gl.getAttribLocation(this.program, "a_position");
+        this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
+
         this.weapons = {
             pistol: new pistol(gl, program),
             shotgun: new shotgun(gl, program),
@@ -25,30 +31,31 @@ export class Player {
             this.mapPosition.x - this.width, this.mapPosition.y - this.height, // bottom left
             this.mapPosition.x + this.width, this.mapPosition.y - this.height, // bottom right
             this.mapPosition.x - this.width, this.mapPosition.y + this.height, // top left
+            this.mapPosition.x + this.width, this.mapPosition.y + this.height, // top right
+        ]);
 
-            this.mapPosition.x - this.width, this.mapPosition.y + this.height, // top left
-            this.mapPosition.x + this.width, this.mapPosition.y - this.height, // bottom right
-            this.mapPosition.x + this.width, this.mapPosition.y + this.height // top right
+        this.textureCoords = new Float32Array([
+            0.0, 1.0, // bottom left
+            1.0, 1.0, // bottom right
+            0.0, 0.0, // top left
+            1.0, 0.0 // top right
         ]);
 
         this.visualPosition={x:this.mapPosition.x+canvas.width/4, y:this.mapPosition.y+canvas.height/4};
         
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, this.textureCoords, gl.STATIC_DRAW);
     }
 
     update(keys, cursorPosition) {
-        //arrow key system
-        if (keys["ArrowLeft"]) this.mapPosition.x -= this.speed;
-        if (keys["ArrowRight"]) this.mapPosition.x += this.speed;
-        if (keys["ArrowUp"]) this.mapPosition.y += this.speed;
-        if (keys["ArrowDown"]) this.mapPosition.y -= this.speed;
-
-        //WASD system
-        if (keys["a"]) this.mapPosition.x -= this.speed;
-        if (keys["d"]) this.mapPosition.x += this.speed;
-        if (keys["w"]) this.mapPosition.y += this.speed;
-        if (keys["s"]) this.mapPosition.y -= this.speed;
+        // movement key system
+        if (keys["ArrowLeft"] || keys["a"]) this.mapPosition.x -= this.speed;
+        if (keys["ArrowRight"] || keys["d"]) this.mapPosition.x += this.speed;
+        if (keys["ArrowUp"] || keys["w"]) this.mapPosition.y += this.speed;
+        if (keys["ArrowDown"] || keys["s"]) this.mapPosition.y -= this.speed;
 
         // **Weapon switching using number keys**
          if (keys["1"]) this.weapon = this.weapons.pistol;
@@ -65,31 +72,36 @@ export class Player {
             y:canvas.height/2};
         const gl = this.gl;
         gl.useProgram(this.program);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-        
-        // Retrieve and enable the position attribute
-        this.positionAttribute = gl.getAttribLocation(this.program, "a_position");
+
+        // Set up position buffer
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
         gl.enableVertexAttribArray(this.positionAttribute);
         gl.vertexAttribPointer(this.positionAttribute, 2, gl.FLOAT, false, 0, 0);
-        // Update uniforms
+        
+        // Update uniform
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
-        this.colorUniform = gl.getUniformLocation(this.program, "u_color");
-        
-        
 
-        // Update the buffer data        
-        gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
-
-        // Set the color of the player
-        gl.uniform4f(this.colorUniform, ...this.color);
-        // Set the resolution of the player
+        // Set up texture buffer
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
+        gl.enableVertexAttribArray(this.textureAttribute);
+        gl.vertexAttribPointer(this.textureAttribute, 2, gl.FLOAT, false, 0, 0);
+        
+        // Set the resolution and translation (position) of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
-        // Set the translation (position) of the player
         gl.uniform2f(this.translationUniform, this.visualPosition.x, this.visualPosition.y);
+
+        // Wait for texture to load before rendering
+        if (!this.texture.loaded) return;
+
+        // Bind texture
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.texture);
+        const uTexture = gl.getUniformLocation(this.program, "u_texture");
+        gl.uniform1i(uTexture, 0);
         
         // Draw the player
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
     getPosition() {

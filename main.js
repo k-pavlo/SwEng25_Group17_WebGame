@@ -100,7 +100,7 @@ async function main() {
     const meteorShaderProgram = await setupShaders(gl, "/shaders/meteor.vs", "/shaders/meteor.fs");
     if (!meteorShaderProgram) return;
 
-    const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
+    const background = new Background(gl, imageScreenShaderProgram, "/assets/purpleBackground.png");
     const numberOfMeteors = 5;
     const meteors = [];
     for (let i = 0; i < numberOfMeteors; i++) {
@@ -167,13 +167,13 @@ async function main() {
     const debouncedPause = debounce(() => (gamePaused = true), 25);
     const debouncedUnpause = debounce(resumeGame, 100);
 
-    // Create Game Over Screen Object
+    // Create Objects of Screens
     const startScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/StartScreen.png");
     const pauseScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/PauseScreen.png");
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    const player = new Player(gl, playerShaderProgram, "/assets/player.png", 5, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
 
  
 
