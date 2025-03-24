@@ -1,5 +1,4 @@
 // Player Class
-import { Weapon } from "./weapon.js";
 import { pistol } from "./pistol.js";
 import { shotgun } from "./shotgun.js";
 import { assaultRifle } from "./assaultRifle.js";
