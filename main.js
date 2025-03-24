@@ -73,7 +73,11 @@ let enemies_killed = 0;
 const MAX_BOSSES = 1;
 let boss_enemy = false;
 let hit= false;
-let timeDash = true;
+let dashActive = false;
+let dashEndTime = 0;
+const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
+const NORMAL_SPEED = 5;      // Normal speed of player
+const DASH_SPEED = 15;       // Dash speed is quicker
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -138,6 +142,12 @@ async function main() {
     window.addEventListener("mouseup", () => keys["leftClick"] = false);
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
+    // Bind the `v` key to trigger the dash
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "v") {
+            dashSpeed(); // Call dashSpeed() when 'v' is pressed
+        }
+    });
     
     // Play buttons logic
     document.getElementById("playButton").addEventListener("click", function () {
@@ -189,7 +199,7 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    const player = new Player(gl, playerShaderProgram, NORMAL_SPEED, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
  
 
@@ -355,10 +365,6 @@ async function main() {
         player.update(keys, cursorPosition);
         player.draw();
 
-        // Set the timer for 3 seconds (3000 milliseconds)
-        if (keys['v']){
-            dashSpeed(player.getSpeed, timeDash)
-        }
         
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
@@ -405,17 +411,19 @@ async function main() {
         }
     }
 
-    function dashSpeed(speed, dashTime){
-        while(dashTime){
-            player.dashSpeedUpdate(speed);
-            dashTime = setTimeout(dashSetPlayer, 3000);
+    function dashSpeed(){
+        if(!dashActive){
+            dashActive = true;
+            player.setSpeed(DASH_SPEED);
+
+            dashEndTime = Date.now() + DASH_DURATION;
+            setTimeout(() => {
+                player.setSpeed(NORMAL_SPEED);
+                dashActive = false;
+            }, DASH_DURATION);
         }
     }
 
-    function dashSetPlayer(dashTime){
-        dashTime = false;
-        return dashTime;
-    }
 
     function updateScore(newScore){
         current_score = newScore;
@@ -458,6 +466,15 @@ async function main() {
     }
 
     function update() {
+
+        const currentTime = performance.now();
+
+        // If the dash is active and time has passed, reset the speed
+        if (dashActive && currentTime >= dashEndTime) {
+            player.setSpeed(NORMAL_SPEED);
+            dashActive = false;
+        }
+
         if (gameStarted){
             renderStartScreen();
         }
