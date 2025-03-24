@@ -18,6 +18,11 @@ export class Player {
             shotgun: new shotgun(gl, program),
             assaultRifle: new assaultRifle(gl, program) 
         };
+        // Set weapon unlock status
+        this.weapons.pistol.unlocked = true; // Default weapon is always unlocked
+        this.weapons.assaultRifle.unlocked = false; // Locked until 5 kills
+        this.weapons.shotgun.unlocked = false; // Locked until 10 kills
+        this.kills = 0;
         this.weapon = this.weapons.pistol; // Default to pistol
 
         this.vertices = new Float32Array([
@@ -51,9 +56,15 @@ export class Player {
 
         // **Weapon switching using number keys**
         if (keys["1"]) this.weapon = this.weapons.pistol;
-        if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
-        if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
+        if (keys["2"] && this.weapons.assaultRifle.unlocked) this.weapon = this.weapons.assaultRifle;
+        if (keys["3"] && this.weapons.shotgun.unlocked) this.weapon = this.weapons.shotgun;
         if (keys["r"]) this.weapon.reload();
+
+        // for (let i = 0; i < ammoDrops.length; i++) {
+        //     if (ammoDrops[i].checkCollision(this)) {
+        //         this.weapon.maxAmmo += ammoDrops[i].ammoAmount; // Add ammo to player's max ammo
+        //     }
+        // }
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
 
@@ -129,5 +140,22 @@ export class Player {
 
     getProjectiles(){
         return this.weapon.getProjectiles();
+    }
+
+    addKill() {
+        this.kills++;
+        console.log(`Kills: ${this.kills}`);
+        this.checkWeaponUnlock();
+    }
+
+    checkWeaponUnlock() {
+        if (this.kills >= 5 && !this.weapons.assaultRifle.unlocked) {
+            this.weapons.assaultRifle.unlocked = true;
+            console.log("Unlocked Assault Rifle (Press 2)");
+        }
+        if (this.kills >= 10 && !this.weapons.shotgun.unlocked) {
+            this.weapons.shotgun.unlocked = true;
+            console.log("Unlocked Shotgun (Press 3)");
+        }
     }
 } 

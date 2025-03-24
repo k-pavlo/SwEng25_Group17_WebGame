@@ -7,6 +7,7 @@ import {scoreClass} from "./score.js";
 
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
+//import { AmmoDrop } from './ammoDrop.js';
 
 //CONSTANTS
 const meteorImages = [
@@ -68,6 +69,8 @@ let newHighScore = 0;
 let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
+
+let player;
 
 let enemies_killed = 0;
 const MAX_BOSSES = 1;
@@ -188,7 +191,7 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
  
 
@@ -416,12 +419,22 @@ async function main() {
         isGameOver = false;
         
         // Reset **all weapons** of the player
+        // if (player.weapons) {
+        //     for (let key in player.weapons) {
+        //     player.weapons[key].reset();
+        //     }
+        // }
         if (player.weapons) {
             for (let key in player.weapons) {
-            player.weapons[key].reset();
+                if (key === "pistol") {
+                    player.weapons[key].reset(); // Reset pistol(starter gun) ammo 
+                } else {
+                    player.weapons[key].reset();
+                    player.weapons[key].unlocked = false; // Remove other weapons
+                }
             }
         }
-
+        player.kills = 0;
         // Reset to default weapon (e.g., pistol)
         player.weapon = player.weapons.pistol;
     }
@@ -456,5 +469,5 @@ async function main() {
 
     update();
 }
-
+export { player };
 main().catch(error => console.error("error in main():", error));

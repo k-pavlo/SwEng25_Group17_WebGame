@@ -1,3 +1,4 @@
+import { player } from "./main.js";
 const REROUTETIMER=60;
 export class Enemy{
 
@@ -132,6 +133,13 @@ export class Enemy{
                     if(this.health <= 0){
                         this.isActive = false;
                         console.log("Enemy Killed");
+                        player.addKill();
+                        //const dropChance = Math.random();
+                        // if (dropChance < 0.3) {
+                        //     let ammoDrop = new ammoDrop(gl, program, { x: mapPosition.x, y: mapPosition.y }, 15);
+                        //     ammoDrops.push(ammoDrop);
+                        // }
+
                         
                     }
                     else{
