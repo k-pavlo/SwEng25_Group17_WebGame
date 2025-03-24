@@ -11,6 +11,9 @@ export class shotgun extends Weapon {
         this.speed = 5;
         this.range = 150;
         this.damage = 3;
+        this.magAmmo = 10;
+        this.currentAmmo = 10;
+        this.maxAmmo = this.magAmmo * 10;
     }
 
     update(keys, cursorPosition, playerPosition) {
@@ -23,6 +26,9 @@ export class shotgun extends Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
+        if (this.currentAmmo > 0) {
+            this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
+            this.currentAmmo--;
+        }
     }
 }
