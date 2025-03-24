@@ -22,6 +22,7 @@
     "jest": "^29.7.0"
   },
   "dependencies": {
+    "csv-writer": "^1.6.0",
     "sweng25_group17_webgame": "file:"
   }
 }

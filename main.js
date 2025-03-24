@@ -8,6 +8,7 @@ import {scoreClass} from "./score.js";
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
 
+
 //CONSTANTS
 const meteorImages = [
     "/assets/meteors/meteorBrown_big1.png",
@@ -32,6 +33,13 @@ const meteorImages = [
     "/assets/meteors/meteorGrey_tiny2.png" 
   ];
 
+
+const HIGH_SCORE_KEY = "highScore";
+const LEADERBOARD_KEY = "leaderboard";
+
+// Initialize the leaderboard with an empty array if it doesn't exist
+let leaderboard = JSON.parse(localStorage.getItem(LEADERBOARD_KEY)) || [];
+let highScore = parseInt(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
 
 // const projectileSpeed = 5;
 // const projectileCooldown = 20;
@@ -65,12 +73,12 @@ let enemy_color = [] ;
 
 let current_score =0;
 let newHighScore = 0;
-let displayScore = current_score;
+//let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
 
-let enemies_killed = 0;
-const MAX_BOSSES = 1;
+// let enemies_killed = 0;
+// const MAX_BOSSES = 1;
 let boss_enemy = false;
 let hit= false;
 
@@ -357,11 +365,12 @@ async function main() {
             console.log("GAME OVER");
             isGameOver = true;
             let highScoreCompare = score.leaderScore(current_score);
-            displayScore = current_score;
+            //displayScore = current_score;
             if(highScoreCompare){
                 score = new scoreClass(current_score, 0, hit);
             }
             current_score = score.resetScore(current_score); 
+            handleGameOver();
             return;
         }
 
@@ -438,6 +447,58 @@ async function main() {
         isGameOver = false;
     }
 
+    function updateLeaderBoard(){
+        leaderBoard.innerHTML = leaderBoard.map((entry, index) => {
+            return `<li>${index +1}. ${entry.name}: ${entry.score}</li>`;
+        }).join('');
+    }
+
+    // Call this function to save a new high score and update leaderboard
+    function saveHighScoreAndLeaderboard(playerName, score) {
+    // Update the high score if it's higher than the current stored one
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem(HIGH_SCORE_KEY, highScore);
+        }
+
+        // Add the new score to the leaderboard
+        leaderboard.push({ name: playerName, score: score });
+        
+        // Sort leaderboard based on the score (highest first)
+        leaderboard.sort((a, b) => b.score - a.score);
+        
+        // Limit leaderboard to the top 10 scores
+        leaderboard = leaderboard.slice(0, 10);
+
+        // Save updated leaderboard to localStorage
+        localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
+
+        // Update leaderboard display
+        updateLeaderBoard();
+    }
+
+    // When the game ends, save the current score to localStorage
+    function handleGameOver() {
+        const playerName = prompt("Game Over! Enter your name for the leaderboard:");
+
+        if (playerName && current_score > 0) {
+            saveHighScoreAndLeaderboard(playerName, current_score);
+        }
+
+         //displayScore = current_score;
+        // // Reset the score for the next round
+        score.resetScore(current_score);  // Reset score display
+
+        // Optionally, display the leaderboard
+        document.getElementById("leaderBoard").style.display = "block";
+    }
+
+    
+    // Initialize leaderboard display when the game loads
+    window.onload = function() {
+        updateLeaderBoard();
+    }
+
     function update() {
         if (gameStarted){
             renderStartScreen();
@@ -447,15 +508,17 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
-            leaderBoard.innerHTML = `
-            <h2>LeaderBoard</h2>
-            <ul>
-                <li>High Score: ${score.highScore1} pts</li>
-                <li>You: ${displayScore} pts</li>
-            </ul>
-            `;
-            scoreBox.innerHTML = `Score: ${displayScore}`;
-            scoreBox.style.backgroundColor = "#c81fbaac";
+            // leaderBoard.innerHTML = `
+            // <h2>LeaderBoard</h2>
+            // <ul>
+            //     <li>High Score: ${score.highScore1} pts</li>
+            //     <li>You: ${displayScore} pts</li>
+            // </ul>
+            // `;
+            // scoreBox.innerHTML = `Score: ${displayScore}`;
+            // scoreBox.style.backgroundColor = "#c81fbaac";
+
+           
             
         }
         else {
