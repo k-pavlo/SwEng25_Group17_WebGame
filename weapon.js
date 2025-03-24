@@ -56,4 +56,10 @@ export class Weapon {
     getProjectiles(){
         return this.projectiles;
     }
+
+    reset() {
+        this.currentAmmo = this.magAmmo;
+        this.maxAmmo = this.magAmmo * 10;
+        this.projectiles = [];
+    }
 }

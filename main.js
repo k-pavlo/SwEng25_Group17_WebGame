@@ -367,6 +367,16 @@ async function main() {
         ENEMY_SPEED = 0.1;
         enemies_killed = 0;
         isGameOver = false;
+        
+        // Reset **all weapons** of the player
+        if (player.weapons) {
+            for (let key in player.weapons) {
+            player.weapons[key].reset();
+            }
+        }
+
+        // Reset to default weapon (e.g., pistol)
+        player.weapon = player.weapons.pistol;
     }
 
     function update() {
