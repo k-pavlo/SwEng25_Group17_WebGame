@@ -173,7 +173,7 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, "/assets/player.png", 5, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    const player = new Player(gl, playerShaderProgram, projectileShaderProgram, "/assets/player.png", 5, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
 
  
 

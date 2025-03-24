@@ -6,7 +6,7 @@ import { assaultRifle } from "./assaultRifle.js";
 import { loadTexture } from "./textureLoader.js";
 
 export class Player {
-    constructor(gl, program, textureSrc, speed, width, height) {
+    constructor(gl, program, projectileProgram, textureSrc, speed, width, height) {
         this.width = width;
         this.height = height;
         this.gl = gl;
@@ -21,9 +21,9 @@ export class Player {
         this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
 
         this.weapons = {
-            pistol: new pistol(gl, program),
-            shotgun: new shotgun(gl, program),
-            assaultRifle: new assaultRifle(gl, program) 
+            pistol: new pistol(gl, projectileProgram),
+            shotgun: new shotgun(gl, projectileProgram),
+            assaultRifle: new assaultRifle(gl, projectileProgram) 
         };
         this.weapon = this.weapons.pistol; // Default to pistol
 
