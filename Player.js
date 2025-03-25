@@ -37,6 +37,7 @@ export class Player {
     }
 
     update(keys, cursorPosition) {
+
         //arrow key system
         if (keys["ArrowLeft"]) this.mapPosition.x -= this.speed;
         if (keys["ArrowRight"]) this.mapPosition.x += this.speed;
@@ -56,11 +57,6 @@ export class Player {
         if (keys["r"]) this.weapon.reload();
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
-
-        document.getElementById("ammoDisplay").innerText = `Ammo: ${this.weapon.currentAmmo} / ${this.weapon.maxAmmo}`;
-        document.getElementById("weaponDisplay").innerText = `Weapon: ${this.weapon.constructor.name}`;
-
-
     }
 
     draw() {
@@ -112,6 +108,10 @@ export class Player {
         })
     }
 
+    getSpeed(){
+        return this.speed;
+    }
+
     detectCollision(enemies){
         const thisRange=this.getRange();
         for (let i = 0; i < enemies.length; i++) {
@@ -129,5 +129,9 @@ export class Player {
 
     getProjectiles(){
         return this.weapon.getProjectiles();
+    }
+
+    setSpeed(speed){
+        this.speed = speed;
     }
 } 

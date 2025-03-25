@@ -73,7 +73,11 @@ let enemies_killed = 0;
 const MAX_BOSSES = 1;
 let boss_enemy = false;
 let hit= false;
-let frameCount = 0;
+let dashActive = false;
+let dashEndTime = 0;
+const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
+const NORMAL_SPEED = 5;      // Normal speed of player
+const DASH_SPEED = 10;       // Dash speed is quicker
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -143,6 +147,12 @@ async function main() {
     window.addEventListener("mouseup", () => keys["leftClick"] = false);
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
+    // Bind the `v` key to trigger the dash
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "v") {
+            dashSpeed(); // Call dashSpeed() when 'v' is pressed
+        }
+    });
     
     // Play buttons logic
     document.getElementById("playButton").addEventListener("click", function () {
@@ -194,7 +204,7 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    const player = new Player(gl, playerShaderProgram, NORMAL_SPEED, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
  
 
@@ -366,8 +376,10 @@ async function main() {
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
-        //player.update(keys, cursorPosition);
-        //player.draw();
+        player.update(keys, cursorPosition);
+        player.draw();
+
+        
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
             isGameOver = true;
@@ -390,6 +402,20 @@ async function main() {
             console.error(`WebGL Error: ${error}`);
         }
     }
+
+    function dashSpeed(){ // console log,
+        if(!dashActive){
+            dashActive = true;
+            player.setSpeed(DASH_SPEED);
+
+            dashEndTime = Date.now() + DASH_DURATION; // come back here 
+            setTimeout(() => {
+                player.setSpeed(NORMAL_SPEED);
+                dashActive = false;
+            }, DASH_DURATION);
+        }
+    }
+
 
     function updateScore(newScore){
         current_score = newScore;
@@ -429,7 +455,8 @@ async function main() {
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
         isGameOver = false;
-        frameCount = 0; // Reset frame count
+        player.setSpeed(NORMAL_SPEED);
+        
         // Reset **all weapons** of the player
         if (player.weapons) {
             for (let key in player.weapons) {
@@ -442,6 +469,15 @@ async function main() {
     }
 
     function update() {
+
+        const currentTime = performance.now();
+
+        // If the dash is active and time has passed, reset the speed
+        if (dashActive && currentTime >= dashEndTime) {
+            player.setSpeed(NORMAL_SPEED);
+            dashActive = false;
+        }
+
         if (gameStarted){
             renderStartScreen();
         }
