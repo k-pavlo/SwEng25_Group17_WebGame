@@ -70,6 +70,8 @@ const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
 
 let enemies_killed = 0;
+const MAX_BOSSES = 1;
+let boss_enemy = false;
 let hit= false;
 let frameCount = 0;
 
@@ -303,11 +305,12 @@ async function main() {
             enemy_increase_timer=ENEMY_INCREASE_TIME;
         }
 
-
+// pull code --> detect collision, check no boss enemy -> set to false if not spawned 
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
             const hasCollided = enemies[i].detectCollision(player.getProjectiles());
+            //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
                 hit = true;
                 current_score = score.updateScore(hit, current_score);
@@ -322,37 +325,44 @@ async function main() {
         }
 
         enemies = enemies.filter((enemy) => enemy.isActive);
-
         for(let i = 0; enemies.length < MAX_ENEMIES; i++){
-            let enemy_type = (parseInt) (Math.floor(Math.random() * 3) ); // gives 3 different enemy types
+            let enemy_type = (parseInt) (Math.floor(Math.random() * 4) ); // gives 3 different enemy types
             let enemyWidth=ENEMY_MIN_WIDTH+(0.5 * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             let enemyHeight=ENEMY_MIN_HEIGHT+(0.5 * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
             switch(enemy_type){
                 case 0:     // smaller enemy -> faster, less health
+                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemy_health = 2;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemyWidth = enemyWidth /2;
                     enemyHeight = enemyHeight /2;
                     break;
                 case 1:     // middle enemy -> middle on all 
+                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
                     enemy_health = 3;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
-                    // enemyWidth = enemyWidth;
-                    // enemyHeight = enemyHeight;
                     break;
                 case 2:     // bigger enemy -> slower, more health
+                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemy_health = 4; 
                     enemy_speed = ENEMY_SPEED / 1.5;
-                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemyWidth = enemyWidth *2;
                     enemyHeight = enemyHeight *2;
+                    break;
+                case 3: // Boss enemy
+                    if (current_score >= 25 && !boss_enemy && (current_score % 20 == 0)){
+                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
+                        boss_enemy = true;
+                        enemy_health = 10;
+                        enemy_speed = ENEMY_SPEED / 1.2;
+                        enemyWidth = enemyWidth * 2.1;
+                        enemyHeight = enemyHeight * 2.1;
+                    } 
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
             }
-            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type));
+            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
@@ -370,33 +380,10 @@ async function main() {
             return;
         }
 
-
         player.weapon.update(keys, cursorPosition, player.getPosition());
     	player.weapon.draw(player.getOffset());
-
-        // if(projectileCooldownTimer>0){
-        //     projectileCooldownTimer--;
-        // }   
-        // else{
-        //     if(keys[" "] || keys["leftClick"]) {
-        //         projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0],PROJECTILE_WIDTH,PROJECTILE_HEIGHT));
-        //         projectileCooldownTimer=projectileCooldown;
-        //     }
-        //     for (let i = 0; i < projectiles.length; i++) {
-        //         if (projectiles[i].checkDeletable()){
-        //             projectiles.splice(i, 1);
-        //             console.log("enemies killed:" + enemies_killed++)
-        //         } 
-        //     }
-        // }
-        // for (let i = 0; i < projectiles.length; i++) {
-        //     projectiles[i].update(projectileSpeed);
-        //     projectiles[i].draw(player.getOffset());
-        // }
-    
-
+ 
         if (keys["Escape"]) debouncedPause();
-        
 
         const error = gl.getError();
         if(error !== gl.NO_ERROR){
@@ -442,7 +429,16 @@ async function main() {
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
         isGameOver = false;
-        frameCount = 0; // Reset frame count
+        
+        // Reset **all weapons** of the player
+        if (player.weapons) {
+            for (let key in player.weapons) {
+            player.weapons[key].reset();
+            }
+        }
+
+        // Reset to default weapon (e.g., pistol)
+        player.weapon = player.weapons.pistol;
     }
 
     function update() {
