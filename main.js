@@ -69,6 +69,8 @@ let newHighScore = 0;
 let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
+const weaponDisplay = document.getElementById('weaponDisplay');
+const ammoDisplay = document.getElementById('ammoDisplay');
 
 let player;
 
@@ -98,6 +100,8 @@ async function main() {
 
     let enemies=[];
     document.getElementById("leaderBoard").style.display = "none";
+    document.getElementById("ammoDisplay").style.display = "none";
+    document.getElementById("weaponDisplay").style.display = "none";
     // Ensure the canvas resolution matches the CSS size
     canvas.width = canvas.clientWidth;
     canvas.height = canvas.clientHeight;
@@ -262,6 +266,8 @@ async function main() {
     let previousPlayerPos = {x: 0, y: 0};
     function renderGame() {
         scoreBox.innerHTML = `Score: ${current_score}`;
+        weaponDisplay.style.display = "block";
+        ammoDisplay.style.display = "block";
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.update();
@@ -397,6 +403,8 @@ async function main() {
         document.getElementById("resumeButton").style.display = "block";
         document.getElementById("restartButton_P").style.display = "block";
         document.getElementById("settingsButton_P").style.display = "block";
+        weaponDisplay.style.display = "none";
+        ammoDisplay.style.display = "none";
         if (keys["Escape"]) debouncedUnpause(); 
     }
 
@@ -406,6 +414,8 @@ async function main() {
         document.getElementById("restartButton_GO").style.display = "block";
         document.getElementById("settingsButton_GO").style.display = "block";
         document.getElementById("aboutButton_GO").style.display = "block";
+        weaponDisplay.style.display = "none";
+        ammoDisplay.style.display = "none";
     }
 
     function restartGame() {
