@@ -1,4 +1,5 @@
 import { player } from "./main.js";
+import { AmmoDrop } from "./ammoDrop.js";
 const REROUTETIMER=60;
 export class Enemy{
 
@@ -12,6 +13,7 @@ export class Enemy{
         this.mapPosition = { x: 0, y: 0 };
         this.health =  health; // Start all enemies with health status of 3
         this.bosstype = bosstype;
+        this.ammoDrops = [];
 
         // this.enemyColours = {
         //     0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
@@ -134,11 +136,11 @@ export class Enemy{
                         this.isActive = false;
                         console.log("Enemy Killed");
                         player.addKill();
-                        //const dropChance = Math.random();
-                        // if (dropChance < 0.3) {
-                        //     let ammoDrop = new ammoDrop(gl, program, { x: mapPosition.x, y: mapPosition.y }, 15);
-                        //     ammoDrops.push(ammoDrop);
-                        // }
+                        const dropChance = Math.random();
+                        if (dropChance < 0.3) {
+                            let ammoDrop = new AmmoDrop(this.gl, this.program, { x: this.mapPosition.x, y: this.mapPosition.y }, 15);
+                            this.ammoDrops.push(ammoDrop);
+                        }
 
                         
                     }

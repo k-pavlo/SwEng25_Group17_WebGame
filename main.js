@@ -383,6 +383,11 @@ async function main() {
         if(error !== gl.NO_ERROR){
             console.error(`WebGL Error: ${error}`);
         }
+
+         // Draw ammo drops
+        // ammoDrops.forEach(ammoDrop => {
+        //     ammoDrop.draw(player.mapPosition);
+        // });
     }
 
     function updateScore(newScore){
@@ -428,12 +433,6 @@ async function main() {
         // enemies_killed = 0;
         isGameOver = false;
         
-        // Reset **all weapons** of the player
-        // if (player.weapons) {
-        //     for (let key in player.weapons) {
-        //     player.weapons[key].reset();
-        //     }
-        // }
         if (player.weapons) {
             for (let key in player.weapons) {
                 if (key === "pistol") {
@@ -445,7 +444,7 @@ async function main() {
             }
         }
         player.kills = 0;
-        // Reset to default weapon (e.g., pistol)
+        // Reset to default weapon (pistol)
         player.weapon = player.weapons.pistol;
     }
 
