@@ -152,10 +152,18 @@ export class Player {
         if (this.kills >= 5 && !this.weapons.lasergun.unlocked) {
             this.weapons.lasergun.unlocked = true;
             console.log("Unlocked lasergun (Press 2)");
+            document.getElementById("Lasergun_Unlock").style.display = "block";
+            setTimeout(() => {
+                document.getElementById("Lasergun_Unlock").style.display = "none";
+            }, 2000);
         }
         if (this.kills >= 10 && !this.weapons.cannon.unlocked) {
             this.weapons.cannon.unlocked = true;
             console.log("Unlocked cannon (Press 3)");
+            document.getElementById("Cannon_Unlock").style.display = "block";
+            setTimeout(() => {
+                document.getElementById("Cannon_Unlock").style.display = "none";
+            }, 2000);
         }
     }
 } 

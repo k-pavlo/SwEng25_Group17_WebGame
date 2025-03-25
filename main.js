@@ -102,6 +102,8 @@ async function main() {
     document.getElementById("leaderBoard").style.display = "none";
     document.getElementById("ammoDisplay").style.display = "none";
     document.getElementById("weaponDisplay").style.display = "none";
+    document.getElementById("Lasergun_Unlock").style.display = "none";
+    document.getElementById("Cannon_Unlock").style.display = "none";
     // Ensure the canvas resolution matches the CSS size
     canvas.width = canvas.clientWidth;
     canvas.height = canvas.clientHeight;
