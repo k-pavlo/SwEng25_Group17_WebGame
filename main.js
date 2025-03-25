@@ -81,6 +81,11 @@ const leaderBoard = document.getElementById('leaderBoard');
 // const MAX_BOSSES = 1;
 let boss_enemy = false;
 let hit= false;
+let dashActive = false;
+let dashEndTime = 0;
+const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
+const NORMAL_SPEED = 5;      // Normal speed of player
+const DASH_SPEED = 10;       // Dash speed is quicker
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -124,18 +129,23 @@ async function main() {
 
     const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
     const numberOfMeteors = 5;
-    const meteors = [];
+    let meteors = [];
+
     for (let i = 0; i < numberOfMeteors; i++) {
         let x = Math.random() * 2 - 1;                  // Random x between -1 and 1
-        let y = Math.random() * 2 - 1;                // Random y between -1 and 1
+        let y = Math.random() * 2 + 1;                // Y starts above the screen
         let speed = { x: 0, y: 0.0001 + Math.random() * 0.00001 }; // Gentle downward speed
         let rotationSpeed = 0.001 + Math.random() * 0.00001;        // Random rotation speed
         let scale = 0.05 + Math.random() * 0.05;                    // Varying scale for size
-        
+        // only two parallax levels: foreground or background 
+        let parallaxLevel = Math.random() < 0.5 ? "foreground" : "background"; 
+        let parallaxFactor = parallaxLevel === "foreground" 
+            ? 0.001 + Math.random() * 0.005        // foreground meteors move faster
+            : 0.001 + Math.random() * 0.001;      // background meteors move slower
         // Pick a random texture from the meteorImages array
         const texturePath = meteorImages[Math.floor(Math.random() * meteorImages.length)];
         
-        meteors.push(new Meteor(gl, meteorShaderProgram, texturePath, { x, y }, speed, rotationSpeed, scale));
+        meteors.push(new Meteor(gl, meteorShaderProgram, texturePath, { x, y }, speed, rotationSpeed, scale, parallaxFactor, parallaxLevel));
     }
 
     //user input management
@@ -145,6 +155,12 @@ async function main() {
     window.addEventListener("mouseup", () => keys["leftClick"] = false);
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
+    // Bind the `v` key to trigger the dash
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "v") {
+            dashSpeed(); // Call dashSpeed() when 'v' is pressed
+        }
+    });
     
     // Play buttons logic
     document.getElementById("playButton").addEventListener("click", function () {
@@ -196,7 +212,7 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    const player = new Player(gl, playerShaderProgram, NORMAL_SPEED, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
  
 
@@ -266,6 +282,7 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function renderGame() {
+        frameCount++;
         scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
@@ -279,12 +296,20 @@ async function main() {
         };
         previousPlayerPos = { ...currentPlayerPos };
 
-
-        // Update meteor (pass in a deltaTime value; use a fixed value or compute the real elapsed time)
         meteors.forEach(meteor => {
-            meteor.update(16,playerVelocity);  // assuming 16ms per, make speed relative to player movement
-            meteor.draw();
+            meteor.update(16, playerVelocity);
         });
+
+        // Draw background meteors first
+        meteors.filter(m => m.parallaxLevel === "background").forEach(m => m.draw());
+
+        // Draw player
+        player.update(keys, cursorPosition);
+        player.draw();
+
+        // Draw foreground meteors last
+        meteors.filter(m => m.parallaxLevel === "foreground").forEach(m => m.draw());
+
 
         if(enemy_increase_timer>0){
             enemy_increase_timer--;
@@ -361,6 +386,8 @@ async function main() {
         // console.log("Calling draw()...");
         player.update(keys, cursorPosition);
         player.draw();
+
+        
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
             isGameOver = true;
@@ -374,31 +401,9 @@ async function main() {
             return;
         }
 
-
         player.weapon.update(keys, cursorPosition, player.getPosition());
     	player.weapon.draw(player.getOffset());
-
-        // if(projectileCooldownTimer>0){
-        //     projectileCooldownTimer--;
-        // }   
-        // else{
-        //     if(keys[" "] || keys["leftClick"]) {
-        //         projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0],PROJECTILE_WIDTH,PROJECTILE_HEIGHT));
-        //         projectileCooldownTimer=projectileCooldown;
-        //     }
-        //     for (let i = 0; i < projectiles.length; i++) {
-        //         if (projectiles[i].checkDeletable()){
-        //             projectiles.splice(i, 1);
-        //             console.log("enemies killed:" + enemies_killed++)
-        //         } 
-        //     }
-        // }
-        // for (let i = 0; i < projectiles.length; i++) {
-        //     projectiles[i].update(projectileSpeed);
-        //     projectiles[i].draw(player.getOffset());
-        // }
-    
-
+ 
         if (keys["Escape"]) debouncedPause();
 
         const error = gl.getError();
@@ -406,6 +411,20 @@ async function main() {
             console.error(`WebGL Error: ${error}`);
         }
     }
+
+    function dashSpeed(){ // console log,
+        if(!dashActive){
+            dashActive = true;
+            player.setSpeed(DASH_SPEED);
+
+            dashEndTime = Date.now() + DASH_DURATION; // come back here 
+            setTimeout(() => {
+                player.setSpeed(NORMAL_SPEED);
+                dashActive = false;
+            }, DASH_DURATION);
+        }
+    }
+
 
     function updateScore(newScore){
         current_score = newScore;
@@ -436,15 +455,26 @@ async function main() {
         document.getElementById("aboutButton_GO").style.display = "block";
     }
 
+
     function restartGame() {
         player.mapPosition = { x: 0, y: 0 };
         enemies = [];
-        // projectiles = [];
         enemy_increase_timer = 0;
         MAX_ENEMIES = 10;
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
         isGameOver = false;
+        player.setSpeed(NORMAL_SPEED);
+        
+        // Reset **all weapons** of the player
+        if (player.weapons) {
+            for (let key in player.weapons) {
+            player.weapons[key].reset();
+            }
+        }
+
+        // Reset to default weapon (e.g., pistol)
+        player.weapon = player.weapons.pistol;
     }
 
     function updateLeaderBoard(){
@@ -504,6 +534,15 @@ async function main() {
     }
 
     function update() {
+
+        const currentTime = performance.now();
+
+        // If the dash is active and time has passed, reset the speed
+        if (dashActive && currentTime >= dashEndTime) {
+            player.setSpeed(NORMAL_SPEED);
+            dashActive = false;
+        }
+
         if (gameStarted){
             renderStartScreen();
         }

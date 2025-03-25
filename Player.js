@@ -37,6 +37,7 @@ export class Player {
     }
 
     update(keys, cursorPosition) {
+
         //arrow key system
         if (keys["ArrowLeft"]) this.mapPosition.x -= this.speed;
         if (keys["ArrowRight"]) this.mapPosition.x += this.speed;
@@ -50,10 +51,10 @@ export class Player {
         if (keys["s"]) this.mapPosition.y -= this.speed;
 
         // **Weapon switching using number keys**
-         if (keys["1"]) this.weapon = this.weapons.pistol;
-         if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
-         if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
-    
+        if (keys["1"]) this.weapon = this.weapons.pistol;
+        if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
+        if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
+        if (keys["r"]) this.weapon.reload();
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
     }
@@ -107,6 +108,10 @@ export class Player {
         })
     }
 
+    getSpeed(){
+        return this.speed;
+    }
+
     detectCollision(enemies){
         const thisRange=this.getRange();
         for (let i = 0; i < enemies.length; i++) {
@@ -124,5 +129,9 @@ export class Player {
 
     getProjectiles(){
         return this.weapon.getProjectiles();
+    }
+
+    setSpeed(speed){
+        this.speed = speed;
     }
 } 
