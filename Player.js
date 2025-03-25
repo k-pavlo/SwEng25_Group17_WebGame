@@ -131,8 +131,7 @@ export class Player {
         return this.weapon.getProjectiles();
     }
 
-    dashSpeedUpdate(speed){
+    setSpeed(speed){
         this.speed = speed;
-        return this.speed*100;
     }
 } 

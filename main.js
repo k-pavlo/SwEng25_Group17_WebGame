@@ -77,7 +77,7 @@ let dashActive = false;
 let dashEndTime = 0;
 const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
 const NORMAL_SPEED = 5;      // Normal speed of player
-const DASH_SPEED = 15;       // Dash speed is quicker
+const DASH_SPEED = 10;       // Dash speed is quicker
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -389,12 +389,12 @@ async function main() {
         }
     }
 
-    function dashSpeed(){
+    function dashSpeed(){ // console log,
         if(!dashActive){
             dashActive = true;
             player.setSpeed(DASH_SPEED);
 
-            dashEndTime = Date.now() + DASH_DURATION;
+            dashEndTime = Date.now() + DASH_DURATION; // come back here 
             setTimeout(() => {
                 player.setSpeed(NORMAL_SPEED);
                 dashActive = false;
@@ -441,6 +441,7 @@ async function main() {
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
         isGameOver = false;
+        player.setSpeed(NORMAL_SPEED);
         
         // Reset **all weapons** of the player
         if (player.weapons) {
