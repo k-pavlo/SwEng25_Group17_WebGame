@@ -1,7 +1,13 @@
 import { loadTexture } from "./textureLoader.js";
 
+//
+// parallaxFactor controls how much the meteor moves relative to the player's movement
+// smaller values make the meteor move less, larger values make it move more
+// parallaxLevel controls how the meteor is rendered (foreground or background)
+// scale controls the size of the meteor
+//
 export class Meteor {
-    constructor(gl, program, texturePath, initialPosition, speed, rotationSpeed, scale = 0.2, parallaxFactor = 0.001, parallaxLevel = "active") {
+    constructor(gl, program, texturePath, initialPosition, speed, rotationSpeed, scale = 0.2, parallaxFactor = 0.001, parallaxLevel = "foreground") {
         this.gl = gl;
         this.program = program;
         this.texture = loadTexture(gl, texturePath);
@@ -13,16 +19,13 @@ export class Meteor {
         this.parallaxFactor = parallaxFactor;
         this.parallaxLevel = parallaxLevel;
 
-        // Adjust scale & alpha based on depth (parallax level), 2 levels: active & background
-        if(this.parallaxLevel === "active") { // at the same level as the player
+        // Adjust scale & alpha based on depth (parallax level), 2 levels: foreground & background
+        if(this.parallaxLevel === "foreground") { 
             this.scale = 0.2; // appears large & in front
             this.alpha = 1.0; // fully visible
-            this.collidable = true; // can collide with player
-            this.hit = false; // flag to indicate if hit by a projectile
-        }else{
+        }else{ // background
             this.scale = 0.05; // appears smaller and farther away
-            this.alpha = 0.5; 
-            this.collidable = false; // background meteors, can't collide with player
+            this.alpha = 0.5;  // blurry and semi-transparent
         }
         
         // Create geometry: a square centered at the origin
@@ -46,11 +49,6 @@ export class Meteor {
         // Parallax movement — use negative player movement as background scroll effect
         this.position.y -= playerVelocity.y * this.parallaxFactor;
         this.position.x -= playerVelocity.x * this.parallaxFactor;
-        
-        // Adjust additional vertical position based on parallax level
-       // if(this.parallaxLevel === "above") this.position.y += 0.01;
-        //if(this.parallaxLevel === "below") this.position.y -= 0.01;
-
         this.rotation += this.rotationSpeed * deltaTime;
     
         // Wrap around vertically
@@ -63,11 +61,9 @@ export class Meteor {
     }
     
     
-    
     draw() {
         const gl = this.gl;
         gl.useProgram(this.program);
-        if (!this.texture.loaded || this.hit) return; // skip drawing if meteor is hit
         
         // Bind texture
         gl.activeTexture(gl.TEXTURE0);
@@ -92,39 +88,8 @@ export class Meteor {
         gl.enableVertexAttribArray(a_position);
         gl.vertexAttribPointer(a_position, 2, gl.FLOAT, false, 16, 0);
         gl.enableVertexAttribArray(a_texCoord);
-        gl.vertexAttribPointer(a_texCoord, 2, gl.FLOAT, false, 16, 8);
-        
+        gl.vertexAttribPointer(a_texCoord, 2, gl.FLOAT, false, 16, 8);        
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-
-    // Get meteor's bounding box for collision detection
-    getRange(){
-        return{
-            minX: this.position.x - this.scale,
-            maxX: this.position.x + this.scale,
-            minY: this.position.y - this.scale,
-            maxY: this.position.y + this.scale
-        };
-    }
-
-    // Collision check with a projectile
-    detectCollision(projectileRange){
-        if(!this.collidable || this.hit || projectileRange == null) return false;
-        const thisRange = this.getRange();
-        return(
-            projectileRange.minX < thisRange.maxX &&
-            projectileRange.maxX > thisRange.minX &&
-            projectileRange.minY < thisRange.maxY &&
-            projectileRange.maxY > thisRange.minY
-        );
-    }
-
-    // Mark meteor as hit
-    markAsHit(){
-        this.hit = true;
-    }
-
-    isHit(){
-        return this.hit;
-    }   
+    
 }

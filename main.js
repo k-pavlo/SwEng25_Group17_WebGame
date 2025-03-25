@@ -123,9 +123,11 @@ async function main() {
         let speed = { x: 0, y: 0.0001 + Math.random() * 0.00001 }; // Gentle downward speed
         let rotationSpeed = 0.001 + Math.random() * 0.00001;        // Random rotation speed
         let scale = 0.05 + Math.random() * 0.05;                    // Varying scale for size
-        let parallaxFactor = 0.001 + Math.random() * 0.002;         // Random parallax factor
-        // only two parallax levels: active (collidable) or background (non-collidable)
-        let parallaxLevel = Math.random() < 0.5 ? "active" : "background"; 
+        // only two parallax levels: foreground or background 
+        let parallaxLevel = Math.random() < 0.5 ? "foreground" : "background"; 
+        let parallaxFactor = parallaxLevel === "foreground" 
+            ? 0.001 + Math.random() * 0.005        // foreground meteors move faster
+            : 0.001 + Math.random() * 0.001;      // background meteors move slower
         // Pick a random texture from the meteorImages array
         const texturePath = meteorImages[Math.floor(Math.random() * meteorImages.length)];
         
@@ -274,45 +276,9 @@ async function main() {
         };
         previousPlayerPos = { ...currentPlayerPos };
 
-        let playerHit = false;
-        const playerRange = player.getRange();
         meteors.forEach(meteor => {
             meteor.update(16, playerVelocity);
-            // Collision detection only for active meteors
-            if(meteor.parallaxLevel === "active"){
-                if(!meteor.isHit()){
-                    const projectiles = player.getProjectiles();
-                    for(let i = 0; i < projectiles.length; i++){
-                        const proj = projectiles[i];
-                        const projRange = proj.getRange();
-                        if(meteor.detectCollision(projRange)){
-                            meteor.markAsHit();
-                            projectiles.splice(i, 1);
-                            i--;
-                            break;
-                        }
-                    }
-                }
-                // Player-meteor collision detection
-                if(frameCount > 100 && meteor.detectCollision(playerRange)){
-                    playerHit = true;
-                    console.log("Player hit by meteor! Game Over!");
-                    isGameOver = true;
-
-                    let highScoreCompare = score.leaderScore(current_score);
-                    displayScore = current_score;
-                    if(highScoreCompare){
-                        score = new scoreClass(current_score, 0, hit);
-                    }
-                    current_score = score.resetScore(current_score);
-                    return;
-                }   
-            }
         });
-
-
-        // Remove hit meteors
-        meteors = meteors.filter(m => !m.isHit());
 
         // Draw background meteors first
         meteors.filter(m => m.parallaxLevel === "background").forEach(m => m.draw());
@@ -321,8 +287,8 @@ async function main() {
         player.update(keys, cursorPosition);
         player.draw();
 
-        // Draw active meteors
-        meteors.filter(m => m.parallaxLevel === "active").forEach(m => m.draw());
+        // Draw foreground meteors last
+        meteors.filter(m => m.parallaxLevel === "foreground").forEach(m => m.draw());
 
 
         if(enemy_increase_timer>0){
@@ -467,15 +433,16 @@ async function main() {
         document.getElementById("aboutButton_GO").style.display = "block";
     }
 
+
     function restartGame() {
         player.mapPosition = { x: 0, y: 0 };
         enemies = [];
-        // projectiles = [];
         enemy_increase_timer = 0;
         MAX_ENEMIES = 10;
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
         isGameOver = false;
+        frameCount = 0; // Reset frame count
     }
 
     function update() {
