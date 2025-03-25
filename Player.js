@@ -1,7 +1,7 @@
 // Player Class
-import { pistol } from "./pistol.js";
-import { shotgun } from "./shotgun.js";
-import { assaultRifle } from "./assaultRifle.js";
+import { blaster } from "./blaster.js";
+import { cannon } from "./cannon.js";
+import { lasergun} from "./lasergun.js";
 
 export class Player {
     constructor(gl, program, speed, color, width, height) {
@@ -14,16 +14,16 @@ export class Player {
         this.color = color;
         this.buffer = gl.createBuffer();
         this.weapons = {
-            pistol: new pistol(gl, program),
-            shotgun: new shotgun(gl, program),
-            assaultRifle: new assaultRifle(gl, program) 
+            blaster: new blaster(gl, program),
+            cannon: new cannon(gl, program),
+            lasergun: new lasergun(gl, program) 
         };
         // Set weapon unlock status
-        this.weapons.pistol.unlocked = true; // Default weapon is always unlocked
-        this.weapons.assaultRifle.unlocked = false; // Locked until 5 kills
-        this.weapons.shotgun.unlocked = false; // Locked until 10 kills
+        this.weapons.blaster.unlocked = true; // Default weapon is always unlocked
+        this.weapons.lasergun.unlocked = false; // Locked until 5 kills
+        this.weapons.cannon.unlocked = false; // Locked until 10 kills
         this.kills = 0;
-        this.weapon = this.weapons.pistol; // Default to pistol
+        this.weapon = this.weapons.blaster; // Default to blaster
 
         this.vertices = new Float32Array([
             this.mapPosition.x - this.width, this.mapPosition.y - this.height, // bottom left
@@ -55,9 +55,9 @@ export class Player {
         if (keys["s"]) this.mapPosition.y -= this.speed;
 
         // **Weapon switching using number keys**
-        if (keys["1"]) this.weapon = this.weapons.pistol;
-        if (keys["2"] && this.weapons.assaultRifle.unlocked) this.weapon = this.weapons.assaultRifle;
-        if (keys["3"] && this.weapons.shotgun.unlocked) this.weapon = this.weapons.shotgun;
+        if (keys["1"]) this.weapon = this.weapons.blaster;
+        if (keys["2"] && this.weapons.lasergun.unlocked) this.weapon = this.weapons.lasergun;
+        if (keys["3"] && this.weapons.cannon.unlocked) this.weapon = this.weapons.cannon;
         if (keys["r"]) this.weapon.reload();
 
         // for (let i = 0; i < ammoDrops.length; i++) {
@@ -149,13 +149,13 @@ export class Player {
     }
 
     checkWeaponUnlock() {
-        if (this.kills >= 5 && !this.weapons.assaultRifle.unlocked) {
-            this.weapons.assaultRifle.unlocked = true;
-            console.log("Unlocked Assault Rifle (Press 2)");
+        if (this.kills >= 5 && !this.weapons.lasergun.unlocked) {
+            this.weapons.lasergun.unlocked = true;
+            console.log("Unlocked lasergun (Press 2)");
         }
-        if (this.kills >= 10 && !this.weapons.shotgun.unlocked) {
-            this.weapons.shotgun.unlocked = true;
-            console.log("Unlocked Shotgun (Press 3)");
+        if (this.kills >= 10 && !this.weapons.cannon.unlocked) {
+            this.weapons.cannon.unlocked = true;
+            console.log("Unlocked cannon (Press 3)");
         }
     }
 } 

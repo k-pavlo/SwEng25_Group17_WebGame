@@ -435,8 +435,8 @@ async function main() {
         
         if (player.weapons) {
             for (let key in player.weapons) {
-                if (key === "pistol") {
-                    player.weapons[key].reset(); // Reset pistol(starter gun) ammo 
+                if (key === "blaster") {
+                    player.weapons[key].reset(); // Reset blaster(starter gun) ammo 
                 } else {
                     player.weapons[key].reset();
                     player.weapons[key].unlocked = false; // Remove other weapons
@@ -444,8 +444,8 @@ async function main() {
             }
         }
         player.kills = 0;
-        // Reset to default weapon (pistol)
-        player.weapon = player.weapons.pistol;
+        // Reset to default weapon (blaster)
+        player.weapon = player.weapons.blaster;
     }
 
     function update() {
