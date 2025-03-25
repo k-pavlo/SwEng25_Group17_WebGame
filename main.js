@@ -378,31 +378,9 @@ async function main() {
             return;
         }
 
-
         player.weapon.update(keys, cursorPosition, player.getPosition());
     	player.weapon.draw(player.getOffset());
-
-        // if(projectileCooldownTimer>0){
-        //     projectileCooldownTimer--;
-        // }   
-        // else{
-        //     if(keys[" "] || keys["leftClick"]) {
-        //         projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0],PROJECTILE_WIDTH,PROJECTILE_HEIGHT));
-        //         projectileCooldownTimer=projectileCooldown;
-        //     }
-        //     for (let i = 0; i < projectiles.length; i++) {
-        //         if (projectiles[i].checkDeletable()){
-        //             projectiles.splice(i, 1);
-        //             console.log("enemies killed:" + enemies_killed++)
-        //         } 
-        //     }
-        // }
-        // for (let i = 0; i < projectiles.length; i++) {
-        //     projectiles[i].update(projectileSpeed);
-        //     projectiles[i].draw(player.getOffset());
-        // }
-    
-
+ 
         if (keys["Escape"]) debouncedPause();
 
         const error = gl.getError();
@@ -463,6 +441,16 @@ async function main() {
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
         isGameOver = false;
+        
+        // Reset **all weapons** of the player
+        if (player.weapons) {
+            for (let key in player.weapons) {
+            player.weapons[key].reset();
+            }
+        }
+
+        // Reset to default weapon (e.g., pistol)
+        player.weapon = player.weapons.pistol;
     }
 
     function update() {

@@ -11,18 +11,19 @@ export class pistol extends Weapon {
         this.speed = 3;
         this.range = 250;
         this.damage = 2;
+        this.magAmmo = 15;
+        this.currentAmmo = 15;
+        this.maxAmmo = this.magAmmo * 10;
     }
 
     update(keys, cursorPosition, playerPosition) {
         super.update(keys, cursorPosition, playerPosition); // Call parent update
-
-        if ((keys[" "] || keys["leftClick"]) && this.cooldownTimer === 0) {
-            this.shoot(cursorPosition,playerPosition);
-            this.cooldownTimer = this.cooldown;
-        }
     }
 
     shoot(cursorPosition, playerPosition) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
+        if (this.currentAmmo > 0 ) {
+            this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
+            this.currentAmmo--;
+        }
     }
 }

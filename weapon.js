@@ -1,16 +1,19 @@
 import { projectile } from "./projectile.js";
 
 export class Weapon {
-    constructor(gl, shaderProgram, color = [0.0, 1.0, 1.0, 1.0]) {
+    constructor(gl, shaderProgram, color = [0.0, 1.0, 1.0, 1.0])  {
         this.gl = gl;
         this.shaderProgram = shaderProgram;
         this.cooldown = 20;
         this.cooldownTimer = 0;
-        this.speed = 5;
+        this.speed = 3;
         this.color = color;
         this.projectiles = [];
-        this.range = 100;
+        this.range = 250;
         this.damage = 2;
+        this.magAmmo = 15;
+        this.currentAmmo = 15;
+        this.maxAmmo = this.magAmmo * 10;
     }
 
     update(keys, cursorPosition, playerPosition) {
@@ -30,7 +33,17 @@ export class Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
+        if(this.currentAmmo > 0 ) {
         this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
+        this.currentAmmo--;
+        }
+    }
+
+    reload() {
+        if(this.maxAmmo > 0) {
+        this.maxAmmo = this.maxAmmo - (this.magAmmo - this.currentAmmo);  
+        this.currentAmmo = this.magAmmo;
+        }
     }
 
     draw(offset) {
@@ -42,5 +55,11 @@ export class Weapon {
 
     getProjectiles(){
         return this.projectiles;
+    }
+
+    reset() {
+        this.currentAmmo = this.magAmmo;
+        this.maxAmmo = this.magAmmo * 10;
+        this.projectiles = [];
     }
 }
