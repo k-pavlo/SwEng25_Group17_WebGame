@@ -449,7 +449,10 @@ async function main() {
 
     function updateLeaderBoard(){
         leaderBoard.innerHTML = leaderBoard.map((entry, index) => {
-            return `<li>${index +1}. ${entry.name}: ${entry.score}</li>`;
+            if (index < 5){
+                return `<li>${index +1}. ${entry.name}: ${entry.score}</li>`;
+            }
+            
         }).join('');
     }
 
