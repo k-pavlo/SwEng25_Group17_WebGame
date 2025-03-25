@@ -450,6 +450,7 @@ async function main() {
     function updateLeaderBoard(){
         leaderBoard.innerHTML = leaderBoard.map((entry, index) => {
             if (index < 5){
+                console.log(index +1, entry.name, entry.score);
                 return `<li>${index +1}. ${entry.name}: ${entry.score}</li>`;
             }
             
@@ -511,6 +512,7 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
+
             // leaderBoard.innerHTML = `
             // <h2>LeaderBoard</h2>
             // <ul>
@@ -520,15 +522,14 @@ async function main() {
             // `;
             // scoreBox.innerHTML = `Score: ${displayScore}`;
             // scoreBox.style.backgroundColor = "#c81fbaac";
-
-           
-            
+            leaderBoard.style.display="none";
+    
         }
-        else {
+        else{
             leaderBoard.style.display="none";
             renderGame();
         }
-
+        
         requestAnimationFrame(update); // Loop
     }
 
