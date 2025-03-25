@@ -114,7 +114,7 @@ async function main() {
     if (!meteorShaderProgram) return;
 
     const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
-    const numberOfMeteors = 5;
+    const numberOfMeteors = 3;
     let meteors = [];
 
     for (let i = 0; i < numberOfMeteors; i++) {
