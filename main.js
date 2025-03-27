@@ -282,7 +282,7 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function renderGame() {
-        frameCount++;
+        //frameCount++;
         scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
@@ -396,7 +396,7 @@ async function main() {
             if(highScoreCompare){
                 score = new scoreClass(current_score, 0, hit);
             }
-            current_score = score.resetScore(current_score); 
+            //current_score = score.resetScore(current_score); 
             handleGameOver();
             return;
         }
@@ -475,21 +475,23 @@ async function main() {
 
         // Reset to default weapon (e.g., pistol)
         player.weapon = player.weapons.pistol;
+        current_score =0;
     }
 
     function updateLeaderBoard(){
-        leaderBoard.innerHTML = leaderBoard.map((entry, index) => {
+        leaderBoard.innerHTML = leaderboard.map((entry, index) => {
             if (index < 5){
-                console.log(index +1, entry.name, entry.score);
                 return `<li>${index +1}. ${entry.name}: ${entry.score}</li>`;
             }
             
         }).join('');
+        console.log(" update ran ");
     }
 
     // Call this function to save a new high score and update leaderboard
     function saveHighScoreAndLeaderboard(playerName, score) {
     // Update the high score if it's higher than the current stored one
+    console.log("saved highscore and leader");
         if (score > highScore) {
             highScore = score;
             localStorage.setItem(HIGH_SCORE_KEY, highScore);
@@ -502,10 +504,11 @@ async function main() {
         leaderboard.sort((a, b) => b.score - a.score);
         
         // Limit leaderboard to the top 10 scores
-        leaderboard = leaderboard.slice(0, 10);
+        leaderboard = leaderboard.slice(0, 5);
 
         // Save updated leaderboard to localStorage
         localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
+        console.log("storage ran");
 
         // Update leaderboard display
         updateLeaderBoard();
@@ -513,15 +516,16 @@ async function main() {
 
     // When the game ends, save the current score to localStorage
     function handleGameOver() {
+        console.log("promt");
         const playerName = prompt("Game Over! Enter your name for the leaderboard:");
 
         if (playerName && current_score > 0) {
-            saveHighScoreAndLeaderboard(playerName, current_score);
+            saveHighScoreAndLeaderboard(playerName, current_score); 
         }
 
          //displayScore = current_score;
         // // Reset the score for the next round
-        score.resetScore(current_score);  // Reset score display
+        //score.resetScore(current_score);  // Reset score display
 
         // Optionally, display the leaderboard
         document.getElementById("leaderBoard").style.display = "block";
@@ -561,7 +565,7 @@ async function main() {
             // `;
             // scoreBox.innerHTML = `Score: ${displayScore}`;
             // scoreBox.style.backgroundColor = "#c81fbaac";
-            leaderBoard.style.display="none";
+            // leaderBoard.style.display="none";
     
         }
         else{
