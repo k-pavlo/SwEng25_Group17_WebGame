@@ -13,7 +13,7 @@ export class Enemy{
         this.mapPosition = { x: 0, y: 0 };
         this.health =  health; // Start all enemies with health status of 3
         this.bosstype = bosstype;
-        this.ammoDrops = [];
+        //this.ammoDrops = [];
 
         // this.enemyColours = {
         //     0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
@@ -113,6 +113,8 @@ export class Enemy{
         if(this.visualPosition.x < -canvas.width/1.5 || this.visualPosition.x > canvas.width/1.5 || this.visualPosition.y < -canvas.height/1.5 || this.visualPosition.y > canvas.height/1.5){
             this.isActive = false; // mark enemy inactive
         }
+
+        //this.ammoDrops.forEach(ammoDrop => ammoDrop.update());
     }
 
     specialBossBehavior(playerPosition) {
@@ -120,7 +122,7 @@ export class Enemy{
         // Add boss-specific behavior like attacks or unique movement patterns
     }
 
-    detectCollision(projectiles){
+    detectCollision(projectiles, ammoDrops){
         const thisRange=this.getRange();
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
@@ -136,13 +138,12 @@ export class Enemy{
                         this.isActive = false;
                         console.log("Enemy Killed");
                         player.addKill();
-                        const dropChance = Math.random();
-                        if (dropChance < 0.3) {
-                            let ammoDrop = new AmmoDrop(this.gl, this.program, { x: this.mapPosition.x, y: this.mapPosition.y }, 15);
-                            this.ammoDrops.push(ammoDrop);
-                        }
-
-                        
+                        //const dropChance = Math.random();
+                        // if (dropChance < 0.3) {
+                        //     console.log("drop");
+                        //     let ammoDrop = new AmmoDrop(this.gl, this.program, { x: this.visualPosition.x, y: this.visualPosition.y });
+                        //     ammoDrops.push(ammoDrop);
+                        // }
                     }
                     else{
                         console.log(`Enemy hit: ${this.health}`)

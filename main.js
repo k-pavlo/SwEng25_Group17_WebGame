@@ -7,7 +7,7 @@ import {scoreClass} from "./score.js";
 
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
-//import { AmmoDrop } from './ammoDrop.js';
+import { AmmoDrop } from './ammoDrop.js';
 
 //CONSTANTS
 const meteorImages = [
@@ -62,7 +62,7 @@ let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
 let enemy_color = [] ;
-
+let ammoDrops = [];
 
 let current_score =0;
 let newHighScore = 0;
@@ -122,6 +122,8 @@ async function main() {
     if (!imageScreenShaderProgram) return;
     const meteorShaderProgram = await setupShaders(gl, "/shaders/meteor.vs", "/shaders/meteor.fs");
     if (!meteorShaderProgram) return;
+    const ammoShaderProgram = await setupShaders(gl, "/shaders/ammoDrop.vs", "/shaders/ammoDrop.fs");
+    if (!ammoShaderProgram) return;
 
     const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
     const numberOfMeteors = 5;
@@ -305,7 +307,7 @@ async function main() {
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
             enemies[i].draw(player.getOffset());
-            const hasCollided = enemies[i].detectCollision(player.getProjectiles());
+            const hasCollided = enemies[i].detectCollision(player.getProjectiles(), ammoDrops);
             //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
                 hit = true;
@@ -386,10 +388,32 @@ async function main() {
             console.error(`WebGL Error: ${error}`);
         }
 
-         // Draw ammo drops
-        // ammoDrops.forEach(ammoDrop => {
-        //     ammoDrop.draw(player.mapPosition);
-        // });
+        if (Math.random() < 0.1) {  
+            let x = 0;  // Random x position in NDC
+            let y = 0;  // Start slightly above the screen
+            //console.log(x, y);
+            ammoDrops.push(new AmmoDrop(gl, enemyShaderProgram, {x, y}));
+        }
+
+        // Loop through each ammo drop and check for collisions
+        for (let i = 0; i < ammoDrops.length; i++) {
+            const ammoDrop = ammoDrops[i];
+
+            // Check if the player collides with the ammo drop
+            if (ammoDrop.checkCollision(player)) {
+            console.log("Ammo picked up!");
+            player.weapon.addAmmo(ammoDrop.ammoAmount);
+
+            // Remove the ammo drop (despawn it)
+            ammoDrops.splice(i, 1);
+            i--; 
+            } else {
+            ammoDrop.draw();
+            }
+        }
+        
+        // Remove ammo drops that go off-screen
+        //ammoDrops = ammoDrops.filter(drop => drop.isActive);
     }
 
     function updateScore(newScore){

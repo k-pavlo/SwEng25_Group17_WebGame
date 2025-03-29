@@ -5,12 +5,12 @@ export class AmmoDrop {
         this.position = { x: position.x, y: position.y };
         this.width = 10; 
         this.height = 10;
-        this.color = [1.0, 1.0, 0.0, 1.0]; // Yellow color
+        this.color = [1.0, 0.0, 1.0, 1.0]; // Yellow color
         this.ammoAmount = ammoAmount;
         this.pickedUp = false;
     }
 
-    draw(offset) {
+    draw() {
         if (this.pickedUp) return; // Do not draw if already picked up
 
         const gl = this.gl;
@@ -20,13 +20,13 @@ export class AmmoDrop {
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 
         let vertices = new Float32Array([
-            this.position.x - this.width + offset.x, this.position.y - this.height + offset.y,
-            this.position.x + this.width + offset.x, this.position.y - this.height + offset.y,
-            this.position.x - this.width + offset.x, this.position.y + this.height + offset.y,
+            this.position.x - this.width, this.position.y - this.height,
+            this.position.x + this.width, this.position.y - this.height,
+            this.position.x - this.width, this.position.y + this.height,
 
-            this.position.x - this.width + offset.x, this.position.y + this.height + offset.y,
-            this.position.x + this.width + offset.x, this.position.y - this.height + offset.y,
-            this.position.x + this.width + offset.x, this.position.y + this.height + offset.y
+            this.position.x - this.width, this.position.y + this.height,
+            this.position.x + this.width, this.position.y - this.height,
+            this.position.x + this.width, this.position.y + this.height 
         ]);
 
         gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
