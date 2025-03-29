@@ -368,6 +368,9 @@ async function main() {
                         enemyWidth = enemyWidth * 2.1;
                         enemyHeight = enemyHeight * 2.1;
                     } 
+                    else {
+                        break;
+                    }
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
