@@ -84,7 +84,7 @@ let dashActive = false;
 let dashEndTime = 0;
 const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
 const NORMAL_SPEED = 10;      // Normal speed of player
-const DASH_SPEED = 20;       // Dash speed is quicker
+const DASH_SPEED = 12;       // Dash speed is quicker
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
