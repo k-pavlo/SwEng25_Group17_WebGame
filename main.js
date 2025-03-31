@@ -316,18 +316,16 @@ async function main() {
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
+        
         player.update(keys, cursorPosition);
+        player.weapon.update(keys, cursorPosition, player.getPosition());
+    	player.weapon.draw(player.getWeaponLocation());
         player.draw();
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");
             isGameOver = true;
             return;
         }
-
-
-        player.weapon.update(keys, cursorPosition, player.getPosition());
-    	player.weapon.draw(player.getOffset());
-
         // if(projectileCooldownTimer>0){
         //     projectileCooldownTimer--;
         // }   
