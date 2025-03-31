@@ -57,8 +57,8 @@ export class Weapon {
         return this.projectiles;
     }
 
-    addAmmo(amount) {
-        this.maxAmmo += amount;
+    addAmmo() {
+        this.maxAmmo += this.magAmmo;
     }
 
     reset() {

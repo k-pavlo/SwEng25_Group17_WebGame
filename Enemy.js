@@ -138,6 +138,11 @@ export class Enemy{
                         this.isActive = false;
                         console.log("Enemy Killed");
                         player.addKill();
+                        const dropChance = Math.random();
+                        if (dropChance < 0.3) {
+                            console.log("drop");
+                            player.weapon.addAmmo();
+                        }
                         //const dropChance = Math.random();
                         // if (dropChance < 0.3) {
                         //     console.log("drop");
