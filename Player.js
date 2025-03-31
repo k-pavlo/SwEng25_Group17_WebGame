@@ -19,8 +19,10 @@ export class Player {
         this.texture = loadTexture(gl, textureSrc);
         // Retrieve and enable the attributes
         this.positionAttribute = gl.getAttribLocation(this.program, "a_position");
+        this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
+        this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
+        this.rotationUniform = gl.getUniformLocation(this.program, "u_rotation");  
         this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
-        this.rotationUniform = gl.getUniformLocation(this.program, "u_rotation");
 
         this.weapons = {
             pistol: new pistol(gl, projectileProgram),
@@ -64,13 +66,9 @@ export class Player {
     }
 
     update(keys, cursorPosition) {
-        // Compute direction vector from player to cursor
-        let dx = cursorPosition.x - this.mapPosition.x;
-        let dy = cursorPosition.y - this.mapPosition.y;
-
-        // Calculate the angle (in radians)
-        this.rotationAngle = Math.atan2(dy, dx);
         
+        this.rotationAngle = Math.atan2(this.visualPosition.y-cursorPosition.y, this.visualPosition.x - cursorPosition.x);
+        console.log(this.rotationAngle);
         // movement key system
         if (keys["ArrowLeft"] || keys["a"]) this.mapPosition.x -= this.speed;
         if (keys["ArrowRight"] || keys["d"]) this.mapPosition.x += this.speed;
@@ -82,36 +80,29 @@ export class Player {
          if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
          if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
     
-
         this.weapon.update(keys, cursorPosition, this.getPosition());
     }
 
     draw() {
-        this.visualPosition={
-            x:canvas.width/2, 
-            y:canvas.height/2};
+        this.visualPosition.x = canvas.width / 2;
+        this.visualPosition.y = canvas.height / 2;
         const gl = this.gl;
         gl.useProgram(this.program);
-
-        gl.uniform1f(this.rotationUniform, this.rotationAngle);
         
         // Set up position buffer
         gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
         gl.enableVertexAttribArray(this.positionAttribute);
         gl.vertexAttribPointer(this.positionAttribute, 2, gl.FLOAT, false, 0, 0);
-        
-        // Update uniform
-        this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
-        this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
 
         // Set up texture buffer
         gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
         gl.enableVertexAttribArray(this.textureAttribute);
         gl.vertexAttribPointer(this.textureAttribute, 2, gl.FLOAT, false, 0, 0);
         
-        // Set the resolution and translation (position) of the player
+        // Set the resolution, translation and rotation of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         gl.uniform2f(this.translationUniform, this.visualPosition.x, this.visualPosition.y);
+        gl.uniform2fv(this.rotationUniform, [Math.sin(this.rotationAngle), Math.cos(this.rotationAngle)]);
 
         // Wait for texture to load before rendering
         if (!this.texture.loaded) return;

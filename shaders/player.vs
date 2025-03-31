@@ -3,24 +3,18 @@ attribute vec2 a_texCoord;
 varying vec2 v_texCoord;
 
 uniform vec2 u_resolution;
-uniform vec2 u_translation; // Translation for the player
-uniform float u_rotation; // Rotation angle in radians
+uniform vec2 u_translation;
+uniform vec2 u_rotation; // Rotation angle 
 
 void main() {
-    // Rotate position around origin
-    float cosA = cos(u_rotation);
-    float sinA = sin(u_rotation);
-    
+
+    // Rotate the position
     vec2 rotatedPosition = vec2(
-        a_position.x * cosA - a_position.y * sinA,
-        a_position.x * sinA + a_position.y * cosA
-    );
-
-    // Apply translation
-    vec2 position = rotatedPosition + u_translation;
-
-    // Convert from pixel space to clip space
-    vec2 zeroToOne = position / u_resolution;
+        a_position.x * u_rotation.y + a_position.y * u_rotation.x,
+        a_position.y * u_rotation.y - a_position.x * u_rotation.x);
+    
+    // Convert from pixel space to clip space:
+    vec2 zeroToOne = (rotatedPosition + u_translation) / u_resolution;
     vec2 zeroToTwo = zeroToOne * 2.0;
     vec2 clipSpace = zeroToTwo - 1.0;
 
