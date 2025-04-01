@@ -137,6 +137,10 @@ export class Player {
         return this.weapon.getProjectiles();
     }
 
+    setSpeed(speed){
+        this.speed = speed;
+    }
+
     getLives(){
         return this.lives;
     }
