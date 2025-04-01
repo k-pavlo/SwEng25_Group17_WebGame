@@ -51,6 +51,13 @@ const ENEMY_MAX_HEIGHT = 100;
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
+const TARGET_FPS = 144;
+const FRAME_LENGTH = 1000/TARGET_FPS;
+let currentVisualFrame = 0;
+
+const UPDATE_PER_SECOND = 144;
+const UPDATE_COOLDOWN = 1000/UPDATE_PER_SECOND;
+let currentPhysicsUpdate = 0;
 let enemy_health =0;
 let enemy_increase_timer = 0;
 let isGameOver = false;
@@ -70,8 +77,15 @@ const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
 
 let enemies_killed = 0;
+const MAX_BOSSES = 1;
+let boss_enemy = false;
 let hit= false;
 let frameCount = 0;
+let dashActive = false;
+let dashEndTime = 0;
+const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
+const NORMAL_SPEED = 10;      // Normal speed of player
+const DASH_SPEED = 20;       // Dash speed is quicker
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -141,6 +155,12 @@ async function main() {
     window.addEventListener("mouseup", () => keys["leftClick"] = false);
     window.addEventListener("keydown", (e) => keys[e.key] = true);
     window.addEventListener("keyup", (e) => keys[e.key] = false);
+    // Bind the `v` key to trigger the dash
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "v") {
+            dashSpeed(); // Call dashSpeed() when 'v' is pressed
+        }
+    });
     
     // Play buttons logic
     document.getElementById("playButton").addEventListener("click", function () {
@@ -192,7 +212,7 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, 5, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    const player = new Player(gl, playerShaderProgram, NORMAL_SPEED, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
  
 
@@ -261,36 +281,17 @@ async function main() {
     // }
 
     let previousPlayerPos = {x: 0, y: 0};
-    function renderGame() {
-        frameCount++;
-        scoreBox.innerHTML = `Score: ${current_score}`;
-        // console.log("Render function is running");
-        gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
+    function updateGame(){
         background.update();
-        background.draw();
-
         const currentPlayerPos = player.getPosition();
         const playerVelocity = {
             x: currentPlayerPos.x - previousPlayerPos.x,
             y: currentPlayerPos.y - previousPlayerPos.y
         };
         previousPlayerPos = { ...currentPlayerPos };
-
         meteors.forEach(meteor => {
             meteor.update(16, playerVelocity);
         });
-
-        // Draw background meteors first
-        meteors.filter(m => m.parallaxLevel === "background").forEach(m => m.draw());
-
-        // Draw player
-        player.update(keys, cursorPosition);
-        player.draw();
-
-        // Draw foreground meteors last
-        meteors.filter(m => m.parallaxLevel === "foreground").forEach(m => m.draw());
-
-
         if(enemy_increase_timer>0){
             enemy_increase_timer--;
         }
@@ -302,12 +303,10 @@ async function main() {
             }
             enemy_increase_timer=ENEMY_INCREASE_TIME;
         }
-
-
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
-            enemies[i].draw(player.getOffset());
             const hasCollided = enemies[i].detectCollision(player.getProjectiles());
+            //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
                 hit = true;
                 current_score = score.updateScore(hit, current_score);
@@ -319,41 +318,51 @@ async function main() {
                     scoreBox.style.backgroundColor = "#c81fbaac";
                 }
             }
+
         }
-
-        enemies = enemies.filter((enemy) => enemy.isActive);
-
-        for(let i = 0; enemies.length < MAX_ENEMIES; i++){
-            let enemy_type = (parseInt) (Math.floor(Math.random() * 3) ); // gives 3 different enemy types
+        enemies = enemies.filter((enemy) => enemy.isActive);for(let i = 0; enemies.length < MAX_ENEMIES; i++){
+            let enemy_type = (parseInt) (Math.floor(Math.random() * 4) ); // gives 3 different enemy types
             let enemyWidth=ENEMY_MIN_WIDTH+(0.5 * (ENEMY_MAX_WIDTH-ENEMY_MIN_WIDTH));
             let enemyHeight=ENEMY_MIN_HEIGHT+(0.5 * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
             switch(enemy_type){
                 case 0:     // smaller enemy -> faster, less health
+                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemy_health = 2;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemyWidth = enemyWidth /2;
                     enemyHeight = enemyHeight /2;
+                    enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     break;
                 case 1:     // middle enemy -> middle on all 
+                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
                     enemy_health = 3;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
-                    // enemyWidth = enemyWidth;
-                    // enemyHeight = enemyHeight;
+                    enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     break;
                 case 2:     // bigger enemy -> slower, more health
+                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemy_health = 4; 
                     enemy_speed = ENEMY_SPEED / 1.5;
-                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemyWidth = enemyWidth *2;
                     enemyHeight = enemyHeight *2;
+                    enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
+                    break;
+                case 3: // Boss enemy
+                    if (current_score >= 25 && !boss_enemy && (current_score % 20 == 0)){
+                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
+                        boss_enemy = true;
+                        enemy_health = 10;
+                        enemy_speed = ENEMY_SPEED / 1.2;
+                        enemyWidth = enemyWidth * 2.1;
+                        enemyHeight = enemyHeight * 2.1;
+                        enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
+                    } 
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
             }
-            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type));
         }
+        
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
         //player.update(keys, cursorPosition);
@@ -378,39 +387,60 @@ async function main() {
 
         }
 
-
         player.weapon.update(keys, cursorPosition, player.getPosition());
-    	player.weapon.draw(player.getOffset());
+    }
+    function drawGame() {
+        scoreBox.innerHTML = `Score: ${current_score}`;
+        // console.log("Render function is running");
+        gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
+        background.draw();
 
-        // if(projectileCooldownTimer>0){
-        //     projectileCooldownTimer--;
-        // }   
-        // else{
-        //     if(keys[" "] || keys["leftClick"]) {
-        //         projectiles.push(new projectile(gl, shaderProgram,cursorPosition,player.getPosition(),[0.0, 1.0, 1.0, 1.0],PROJECTILE_WIDTH,PROJECTILE_HEIGHT));
-        //         projectileCooldownTimer=projectileCooldown;
-        //     }
-        //     for (let i = 0; i < projectiles.length; i++) {
-        //         if (projectiles[i].checkDeletable()){
-        //             projectiles.splice(i, 1);
-        //             console.log("enemies killed:" + enemies_killed++)
-        //         } 
-        //     }
-        // }
-        // for (let i = 0; i < projectiles.length; i++) {
-        //     projectiles[i].update(projectileSpeed);
-        //     projectiles[i].draw(player.getOffset());
-        // }
-    
 
-        if (keys["Escape"]) debouncedPause();
         
+
+        // Draw background meteors first
+        meteors.filter(m => m.parallaxLevel === "background").forEach(m => m.draw());
+
+        // Draw player
+        player.draw();
+
+        // Draw foreground meteors last
+        meteors.filter(m => m.parallaxLevel === "foreground").forEach(m => m.draw());
+
+
+        
+
+// pull code --> detect collision, check no boss enemy -> set to false if not spawned 
+        for (let i = 0; i < enemies.length; i++) {
+            enemies[i].draw(player.getOffset());
+        }
+
+        player.draw();
+
+        
+    	player.weapon.draw(player.getOffset());
+ 
+        if (keys["Escape"]) debouncedPause();
 
         const error = gl.getError();
         if(error !== gl.NO_ERROR){
             console.error(`WebGL Error: ${error}`);
         }
     }
+
+    function dashSpeed(){ // console log,
+        if(!dashActive){
+            dashActive = true;
+            player.setSpeed(DASH_SPEED);
+
+            dashEndTime = Date.now() + DASH_DURATION; // come back here 
+            setTimeout(() => {
+                player.setSpeed(NORMAL_SPEED);
+                dashActive = false;
+            }, DASH_DURATION);
+        }
+    }
+
 
     function updateScore(newScore){
         current_score = newScore;
@@ -450,11 +480,31 @@ async function main() {
         MAX_ENEMIES = 10;
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
+        let frameCount = 0;
         isGameOver = false;
-        frameCount = 0; // Reset frame count
+        player.setSpeed(NORMAL_SPEED);
+        
+        // Reset **all weapons** of the player
+        if (player.weapons) {
+            for (let key in player.weapons) {
+            player.weapons[key].reset();
+            }
+        }
+
+        // Reset to default weapon (e.g., pistol)
+        player.weapon = player.weapons.pistol;
     }
 
     function update() {
+
+        const currentTime = performance.now();
+
+        // If the dash is active and time has passed, reset the speed
+        if (dashActive && currentTime >= dashEndTime) {
+            player.setSpeed(NORMAL_SPEED);
+            dashActive = false;
+        }
+
         if (gameStarted){
             renderStartScreen();
         }
@@ -476,7 +526,15 @@ async function main() {
         }
         else {
             leaderBoard.style.display="none";
-            renderGame();
+            while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
+                updateGame();
+                currentPhysicsUpdate++;
+            }
+            if(currentVisualFrame < Math.floor(currentTime / FRAME_LENGTH)){
+                console.log(currentTime / FRAME_LENGTH);
+                drawGame();
+                currentVisualFrame=Math.floor(currentTime / FRAME_LENGTH);
+            }
         }
 
         requestAnimationFrame(update); // Loop
