@@ -84,8 +84,8 @@ let frameCount = 0;
 let dashActive = false;
 let dashEndTime = 0;
 const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
-const NORMAL_SPEED = 10;      // Normal speed of player
-const DASH_SPEED = 20;       // Dash speed is quicker
+const NORMAL_SPEED = 3;      // Normal speed of player
+const DASH_SPEED = 5;       // Dash speed is quicker
 
 async function main() {
     let cursorPosition = { x: 0, y: 0 };   
@@ -368,7 +368,7 @@ async function main() {
         
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
-        //player.update(keys, cursorPosition);
+        player.update(keys, cursorPosition);
         //player.draw();
         player.updateInvincibility();
 
