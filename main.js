@@ -319,7 +319,7 @@ async function main() {
         
         player.update(keys, cursorPosition);
         player.weapon.update(keys, cursorPosition, player.getPosition());
-    	player.weapon.draw(player.getWeaponLocation());
+    	player.weapon.draw(player.getOffset());
         player.draw();
         if(player.detectCollision(enemies)){
             console.log("GAME OVER");

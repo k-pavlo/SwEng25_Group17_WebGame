@@ -20,9 +20,10 @@ export class Player {
         this.texture = loadTexture(gl, textureSrc);
         // Retrieve and enable the attributes
         this.positionAttribute = gl.getAttribLocation(this.program, "a_position");
+        this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.matrixUniform = gl.getUniformLocation(this.program, "u_matrix");
-        this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
+        this.uTexture = gl.getUniformLocation(this.program, "u_texture");
 
         this.weapons = {
             pistol: new pistol(gl, projectileProgram),
@@ -34,7 +35,6 @@ export class Player {
         this.vertices = new Float32Array([
             this.mapPosition.x - this.width, this.mapPosition.y - this.height, // top left
             this.mapPosition.x + this.width, this.mapPosition.y - this.height, // top right
-            // this.mapPosition.x, this.mapPosition.y - this.height, // top center
             this.mapPosition.x - this.width, this.mapPosition.y + this.height, // bottom left
             this.mapPosition.x + this.width, this.mapPosition.y + this.height, // bottom right
         ]);
@@ -42,11 +42,9 @@ export class Player {
         this.indices = new Uint16Array([
             0, 1, 2,  // First triangle
             2, 1, 3   // Second triangle
-            // 0, 1, 2
         ]);
 
         this.textureCoords = new Float32Array([
-            // 0.5, 1.0,  // top center
             0.0, 1.0, // top left
             1.0, 1.0, // top right
             0.0, 0.0, // bottom left
@@ -94,11 +92,6 @@ export class Player {
         gl.enableVertexAttribArray(this.positionAttribute);
         gl.vertexAttribPointer(this.positionAttribute, 2, gl.FLOAT, false, 0, 0);
 
-        // Set up texture buffer
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
-        gl.enableVertexAttribArray(this.textureAttribute);
-        gl.vertexAttribPointer(this.textureAttribute, 2, gl.FLOAT, false, 0, 0);
-        
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         
@@ -114,14 +107,18 @@ export class Player {
         // Set the matrix.
         gl.uniformMatrix3fv(this.matrixUniform, false, this.matrix);
 
+        // Set up texture buffer
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
+        gl.enableVertexAttribArray(this.textureAttribute);
+        gl.vertexAttribPointer(this.textureAttribute, 2, gl.FLOAT, false, 0, 0);
+
         // Wait for texture to load before rendering
         if (!this.texture.loaded) return;
 
         // Bind texture
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, this.texture);
-        const uTexture = gl.getUniformLocation(this.program, "u_texture");
-        gl.uniform1i(uTexture, 0);
+        gl.uniform1i(this.uTexture, 0);
         
         // Draw the player
         gl.drawElements(gl.TRIANGLES, this.indices.length, gl.UNSIGNED_SHORT, 0);
@@ -132,10 +129,6 @@ export class Player {
     }
 
     getOffset(){
-        return({x:this.mapPosition.x, y:this.mapPosition.y});
-    }
-
-    getWeaponLocation(){
         return({x:this.mapPosition.x, y:this.mapPosition.y});
     }
 

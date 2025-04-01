@@ -30,7 +30,7 @@ export class Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, cursorPosition, playerPosition, this.color, 10, 10, this.range, this.damage));
+        this.projectiles.push(new projectile(this.gl, this.shaderProgram, "/assets/projectile.png", cursorPosition, playerPosition, 50, 100, this.range, this.damage));
     }
 
     draw(offset) {
