@@ -27,29 +27,34 @@ export class Enemy{
         //this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
         this.color = color;
 
+        // Define a farther spawn distance
+const minSpawnDistance = canvas.width / 4; 
+const maxSpawnDistance = canvas.width / 2;      // Up to full canvas width
+const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - minSpawnDistance);
+
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
         switch(spawnSide){
             case 0: // spawn from the left
-                this.mapPosition.x = playerPosition.x - canvas.width/4; // start from the leftmost side of the screen
+                this.mapPosition.x = playerPosition.x - randomDistance; // start from the leftmost side of the screen
                 this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4; // Random number between -1 and 1
                 break;
             case 1: // spawn from the right
-                this.mapPosition.x = playerPosition.x + canvas.width/4; // start at the rightmost side of the screen
+                this.mapPosition.x = playerPosition.x + randomDistance; // start at the rightmost side of the screen
                 this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4;
                 break;
             case 2: // top
                 this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
-                this.mapPosition.y = playerPosition.y + canvas.height/4; // start at the top of the screen
+                this.mapPosition.y = playerPosition.y + randomDistance; // start at the top of the screen
                 break;
             case 3: // bottom
                 this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
-                this.mapPosition.y = playerPosition.y -canvas.height/4 // start at the bottom of the screen
+                this.mapPosition.y = playerPosition.y -randomDistance; // start at the bottom of the screen
                 break;
         }
         this.visualPosition = {
-            x:-playerPosition.x+this.mapPosition.x+canvas.width/4, 
-            y:+playerPosition.y-this.mapPosition.y+canvas.height/4
+            x:-playerPosition.x+(this.mapPosition.x)+(canvas.width/4), 
+            y:+playerPosition.y-(this.mapPosition.y)+(canvas.height/4)
         };
 
         this.speed =  speed;
