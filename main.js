@@ -410,7 +410,8 @@ async function main() {
         player.weapon.update(keys, cursorPosition, player.getPosition());
     }
     function drawGame() {
-        scoreBox.innerHTML = `Score: ${current_score} | Lives: ${player.getLives()}`;
+        const hearts = "❤️".repeat(player.getLives());
+        scoreBox.innerHTML = `Score: ${current_score} | Lives: ${hearts}`;
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.draw();
@@ -491,7 +492,8 @@ async function main() {
 
     function updateScore(newScore){
         current_score = newScore;
-        scoreBox.innerHTML = `Score: ${current_score} | Lives : ${player.getLives()}`;
+        const hearts = "❤️".repeat(player.getLives());
+        scoreBox.innerHTML = `Score: ${current_score} | Lives : ${hearts}`;
 
     }
 
