@@ -293,7 +293,7 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function updateGame() {
-        scoreBox.innerHTML = `Score: ${current_score}`;
+        scoreBox.innerHTML = `Score: ${current_score} | Lives: ${player.getLives()}`;
         weaponDisplay.style.display = "block";
         ammoDisplay.style.display = "block";
         // console.log("Render function is running");
@@ -410,7 +410,7 @@ async function main() {
         player.weapon.update(keys, cursorPosition, player.getPosition());
     }
     function drawGame() {
-        scoreBox.innerHTML = `Score: ${current_score}`;
+        scoreBox.innerHTML = `Score: ${current_score} | Lives: ${player.getLives()}`;
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.draw();
@@ -491,7 +491,7 @@ async function main() {
 
     function updateScore(newScore){
         current_score = newScore;
-        scoreBox.innerHTML = `Score: ${current_score}`;
+        scoreBox.innerHTML = `Score: ${current_score} | Lives : ${player.getLives()}`;
 
     }
 
@@ -575,7 +575,7 @@ async function main() {
                 <li>You: ${displayScore} pts</li>
             </ul>
             `;
-            scoreBox.innerHTML = `Score: ${displayScore}`;
+            scoreBox.innerHTML = `Score: ${displayScore} | Lives: ${player.getLives()}`;
             scoreBox.style.backgroundColor = "#c81fbaac";
             
         }
