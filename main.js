@@ -7,6 +7,7 @@ import {scoreClass} from "./score.js";
 
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
+import { AmmoDrop } from './ammoDrop.js';
 
 //CONSTANTS
 const meteorImages = [
@@ -68,13 +69,17 @@ let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
 let enemy_color = [] ;
-
+let ammoDrops = [];
 
 let current_score =0;
 let newHighScore = 0;
 let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
+const weaponDisplay = document.getElementById('weaponDisplay');
+const ammoDisplay = document.getElementById('ammoDisplay');
+
+let player;
 
 let enemies_killed = 0;
 const MAX_BOSSES = 1;
@@ -108,6 +113,10 @@ async function main() {
 
     let enemies=[];
     document.getElementById("leaderBoard").style.display = "none";
+    document.getElementById("ammoDisplay").style.display = "none";
+    document.getElementById("weaponDisplay").style.display = "none";
+    document.getElementById("Lasergun_Unlock").style.display = "none";
+    document.getElementById("Cannon_Unlock").style.display = "none";
     // Ensure the canvas resolution matches the CSS size
     canvas.width = canvas.clientWidth;
     canvas.height = canvas.clientHeight;
@@ -126,6 +135,8 @@ async function main() {
     if (!imageScreenShaderProgram) return;
     const meteorShaderProgram = await setupShaders(gl, "/shaders/meteor.vs", "/shaders/meteor.fs");
     if (!meteorShaderProgram) return;
+    const ammoShaderProgram = await setupShaders(gl, "/shaders/ammoDrop.vs", "/shaders/ammoDrop.fs");
+    if (!ammoShaderProgram) return;
 
     const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
     const numberOfMeteors = 3;
@@ -281,7 +292,12 @@ async function main() {
     // }
 
     let previousPlayerPos = {x: 0, y: 0};
-    function updateGame(){
+    function renderGame() {
+        scoreBox.innerHTML = `Score: ${current_score}`;
+        weaponDisplay.style.display = "block";
+        ammoDisplay.style.display = "block";
+        // console.log("Render function is running");
+        gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.update();
         const currentPlayerPos = player.getPosition();
         const playerVelocity = {
@@ -305,7 +321,8 @@ async function main() {
         }
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
-            const hasCollided = enemies[i].detectCollision(player.getProjectiles());
+            enemies[i].draw(player.getOffset());
+            const hasCollided = enemies[i].detectCollision(player.getProjectiles(), ammoDrops);
             //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
                 hit = true;
@@ -429,6 +446,33 @@ async function main() {
         if(error !== gl.NO_ERROR){
             console.error(`WebGL Error: ${error}`);
         }
+
+        // if (Math.random() < 0.1) {  
+        //     let x = 0;  // Random x position in NDC
+        //     let y = 0;  // Start slightly above the screen
+        //     //console.log(x, y);
+        //     ammoDrops.push(new AmmoDrop(gl, enemyShaderProgram, {x, y}));
+        // }
+
+        // // Loop through each ammo drop and check for collisions
+        // for (let i = 0; i < ammoDrops.length; i++) {
+        //     const ammoDrop = ammoDrops[i];
+
+        //     // Check if the player collides with the ammo drop
+        //     if (ammoDrop.checkCollision(player)) {
+        //     console.log("Ammo picked up!");
+        //     player.weapon.addAmmo(ammoDrop.ammoAmount);
+
+        //     // Remove the ammo drop (despawn it)
+        //     ammoDrops.splice(i, 1);
+        //     i--; 
+        //     } else {
+        //     ammoDrop.draw();
+        //     }
+        // }
+        
+        // Remove ammo drops that go off-screen
+        //ammoDrops = ammoDrops.filter(drop => drop.isActive);
     }
 
     function dashSpeed(){ // console log,
@@ -463,6 +507,8 @@ async function main() {
         document.getElementById("resumeButton").style.display = "block";
         document.getElementById("restartButton_P").style.display = "block";
         document.getElementById("settingsButton_P").style.display = "block";
+        weaponDisplay.style.display = "none";
+        ammoDisplay.style.display = "none";
         if (keys["Escape"]) debouncedUnpause(); 
     }
 
@@ -472,6 +518,8 @@ async function main() {
         document.getElementById("restartButton_GO").style.display = "block";
         document.getElementById("settingsButton_GO").style.display = "block";
         document.getElementById("aboutButton_GO").style.display = "block";
+        weaponDisplay.style.display = "none";
+        ammoDisplay.style.display = "none";
     }
 
 
@@ -487,15 +535,19 @@ async function main() {
         isGameOver = false;
         player.setSpeed(NORMAL_SPEED);
         
-        // Reset **all weapons** of the player
         if (player.weapons) {
             for (let key in player.weapons) {
-            player.weapons[key].reset();
+                if (key === "blaster") {
+                    player.weapons[key].reset(); // Reset blaster(starter gun) ammo 
+                } else {
+                    player.weapons[key].reset();
+                    player.weapons[key].unlocked = false; // Remove other weapons
+                }
             }
         }
-
-        // Reset to default weapon (e.g., pistol)
-        player.weapon = player.weapons.pistol;
+        player.kills = 0;
+        // Reset to default weapon (blaster)
+        player.weapon = player.weapons.blaster;
     }
 
     function update() {
@@ -545,5 +597,5 @@ async function main() {
 
     update();
 }
-
+export { player };
 main().catch(error => console.error("error in main():", error));

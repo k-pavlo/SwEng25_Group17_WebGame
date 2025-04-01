@@ -1,7 +1,7 @@
 // Player Class
-import { pistol } from "./pistol.js";
-import { shotgun } from "./shotgun.js";
-import { assaultRifle } from "./assaultRifle.js";
+import { blaster } from "./blaster.js";
+import { cannon } from "./cannon.js";
+import { lasergun} from "./lasergun.js";
 
 export class Player {
     constructor(gl, program, speed, color, width, height) {
@@ -14,14 +14,16 @@ export class Player {
         this.color = color;
         this.buffer = gl.createBuffer();
         this.weapons = {
-            pistol: new pistol(gl, program),
-            shotgun: new shotgun(gl, program),
-            assaultRifle: new assaultRifle(gl, program) 
+            blaster: new blaster(gl, program),
+            cannon: new cannon(gl, program),
+            lasergun: new lasergun(gl, program) 
         };
-        this.weapon = this.weapons.pistol; // Default to pistol
-        this.lives = 3; // player's health
-        this.invincible = false; 
-        this.invincibleUntil = 0; // add a cooldown period where player can't be hit again
+        // Set weapon unlock status
+        this.weapons.blaster.unlocked = true; // Default weapon is always unlocked
+        this.weapons.lasergun.unlocked = false; // Locked until 5 kills
+        this.weapons.cannon.unlocked = false; // Locked until 10 kills
+        this.kills = 0;
+        this.weapon = this.weapons.blaster; // Default to blaster
 
         this.vertices = new Float32Array([
             this.mapPosition.x - this.width, this.mapPosition.y - this.height, // bottom left
@@ -54,10 +56,16 @@ export class Player {
         if (keys["s"]) this.mapPosition.y -= this.speed;
 
         // **Weapon switching using number keys**
-        if (keys["1"]) this.weapon = this.weapons.pistol;
-        if (keys["2"] && this.weapons.assaultRifle) this.weapon = this.weapons.assaultRifle;
-        if (keys["3"] && this.weapons.shotgun) this.weapon = this.weapons.shotgun;
+        if (keys["1"]) this.weapon = this.weapons.blaster;
+        if (keys["2"] && this.weapons.lasergun.unlocked) this.weapon = this.weapons.lasergun;
+        if (keys["3"] && this.weapons.cannon.unlocked) this.weapon = this.weapons.cannon;
         if (keys["r"]) this.weapon.reload();
+
+        // for (let i = 0; i < ammoDrops.length; i++) {
+        //     if (ammoDrops[i].checkCollision(this)) {
+        //         this.weapon.maxAmmo += ammoDrops[i].ammoAmount; // Add ammo to player's max ammo
+        //     }
+        // }
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
         document.getElementById("ammoDisplay").innerText = `Ammo: ${this.weapon.currentAmmo} / ${this.weapon.maxAmmo}`;
@@ -137,24 +145,28 @@ export class Player {
         return this.weapon.getProjectiles();
     }
 
-    setSpeed(speed){
-        this.speed = speed;
+    addKill() {
+        this.kills++;
+        console.log(`Kills: ${this.kills}`);
+        this.checkWeaponUnlock();
     }
 
-    getLives(){
-        return this.lives;
-    }
-
-    loseLife(){
-        if(this.invincible) return;
-        this.lives--;
-        this.invincible = true;
-        this.invincibleUntil = performance.now() + 1000; // 1 second of invincibility
-    }
-
-    updateInvincibility(){
-        if(this.invincible && performance.now() >= this.invincibleUntil){
-            this.invincible = false;
+    checkWeaponUnlock() {
+        if (this.kills >= 5 && !this.weapons.lasergun.unlocked) {
+            this.weapons.lasergun.unlocked = true;
+            console.log("Unlocked lasergun (Press 2)");
+            document.getElementById("Lasergun_Unlock").style.display = "block";
+            setTimeout(() => {
+                document.getElementById("Lasergun_Unlock").style.display = "none";
+            }, 2000);
+        }
+        if (this.kills >= 10 && !this.weapons.cannon.unlocked) {
+            this.weapons.cannon.unlocked = true;
+            console.log("Unlocked cannon (Press 3)");
+            document.getElementById("Cannon_Unlock").style.display = "block";
+            setTimeout(() => {
+                document.getElementById("Cannon_Unlock").style.display = "none";
+            }, 2000);
         }
     }
 } 
