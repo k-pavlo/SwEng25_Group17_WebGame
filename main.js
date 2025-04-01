@@ -52,11 +52,17 @@ const ENEMY_MAX_HEIGHT = 100;
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
+
+
 const TARGET_FPS = 144;
+
+
 const FRAME_LENGTH = 1000/TARGET_FPS;
 let currentVisualFrame = 0;
 
 const UPDATE_PER_SECOND = 144;
+
+
 const UPDATE_COOLDOWN = 1000/UPDATE_PER_SECOND;
 let currentPhysicsUpdate = 0;
 let enemy_health =0;
@@ -557,6 +563,12 @@ async function main() {
             dashActive = false;
         }
 
+        if(gameStarted || gamePaused || isGameOver){
+            while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
+                currentPhysicsUpdate++;
+            }
+        }
+
         if (gameStarted){
             renderStartScreen();
         }
@@ -574,7 +586,6 @@ async function main() {
             `;
             scoreBox.innerHTML = `Score: ${displayScore}`;
             scoreBox.style.backgroundColor = "#c81fbaac";
-            
         }
         else {
             leaderBoard.style.display="none";
