@@ -36,8 +36,8 @@ const meteorImages = [
 // const projectileSpeed = 5;
 // const projectileCooldown = 20;
 
-const PLAYER_WIDTH = 100;
-const PLAYER_HEIGHT = 100;
+const PLAYER_WIDTH = 50;
+const PLAYER_HEIGHT = 50;
 
 const ENEMY_MIN_WIDTH = 10;
 const ENEMY_MAX_WIDTH = 100;
@@ -357,6 +357,9 @@ async function main() {
                         enemyHeight = enemyHeight * 2.1;
                         enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     } 
+                    else {
+                        break;
+                    }
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
