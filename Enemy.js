@@ -1,3 +1,5 @@
+import { player } from "./main.js";
+import { AmmoDrop } from "./ammoDrop.js";
 const REROUTETIMER=60;
 export class Enemy{
 
@@ -11,6 +13,7 @@ export class Enemy{
         this.mapPosition = { x: 0, y: 0 };
         this.health =  health; // Start all enemies with health status of 3
         this.bosstype = bosstype;
+        //this.ammoDrops = [];
 
         // this.enemyColours = {
         //     0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
@@ -27,29 +30,34 @@ export class Enemy{
         //this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
         this.color = color;
 
+        // Define a farther spawn distance
+const minSpawnDistance = canvas.width / 4; 
+const maxSpawnDistance = canvas.width / 2;      // Up to full canvas width
+const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - minSpawnDistance);
+
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
         switch(spawnSide){
             case 0: // spawn from the left
-                this.mapPosition.x = playerPosition.x - canvas.width/4; // start from the leftmost side of the screen
+                this.mapPosition.x = playerPosition.x - randomDistance; // start from the leftmost side of the screen
                 this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4; // Random number between -1 and 1
                 break;
             case 1: // spawn from the right
-                this.mapPosition.x = playerPosition.x + canvas.width/4; // start at the rightmost side of the screen
+                this.mapPosition.x = playerPosition.x + randomDistance; // start at the rightmost side of the screen
                 this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4;
                 break;
             case 2: // top
                 this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
-                this.mapPosition.y = playerPosition.y + canvas.height/4; // start at the top of the screen
+                this.mapPosition.y = playerPosition.y + randomDistance; // start at the top of the screen
                 break;
             case 3: // bottom
                 this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
-                this.mapPosition.y = playerPosition.y -canvas.height/4 // start at the bottom of the screen
+                this.mapPosition.y = playerPosition.y -randomDistance; // start at the bottom of the screen
                 break;
         }
         this.visualPosition = {
-            x:-playerPosition.x+this.mapPosition.x+canvas.width/4, 
-            y:+playerPosition.y-this.mapPosition.y+canvas.height/4
+            x:-playerPosition.x+(this.mapPosition.x)+(canvas.width/4), 
+            y:+playerPosition.y-(this.mapPosition.y)+(canvas.height/4)
         };
 
         this.speed =  speed;
@@ -110,6 +118,8 @@ export class Enemy{
         if(this.visualPosition.x < -canvas.width/1.5 || this.visualPosition.x > canvas.width/1.5 || this.visualPosition.y < -canvas.height/1.5 || this.visualPosition.y > canvas.height/1.5){
             this.isActive = false; // mark enemy inactive
         }
+
+        //this.ammoDrops.forEach(ammoDrop => ammoDrop.update());
     }
 
     specialBossBehavior(playerPosition) {
@@ -117,7 +127,7 @@ export class Enemy{
         // Add boss-specific behavior like attacks or unique movement patterns
     }
 
-    detectCollision(projectiles){
+    detectCollision(projectiles, ammoDrops){
         const thisRange=this.getRange();
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
@@ -132,7 +142,18 @@ export class Enemy{
                     if(this.health <= 0){
                         this.isActive = false;
                         console.log("Enemy Killed");
-                        
+                        player.addKill();
+                        const dropChance = Math.random();
+                        if (dropChance < 0.3) {
+                            console.log("drop");
+                            player.weapon.addAmmo();
+                        }
+                        //const dropChance = Math.random();
+                        // if (dropChance < 0.3) {
+                        //     console.log("drop");
+                        //     let ammoDrop = new AmmoDrop(this.gl, this.program, { x: this.visualPosition.x, y: this.visualPosition.y });
+                        //     ammoDrops.push(ammoDrop);
+                        // }
                     }
                     else{
                         console.log(`Enemy hit: ${this.health}`)

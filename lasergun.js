@@ -1,7 +1,7 @@
 import { Weapon } from "./weapon.js";
 import { projectile } from "./projectile.js";
 
-export class assaultRifle extends Weapon {
+export class lasergun extends Weapon {
     constructor(gl, program) {
         super(gl, program);
         this.gl = gl;
