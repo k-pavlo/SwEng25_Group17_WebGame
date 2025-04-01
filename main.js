@@ -293,11 +293,7 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function updateGame() {
-        scoreBox.innerHTML = `Score: ${current_score}`;
-        weaponDisplay.style.display = "block";
-        ammoDisplay.style.display = "block";
         // console.log("Render function is running");
-        gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.update();
         const currentPlayerPos = player.getPosition();
         const playerVelocity = {
@@ -321,7 +317,6 @@ async function main() {
         }
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
-            enemies[i].draw(player.getOffset());
             const hasCollided = enemies[i].detectCollision(player.getProjectiles(), ammoDrops);
             //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
@@ -411,6 +406,8 @@ async function main() {
     }
     function drawGame() {
         scoreBox.innerHTML = `Score: ${current_score}`;
+        weaponDisplay.style.display = "block";
+        ammoDisplay.style.display = "block";
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.draw();
@@ -586,7 +583,7 @@ async function main() {
                 currentPhysicsUpdate++;
             }
             if(currentVisualFrame < Math.floor(currentTime / FRAME_LENGTH)){
-                console.log(currentTime / FRAME_LENGTH);
+                //console.log(currentTime / FRAME_LENGTH);
                 drawGame();
                 currentVisualFrame=Math.floor(currentTime / FRAME_LENGTH);
             }
