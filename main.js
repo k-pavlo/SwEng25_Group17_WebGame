@@ -128,7 +128,7 @@ async function main() {
     if (!meteorShaderProgram) return;
 
     const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
-    const numberOfMeteors = 5;
+    const numberOfMeteors = 3;
     let meteors = [];
 
     for (let i = 0; i < numberOfMeteors; i++) {
@@ -365,18 +365,26 @@ async function main() {
         
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
-        player.update(keys, cursorPosition);
-        
-        if(player.detectCollision(enemies)){
-            console.log("GAME OVER");
-            isGameOver = true;
-            let highScoreCompare = score.leaderScore(current_score);
-            displayScore = current_score;
-            if(highScoreCompare){
-                score = new scoreClass(current_score, 0, hit);
+        //player.update(keys, cursorPosition);
+        //player.draw();
+        player.updateInvincibility();
+
+        if(!isGameOver && player.detectCollision(enemies)){
+            player.loseLife();
+            console.log(`Player hit! Lives left: ${player.getLives()}`);
+
+            if(player.getLives() <= 0){
+                console.log("GAME OVER");
+                isGameOver = true;
+                let highScoreCompare = score.leaderScore(current_score);
+                displayScore = current_score;
+                if(highScoreCompare){
+                    score = new scoreClass(current_score, 0, hit);
+                }
+                current_score = score.resetScore(current_score); 
+                return;
             }
-            current_score = score.resetScore(current_score); 
-            return;
+
         }
 
         player.weapon.update(keys, cursorPosition, player.getPosition());
@@ -465,6 +473,7 @@ async function main() {
 
 
     function restartGame() {
+        player.lives = 3;
         player.mapPosition = { x: 0, y: 0 };
         enemies = [];
         enemy_increase_timer = 0;

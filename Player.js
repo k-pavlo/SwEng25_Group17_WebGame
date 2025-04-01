@@ -19,6 +19,9 @@ export class Player {
             assaultRifle: new assaultRifle(gl, program) 
         };
         this.weapon = this.weapons.pistol; // Default to pistol
+        this.lives = 3; // player's health
+        this.invincible = false; 
+        this.invincibleUntil = 0; // add a cooldown period where player can't be hit again
 
         this.vertices = new Float32Array([
             this.mapPosition.x - this.width, this.mapPosition.y - this.height, // bottom left
@@ -134,7 +137,20 @@ export class Player {
         return this.weapon.getProjectiles();
     }
 
-    setSpeed(speed){
-        this.speed = speed;
+    getLives(){
+        return this.lives;
+    }
+
+    loseLife(){
+        if(this.invincible) return;
+        this.lives--;
+        this.invincible = true;
+        this.invincibleUntil = performance.now() + 1000; // 1 second of invincibility
+    }
+
+    updateInvincibility(){
+        if(this.invincible && performance.now() >= this.invincibleUntil){
+            this.invincible = false;
+        }
     }
 } 
