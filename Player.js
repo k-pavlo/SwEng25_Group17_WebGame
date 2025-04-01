@@ -18,6 +18,9 @@ export class Player {
             cannon: new cannon(gl, program),
             lasergun: new lasergun(gl, program) 
         };
+        this.lives = 3; // player's health
+        this.invincible = false; 
+        this.invincibleUntil = 0; // add a cooldown period where player can't be hit again
         // Set weapon unlock status
         this.weapons.blaster.unlocked = true; // Default weapon is always unlocked
         this.weapons.lasergun.unlocked = false; // Locked until 5 kills
@@ -124,6 +127,27 @@ export class Player {
 
     getSpeed(){
         return this.speed;
+    }
+
+    setSpeed(speed){
+        this.speed = speed;
+    }
+
+    getLives(){
+        return this.lives;
+    }
+
+    loseLife(){
+        if(this.invincible) return;
+        this.lives--;
+        this.invincible = true;
+        this.invincibleUntil = performance.now() + 1000; // 1 second of invincibility
+    }
+
+    updateInvincibility(){
+        if(this.invincible && performance.now() >= this.invincibleUntil){
+            this.invincible = false;
+        }
     }
 
     detectCollision(enemies){

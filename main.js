@@ -292,7 +292,7 @@ async function main() {
     // }
 
     let previousPlayerPos = {x: 0, y: 0};
-    function renderGame() {
+    function updateGame() {
         scoreBox.innerHTML = `Score: ${current_score}`;
         weaponDisplay.style.display = "block";
         ammoDisplay.style.display = "block";
