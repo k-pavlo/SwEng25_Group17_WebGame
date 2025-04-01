@@ -58,7 +58,7 @@ let gamePaused = false;
 let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
-let enemy_color = [] ;
+let enemyTexture = "";
 
 let enemies_killed = 0;
 
@@ -173,7 +173,7 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, projectileShaderProgram, "/assets/player.png", 5, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
+    const player = new Player(gl, playerShaderProgram, projectileShaderProgram, "/assets/player.png", 5, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, programs, texScr, speed, width, height
 
  
 
@@ -291,28 +291,28 @@ async function main() {
                 case 0:     // smaller enemy -> faster, less health
                     enemy_health = 2;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemyWidth = enemyWidth /2;
-                    enemyHeight = enemyHeight /2;
+                    enemyHeight = enemyHeight / 2;
+                    enemyTexture = "/assets/smallEnemy.png";
                     break;
                 case 1:     // middle enemy -> middle on all 
                     enemy_health = 3;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
                     enemyWidth = enemyWidth;
                     enemyHeight = enemyHeight;
+                    enemyTexture = "/assets/mediumEnemy.png";
                     break;
                 case 2:     // bigger enemy -> slower, more health
                     enemy_health = 4; 
                     enemy_speed = ENEMY_SPEED / 1.5;
-                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemyWidth = enemyWidth *2;
-                    enemyHeight = enemyHeight *2;
+                    enemyHeight = enemyHeight * 2;
+                    enemyTexture = "/assets/bigEnemy.png";
                     break;
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
             }
-            enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type));
+            enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type));
         }
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");

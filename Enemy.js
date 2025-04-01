@@ -1,30 +1,35 @@
-const REROUTETIMER=60;
+import { loadTexture } from "./textureLoader.js";
+const REROUTETIMER = 60;
 export class Enemy{
 
-    constructor(gl, program, speed, playerPosition, color, width, height, health, type){
+    constructor(gl, program, textureSrc, speed, playerPosition, width, height, health, type){
         this.width=width;
         this.height=height;
         this.gl=gl;
         this.program = program;
-        this.color=color;
         this.rerouteCounter=0;
         this.mapPosition = { x: 0, y: 0 };
         this.health = health; // Start all enemies with health status of 3
+        this.vertexBuffer = gl.createBuffer();
+        this.indexBuffer = gl.createBuffer();
+        this.textureBuffer = gl.createBuffer();
+        this.texture = loadTexture(gl, textureSrc);
 
-        // this.enemyColours = {
-        //     0 : [1.0, 0.0, 0.0, 1.0],   // Red Basic 
-        //     1 : [0.0, 1.0, 0.0, 1.0],   // Green Medium
-        //     2 : [0.0, 0.0, 1.0, 1.0]    // Blue Difficult
+        this.indices = new Uint16Array([
+            0, 1, 2,  // First triangle
+            2, 1, 3   // Second triangle
+        ]);
 
-        // };
+        this.textureCoords = new Float32Array([
+            0.0, 1.0, // top left
+            1.0, 1.0, // top right
+            0.0, 0.0, // bottom left
+            1.0, 0.0 // bottom right
+        ]);
 
         //this.type = Math.floor(Math.random() * 3); // gives 3 different enemy types
 
         this.type = type;
-
-        // Set color based on the randomly assigned type
-        //this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
-        this.color = color;
 
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
@@ -62,19 +67,16 @@ export class Enemy{
         this.speedX = (dx / distanceToCenter) * this.speed;
         this.speedY = (dy / distanceToCenter) * this.speed;
 
-        this.buffer = gl.createBuffer();
-        this.vertices = new Float32Array([
-            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // bottom left
-            this.visualPosition.x + this.width, this.visualPosition.y + this.height, // bottom right
-            this.visualPosition.x , this.visualPosition.y, // top
+        this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
+                this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
+        this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
+        this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
+        this.uTexture = gl.getUniformLocation(this.program, "u_texture");
 
-            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // bottom left
-            this.visualPosition.x + this.width, this.visualPosition.y + this.height, // bottom right
-            this.visualPosition.x , this.visualPosition.y, // top
-        ]);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.indices, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, this.textureCoords, gl.STATIC_DRAW);
     }
 
     recalculateDirection(playerPosition){
@@ -136,46 +138,46 @@ export class Enemy{
 
     draw(playerOffset){
         const gl = this.gl;
-        gl.useProgram(this.program);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
         this.visualPosition = {
             x:-playerOffset.x+this.mapPosition.x+canvas.width/4, 
             y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
         // Update the buffer with the new position
-        const newVertices = new Float32Array([
+        const vertices = new Float32Array([
             this.visualPosition.x - this.width, this.visualPosition.y - this.height, // bottom left
             this.visualPosition.x + this.width, this.visualPosition.y - this.height, // bottom right
             this.visualPosition.x - this.width, this.visualPosition.y + this.height, // top left
-
-            this.visualPosition.x - this.width, this.visualPosition.y + this.height, // top left
-            this.visualPosition.x + this.width, this.visualPosition.y - this.height, // bottom right
             this.visualPosition.x + this.width, this.visualPosition.y + this.height // top right
         ]);
 
+        gl.useProgram(this.program);
 
-        this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
-        this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
-        this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
-        this.colorUniform = gl.getUniformLocation(this.program, "u_color");
-
-
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
         gl.enableVertexAttribArray(this.mapPositionAttribute);
         gl.vertexAttribPointer(this.mapPositionAttribute, 2, gl.FLOAT, false, 0, 0);
 
         // Update the buffer data
-        gl.bufferData(gl.ARRAY_BUFFER, newVertices, gl.STATIC_DRAW);
-
+        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
         
-        // Set the color of the player
-        gl.uniform4f(this.colorUniform, ...this.color);
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
         gl.uniform2f(this.translationUniform, this.visualPosition.x, this.visualPosition.y);
         
-        // Draw the player
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        // Set up texture buffer
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
+        gl.enableVertexAttribArray(this.textureAttribute);
+        gl.vertexAttribPointer(this.textureAttribute, 2, gl.FLOAT, false, 0, 0);
 
+        // Wait for texture to load before rendering
+        if (!this.texture.loaded) return;
+
+        // Bind texture
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, this.texture);
+        gl.uniform1i(this.uTexture, 0);
+
+        // Draw a projectile
+        gl.drawElements(gl.TRIANGLES, this.indices.length, gl.UNSIGNED_SHORT, 0);
     }
 
     getRange() {

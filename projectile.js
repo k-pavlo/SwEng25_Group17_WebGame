@@ -15,7 +15,6 @@ export class projectile{
         this.vertexBuffer = gl.createBuffer();
         this.indexBuffer = gl.createBuffer();
         this.textureBuffer = gl.createBuffer();
-        console.log(textureSrc);
         this.texture = loadTexture(gl, textureSrc);
         this.indices = new Uint16Array([
             0, 1, 2,  // First triangle
