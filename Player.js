@@ -57,6 +57,9 @@ export class Player {
         if (keys["r"]) this.weapon.reload();
 
         this.weapon.update(keys, cursorPosition, this.getPosition());
+        document.getElementById("ammoDisplay").innerText = `Ammo: ${this.weapon.currentAmmo} / ${this.weapon.maxAmmo}`;
+        document.getElementById("weaponDisplay").innerText = `Weapon: ${this.weapon.constructor.name}`;
+
     }
 
     draw() {
