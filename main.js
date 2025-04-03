@@ -52,11 +52,17 @@ const ENEMY_MAX_HEIGHT = 100;
 const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
 const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
 const ENEMY_INCREASE_TIME = 400;
+
+
 const TARGET_FPS = 144;
+
+
 const FRAME_LENGTH = 1000/TARGET_FPS;
 let currentVisualFrame = 0;
 
 const UPDATE_PER_SECOND = 144;
+
+
 const UPDATE_COOLDOWN = 1000/UPDATE_PER_SECOND;
 let currentPhysicsUpdate = 0;
 let enemy_health =0;
@@ -293,11 +299,7 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function updateGame() {
-        scoreBox.innerHTML = `Score: ${current_score} | Lives: ${player.getLives()}`;
-        weaponDisplay.style.display = "block";
-        ammoDisplay.style.display = "block";
         // console.log("Render function is running");
-        gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.update();
         const currentPlayerPos = player.getPosition();
         const playerVelocity = {
@@ -321,7 +323,6 @@ async function main() {
         }
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
-            enemies[i].draw(player.getOffset());
             const hasCollided = enemies[i].detectCollision(player.getProjectiles(), ammoDrops);
             //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
@@ -410,8 +411,9 @@ async function main() {
         player.weapon.update(keys, cursorPosition, player.getPosition());
     }
     function drawGame() {
-        const hearts = "❤️".repeat(player.getLives());
-        scoreBox.innerHTML = `Score: ${current_score} | Lives: ${hearts}`;
+        scoreBox.innerHTML = `Score: ${current_score}`;
+        weaponDisplay.style.display = "block";
+        ammoDisplay.style.display = "block";
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.draw();
@@ -562,6 +564,12 @@ async function main() {
             dashActive = false;
         }
 
+        if(gameStarted || gamePaused || isGameOver){
+            while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
+                currentPhysicsUpdate++;
+            }
+        }
+
         if (gameStarted){
             renderStartScreen();
         }
@@ -579,7 +587,6 @@ async function main() {
             `;
             scoreBox.innerHTML = `Score: ${displayScore} | Lives: ${player.getLives()}`;
             scoreBox.style.backgroundColor = "#c81fbaac";
-            
         }
         else {
             leaderBoard.style.display="none";
@@ -588,7 +595,7 @@ async function main() {
                 currentPhysicsUpdate++;
             }
             if(currentVisualFrame < Math.floor(currentTime / FRAME_LENGTH)){
-                console.log(currentTime / FRAME_LENGTH);
+                //console.log(currentTime / FRAME_LENGTH);
                 drawGame();
                 currentVisualFrame=Math.floor(currentTime / FRAME_LENGTH);
             }
