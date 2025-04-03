@@ -180,6 +180,7 @@ export class Player {
             this.weapons.lasergun.unlocked = true;
             console.log("Unlocked lasergun (Press 2)");
             document.getElementById("Lasergun_Unlock").style.display = "block";
+            document.getElementById("weapon2").style.display = "block";
             setTimeout(() => {
                 document.getElementById("Lasergun_Unlock").style.display = "none";
             }, 2000);
@@ -188,6 +189,7 @@ export class Player {
             this.weapons.cannon.unlocked = true;
             console.log("Unlocked cannon (Press 3)");
             document.getElementById("Cannon_Unlock").style.display = "block";
+            document.getElementById("weapon3").style.display = "block";
             setTimeout(() => {
                 document.getElementById("Cannon_Unlock").style.display = "none";
             }, 2000);
