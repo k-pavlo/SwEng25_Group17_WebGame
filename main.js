@@ -479,7 +479,7 @@ async function main() {
     }
 
     function updateLeaderBoard(){
-        leaderBoard.innerHTML = leaderboard.map((entry, index) => {
+        leaderBoard.innerHTML = "\n      <h2>LeaderBoard</h2>\n      " +leaderboard.map((entry, index) => {
             if (index < 5){
                 return `<li>${index +1}. ${entry.name}: ${entry.score}</li>`;
             }
