@@ -47,13 +47,16 @@
         font-size: 24px;
       }
       #leaderBoard {
-        position: absolute;
+        display: block !important;
+        z-index: 1000;
+        position: relative;
+        /* position: absolute; */
         top: 500px;
         left: 20px;
         background-color: rgba(200, 31, 186, 0.558);
         color: white;
-        padding: 10px;
-        border-radius: 10px;
+        padding: 15px;
+        border-radius: 15px;
         font-family: Arial, sans-serif;
         font-size: 24px;
       }
@@ -90,7 +93,7 @@
 
     <!-- Leader Board -->
     <div id ="leaderBoard">
-      <h2>LeaderBoard</h2>
+      <h2 style="color: red; font-size: 40px;">LeaderBoard</h2>
       <ul id="leaderboardList" style="list-style: none; padding-left: 0;">
         <!-- Leaderboard entries will be inserted here dynamically -->
       </ul>

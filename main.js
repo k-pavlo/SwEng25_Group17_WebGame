@@ -528,7 +528,8 @@ async function main() {
         //score.resetScore(current_score);  // Reset score display
 
         // Optionally, display the leaderboard
-        document.getElementById("leaderBoard").style.display = "block";
+        document.getElementById("leaderBoard").style.display = "none";
+        updateLeaderBoard();
     }
 
     
