@@ -13,6 +13,7 @@ export class Enemy{
         this.mapPosition = { x: 0, y: 0 };
         this.health =  health; // Start all enemies with health status of 3
         this.bosstype = bosstype;
+        this.hitFade = 0.0;
         //this.ammoDrops = [];
 
         // this.enemyColours = {
@@ -140,6 +141,7 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
                 projectileRange.maxY > thisRange.minY) {
 
                     this.health = this.health - projectileDamage;
+                    this.hitFade = 1.0;
                     if(this.health <= 0){
                         this.isActive = false;
                         console.log("Enemy Killed");
@@ -157,7 +159,12 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
                         // }
                     }
                     else{
-                        console.log(`Enemy hit: ${this.health}`)
+                        console.log(`Enemy hit: ${this.health}`);
+                        let origin_color = this.color;
+                        this.color = [1.0, 0.0, 0.0, 1.0]; // bright red
+                        setTimeout(() => {
+                            this.color = origin_color; // return to green, or store original
+                        }, 100); // flash for 100ms
                     }
 
                     //this.isActive = false; // mark enemy inactive
@@ -199,9 +206,22 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
         // Update the buffer data
         gl.bufferData(gl.ARRAY_BUFFER, newVertices, gl.STATIC_DRAW);
 
-        
+        if (this.hitFade > 0){
+            this.hitFade -= 0.05;
+        }
+
+        const fadeFactor = Math.max(this.hitFade, 0);
+        const blendedColor = [
+            this.color[0] * (1 - fadeFactor) + 1.0 * fadeFactor,
+            this.color[1] * (1 - fadeFactor),
+            this.color[2] * (1 - fadeFactor),
+            this.color[3]
+        ];
+
+
         // Set the color of the player
-        gl.uniform4f(this.colorUniform, ...this.color);
+        // gl.uniform4f(this.colorUniform, ...this.color);
+        gl.uniform4f(this.colorUniform, ...blendedColor);
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
