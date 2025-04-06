@@ -321,7 +321,6 @@ async function main() {
             soundManager.play("background music");
         }
         //frameCount++;
-        scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
         background.update();
         const currentPlayerPos = player.getPosition();
@@ -436,7 +435,8 @@ async function main() {
         player.weapon.update(keys, cursorPosition, player.getPosition());
     }
     function drawGame() {
-        scoreBox.innerHTML = `Score: ${current_score}`;
+        const hearts = "❤️".repeat(player.getLives());
+        scoreBox.innerHTML = `Score: ${current_score} | Lives : ${hearts}`;
         weaponDisplay.style.display = "block";
         ammoDisplay.style.display = "block";
         // console.log("Render function is running");
@@ -540,8 +540,6 @@ async function main() {
 
     function updateScore(newScore){
         current_score = newScore;
-        const hearts = "❤️".repeat(player.getLives());
-        scoreBox.innerHTML = `Score: ${current_score} | Lives : ${hearts}`;
 
     }
 
