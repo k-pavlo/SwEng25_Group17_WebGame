@@ -29,7 +29,14 @@ describe("Player Class Tests", () => {
     let player;
 
     beforeEach(() => {
+        document.body.innerHTML = `
+            <div id="ammoDisplay"></div>
+            <div id="weaponDisplay"></div>
+        `;
+        
         player = new Player(mockGL, mockProgram, 5, [1, 0, 0, 1], 10, 10);
+        player.weapons.lasergun.unlocked = true;
+        player.weapons.cannon.unlocked = true;
     });
 
     test("Sanity check: Player class instantiates correctly", () => {
