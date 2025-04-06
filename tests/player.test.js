@@ -34,7 +34,7 @@ describe("Player Class Tests", () => {
 
     test("Sanity check: Player class instantiates correctly", () => {
         expect(player).toBeDefined();
-        expect(player.weapon).toBe(player.weapons.pistol); // Default weapon should be a pistol
+        expect(player.weapon).toBe(player.weapons.blaster); // Default weapon should be a blaster
     });
 
     test("Player movement updates position correctly", () => {
@@ -47,22 +47,22 @@ describe("Player Class Tests", () => {
     });
 
     test("Player switches weapons correctly", () => {
-        const keys = { "2": true }; // Switch to assault rifle
+        const keys = { "2": true }; // Switch to lasergun
         player.update(keys, { x: 0, y: 0 });
 
-        expect(player.weapon).toBe(player.weapons.assaultRifle);
+        expect(player.weapon).toBe(player.weapons.lasergun);
 
-        keys["3"] = true; // Switch to shotgun
+        keys["3"] = true; // Switch to cannon
         keys["2"] = false;
         player.update(keys, { x: 0, y: 0 });
 
-        expect(player.weapon).toBe(player.weapons.shotgun);
+        expect(player.weapon).toBe(player.weapons.cannon);
 
-        keys["1"] = true; // Switch back to pistol
+        keys["1"] = true; // Switch back to blaster
         keys["3"] = false;
         player.update(keys, { x: 0, y: 0 });
 
-        expect(player.weapon).toBe(player.weapons.pistol);
+        expect(player.weapon).toBe(player.weapons.blaster);
     });
 
     test("Player detects collision with enemies", () => {

@@ -21,11 +21,11 @@ export class Meteor {
 
         // Adjust scale & alpha based on depth (parallax level), 2 levels: foreground & background
         if(this.parallaxLevel === "foreground") { 
-            this.scale = 0.2; // appears large & in front
+            this.scale = 0.1; // appears large & in front
             this.alpha = 1.0; // fully visible
         }else{ // background
-            this.scale = 0.05; // appears smaller and farther away
-            this.alpha = 0.5;  // blurry and semi-transparent
+            this.scale = 0.03; // appears smaller and farther away
+            this.alpha = 0.4;  // blurry and semi-transparent
         }
         
         // Create geometry: a square centered at the origin
