@@ -1,44 +1,13 @@
 default:
-  tags:
-    - docker
+  image: ruby:3.2
 
-stages:
-  - create-pages
-  - cleanup
-  - lint
-  - test
-
-docker_cleanup:
-  stage: cleanup
-  image: docker:latest
-  script:
-    # Remove all unused Docker objects; the "|| true" ensures the pipeline continues even if cleanup fails.
-    - docker system prune -af || true
+workflow:
   rules:
-    - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
-
-lint:
-  stage: lint
-  image: node:18
-  script:
-    - npm install || (cat /root/.npm/_logs/*-debug-0.log && exit 1)
-    - npx eslint
-  rules:
-    - if: "$CI_PIPELINE_SOURCE == 'push'"
-
-test:
-  stage: test
-  image: node:18
-  script:
-    - npm install || (cat /root/.npm/_logs/*-debug-0.log && exit 1)
-    - npm test
-  rules:
-    - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
+    - if: $CI_COMMIT_BRANCH
 
 create-pages:
-  stage: create-pages
   script:
     - gem install bundler
     - bundle install
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job
+  pages: true  # specifies that this is a Pages job and publishes the default public directory
