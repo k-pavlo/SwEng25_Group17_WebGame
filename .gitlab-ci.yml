@@ -1,14 +1,21 @@
 default:
   before_script:
-    - command -v ruby >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y ruby ruby-dev build-essential zlib1g-dev)
-    - mkdir -p .gems
-    - export GEM_HOME=$PWD/.gems
-    - export PATH=$GEM_HOME/bin:$PATH
+    # Set up local Ruby environment
+    - mkdir -p ~/.local/ruby
+    - export GEM_HOME=~/.local/ruby
+    - export PATH=~/.local/ruby/bin:$PATH
+    # Download and extract portable Ruby
+    - |
+      if ! command -v ruby >/dev/null; then
+        wget -O ruby-portable.tar.gz https://github.com/feedforce/ruby-runtime/releases/download/3.2.2/ruby-3.2.2-linux-x86_64.tar.gz
+        tar -xzf ruby-portable.tar.gz -C ~/.local/
+        export PATH=~/.local/ruby/bin:$PATH
+      fi
 
 create-pages:
   script:
     - gem install bundler
-    - bundle config set --local path '.gems'
+    - bundle config set --local path 'vendor/bundle'
     - bundle install
     - bundle exec jekyll build -d public
   artifacts:
