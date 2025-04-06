@@ -47,13 +47,16 @@
         font-size: 24px;
       }
       #leaderBoard {
+        /* display: block !important;
+        z-index: 1000;
+        position: relative; */
         position: absolute;
         top: 500px;
         left: 20px;
         background-color: rgba(200, 31, 186, 0.558);
         color: white;
-        padding: 10px;
-        border-radius: 10px;
+        padding: 15px;
+        border-radius: 15px;
         font-family: Arial, sans-serif;
         font-size: 24px;
       }
@@ -66,11 +69,14 @@
         padding: 0;
       }
       #leaderBoard ul li {
+        list-style: none;
         background-color: #34495e;
         margin: 10px 0;
         padding: 10px;
         border-radius: 8px;
         text-align: center;
+        font-size: 20px; /* Differentiating size from header */
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow */
       }
       #weaponDisplay {
       position: absolute;
@@ -129,9 +135,8 @@
     <!-- Leader Board -->
     <div id ="leaderBoard">
       <h2>LeaderBoard</h2>
-      <ul>
-          <li>High Score: 0 pts</li>
-          <li>You: 0 pts</li>
+      <ul id="leaderboardList" style="list-style: none; padding-left: 0;">
+        <!-- Leaderboard entries will be inserted here dynamically -->
       </ul>
     </div>
 

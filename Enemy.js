@@ -125,6 +125,7 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
     specialBossBehavior(playerPosition) {
         // Example: Boss shoots projectiles at intervals or changes direction
         // Add boss-specific behavior like attacks or unique movement patterns
+        return playerPosition;
     }
 
     detectCollision(projectiles, ammoDrops){
