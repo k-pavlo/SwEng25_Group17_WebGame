@@ -690,7 +690,7 @@ async function main() {
             //     <li>You: ${displayScore} pts</li>
             // </ul>
             // `;
-            // scoreBox.innerHTML = `Score: ${displayScore}`;
+            // scoreBox.innerHTML = `Score: ${displayScore}` | Lives: ${player.getLives()}`;;
             // scoreBox.style.backgroundColor = "#c81fbaac";
             // leaderBoard.style.display="none";
     
