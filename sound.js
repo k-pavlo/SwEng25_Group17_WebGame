@@ -36,7 +36,6 @@ class sound {
     }
   
     playBackgroundMusic(src, volume = 0.5) {
-      this.music?.stop();
       this.music = new Howl({
         src: [src],
         loop: true,
@@ -45,8 +44,5 @@ class sound {
       this.music.play();
     }
   
-    stopBackgroundMusic() {
-      this.music?.stop();
-    }
   }
   
