@@ -654,7 +654,7 @@ async function main() {
         console.log("promt");
         const playerName = prompt("Game Over! Enter your name for the leaderboard:");
 
-        if (playerName && current_score > 0) {
+        if (playerName && current_score > 0) {    
             saveHighScoreAndLeaderboard(playerName, current_score); 
         }
 
@@ -708,9 +708,8 @@ async function main() {
             // scoreBox.innerHTML = `Score: ${displayScore}` | Lives: ${player.getLives()}`;;
             // scoreBox.style.backgroundColor = "#c81fbaac";
             // leaderBoard.style.display="none";
-    
         }
-        else{
+        else if( !gameStarted && !gamePaused && !isGameOver){
             leaderBoard.style.display="none";
             while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
                 updateGame();
