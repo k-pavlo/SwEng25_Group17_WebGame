@@ -1,11 +1,15 @@
 pages:
   stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "gitlab-pages"
+    - if: $CI_PIPELINE_SOURCE == "web"     # Allow manual runs
+    - if: $CI_COMMIT_TAG                   # Run on tags too
   script:
-    # Just copy all files to the 'public' folder (GitLab Pages requirement)
+    - echo "Deploying files from $CI_PROJECT_DIR"
     - mkdir -p public
-    - cp -r * public/ || echo "No files to copy (or already in public)"
+    - cp -r ./* public/ 2>/dev/null || echo "No files needed copying"
+    - ls -la public/  # Debug output
   artifacts:
     paths:
       - public
-  only:
-    - main  # Replace with your default branch (e.g., 'master' or 'gitlab-pages')
