@@ -1,24 +1,11 @@
-default:
-  before_script:
-    # Set up local Ruby environment
-    - mkdir -p ~/.local/ruby
-    - export GEM_HOME=~/.local/ruby
-    - export PATH=~/.local/ruby/bin:$PATH
-    # Download and extract portable Ruby
-    - |
-      if ! command -v ruby >/dev/null; then
-        wget -O ruby-portable.tar.gz https://github.com/feedforce/ruby-runtime/releases/download/3.2.2/ruby-3.2.2-linux-x86_64.tar.gz
-        tar -xzf ruby-portable.tar.gz -C ~/.local/
-        export PATH=~/.local/ruby/bin:$PATH
-      fi
-
-create-pages:
+pages:
+  stage: deploy
   script:
-    - gem install bundler
-    - bundle config set --local path 'vendor/bundle'
-    - bundle install
-    - bundle exec jekyll build -d public
+    # Just copy all files to the 'public' folder (GitLab Pages requirement)
+    - mkdir -p public
+    - cp -r * public/ || echo "No files to copy (or already in public)"
   artifacts:
     paths:
       - public
-  pages: true
+  only:
+    - main  # Replace with your default branch (e.g., 'master' or 'gitlab-pages')
