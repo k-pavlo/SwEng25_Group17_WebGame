@@ -527,7 +527,8 @@ async function main() {
 
     function updateScore(newScore){
         current_score = newScore;
-        scoreBox.innerHTML = `Score: ${current_score}`;
+        const hearts = "❤️".repeat(player.getLives());
+        scoreBox.innerHTML = `Score: ${current_score} | Lives : ${hearts}`;
 
     }
 
