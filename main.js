@@ -8,6 +8,7 @@ import {scoreClass} from "./score.js";
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
 import { AmmoDrop } from './ammoDrop.js';
+import { sound } from "./sound.js";
 
 
 //CONSTANTS
@@ -240,6 +241,7 @@ async function main() {
     player = new Player(gl, playerShaderProgram, NORMAL_SPEED, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
  
+    
 
     // enemy-player collision detection 
     // function checkCollision(player, enemies, canvas) {
@@ -307,6 +309,10 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function updateGame() {
+
+        const soundManager = new sound();
+    // Load background music
+    soundManager.playBackgroundMusic('music/space-ambience.mp3');
         //frameCount++;
         scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
