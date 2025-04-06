@@ -1,5 +1,5 @@
 import { player } from "./main.js";
-import { AmmoDrop } from "./ammoDrop.js";
+// import { AmmoDrop } from "./ammoDrop.js";
 const REROUTETIMER=60;
 export class Enemy{
 
@@ -128,7 +128,7 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
         return playerPosition;
     }
 
-    detectCollision(projectiles, ammoDrops){
+    detectCollision(projectiles/*, ammoDrops*/){
         const thisRange=this.getRange();
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
