@@ -108,6 +108,14 @@ const NORMAL_SPEED = 3;      // Normal speed of player
 const DASH_SPEED = 5;       // Dash speed is quicker
 
 async function main() {
+    
+    // Load background music
+    const soundManager = new sound();
+    soundManager.load("background music","music/space-ambience.mp3",
+        {volume: 0.5, loop: true}
+    );
+
+
     let cursorPosition = { x: 0, y: 0 };   
 
     //console.log("starting main function...");
@@ -309,10 +317,9 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function updateGame() {
-
-        const soundManager = new sound();
-    // Load background music
-    soundManager.playBackgroundMusic('music/space-ambience.mp3');
+        if(soundManager.playingSound("background music") === false && soundManager.state("background music") === "loaded"){
+            soundManager.play("background music");
+        }
         //frameCount++;
         scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
@@ -549,6 +556,7 @@ async function main() {
     }
 
     function renderPauseScreen() {
+        soundManager.pause("background music");
         pauseScr.draw();
         document.getElementById("resumeButton").style.display = "block";
         document.getElementById("restartButton_P").style.display = "block";
@@ -642,6 +650,7 @@ async function main() {
 
     // When the game ends, save the current score to localStorage
     function handleGameOver() {
+        soundManager.stop("background music");
         console.log("promt");
         const playerName = prompt("Game Over! Enter your name for the leaderboard:");
 
