@@ -570,6 +570,7 @@ async function main() {
     }
 
     function renderGameOverScreen() {
+        soundManager.pause("background music");
         gameOverScr.draw();
         document.getElementById("leaderBoard").style.display = "block";  // Show the leaderboard
         document.getElementById("restartButton_GO").style.display = "block";
