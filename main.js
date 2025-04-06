@@ -7,7 +7,7 @@ import {scoreClass} from "./score.js";
 
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
-import { AmmoDrop } from './ammoDrop.js';
+// import { AmmoDrop } from './ammoDrop.js';
 
 
 //CONSTANTS
@@ -99,7 +99,7 @@ let player;
 // const MAX_BOSSES = 1;
 let boss_enemy = false;
 let hit= false;
-let frameCount = 0;
+// let frameCount = 0;
 let dashActive = false;
 let dashEndTime = 0;
 const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
@@ -577,7 +577,7 @@ async function main() {
         MAX_ENEMIES = 10;
         ENEMY_SPEED = 0.1;
         // enemies_killed = 0;
-        let frameCount = 0;
+        // let frameCount = 0;
         isGameOver = false;
         player.setSpeed(NORMAL_SPEED);
         
