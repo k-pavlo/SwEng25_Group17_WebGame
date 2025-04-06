@@ -47,13 +47,16 @@
         font-size: 24px;
       }
       #leaderBoard {
+        /* display: block !important;
+        z-index: 1000;
+        position: relative; */
         position: absolute;
         top: 500px;
         left: 20px;
         background-color: rgba(200, 31, 186, 0.558);
         color: white;
-        padding: 10px;
-        border-radius: 10px;
+        padding: 15px;
+        border-radius: 15px;
         font-family: Arial, sans-serif;
         font-size: 24px;
       }
@@ -66,11 +69,14 @@
         padding: 0;
       }
       #leaderBoard ul li {
+        list-style: none;
         background-color: #34495e;
         margin: 10px 0;
         padding: 10px;
         border-radius: 8px;
         text-align: center;
+        font-size: 20px; /* Differentiating size from header */
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow */
       }
       #weaponDisplay {
       position: absolute;
@@ -115,6 +121,28 @@
       font-weight: bold;
       text-align: center;
       }
+      #weapon-ui {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      }
+
+      .weapon-icon {
+      width: 50px;  /* Adjust size */
+      height: 50px;
+      cursor: pointer;
+      opacity: 0.5;  /* Dim inactive weapons */
+      transition: opacity 0.2s ease-in-out;
+      }
+
+      .weapon-icon.selected {
+      opacity: 1;  /* Highlight selected weapon */
+      border: 2px solid yellow;
+      border-radius: 5px;
+      }
+
 
     </style>
   </head>
@@ -129,9 +157,8 @@
     <!-- Leader Board -->
     <div id ="leaderBoard">
       <h2>LeaderBoard</h2>
-      <ul>
-          <li>High Score: 0 pts</li>
-          <li>You: 0 pts</li>
+      <ul id="leaderboardList" style="list-style: none; padding-left: 0;">
+        <!-- Leaderboard entries will be inserted here dynamically -->
       </ul>
     </div>
 
@@ -184,8 +211,16 @@
     <div id="Lasergun_Unlock">Lasergun Unlocked! (Press 2) </div>
     <div id="Cannon_Unlock">Cannon Unlocked! (Press 3) </div>
     
+    <div id="weapon-ui">
+      <img id="weapon1" class="weapon-icon selected" src="assets/blaster_bullet.jpg" alt="Pistol">
+      <img id="weapon2" class="weapon-icon" src="assets/laser_bullet.jpg" alt="Shotgun">
+      <img id="weapon3" class="weapon-icon" src="assets/spacecannon_image.jpg" alt="Rifle">
+    </div>
+
     <score  id="score" class="score" style="top: 20%; left: 25%">
       SCORE
-      </score>
+    </score>
   </body>
+
+
 </html>

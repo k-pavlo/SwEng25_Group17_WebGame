@@ -9,6 +9,7 @@ import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
 import { AmmoDrop } from './ammoDrop.js';
 
+
 //CONSTANTS
 const meteorImages = [
     "/assets/meteors/meteorBrown_big1.png",
@@ -33,6 +34,13 @@ const meteorImages = [
     "/assets/meteors/meteorGrey_tiny2.png" 
   ];
 
+
+const HIGH_SCORE_KEY = "highScore";
+const LEADERBOARD_KEY = "leaderboard";
+
+// Initialize the leaderboard with an empty array if it doesn't exist
+let leaderboard = JSON.parse(localStorage.getItem(LEADERBOARD_KEY)) || [];
+let highScore = parseInt(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
 
 // const projectileSpeed = 5;
 // const projectileCooldown = 20;
@@ -79,7 +87,7 @@ let ammoDrops = [];
 
 let current_score =0;
 let newHighScore = 0;
-let displayScore = current_score;
+//let displayScore = current_score;
 const scoreBox = document.getElementById('scoreBox');
 const leaderBoard = document.getElementById('leaderBoard');
 const weaponDisplay = document.getElementById('weaponDisplay');
@@ -87,8 +95,8 @@ const ammoDisplay = document.getElementById('ammoDisplay');
 
 let player;
 
-let enemies_killed = 0;
-const MAX_BOSSES = 1;
+// let enemies_killed = 0;
+// const MAX_BOSSES = 1;
 let boss_enemy = false;
 let hit= false;
 let frameCount = 0;
@@ -299,6 +307,8 @@ async function main() {
 
     let previousPlayerPos = {x: 0, y: 0};
     function updateGame() {
+        //frameCount++;
+        scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
         background.update();
         const currentPlayerPos = player.getPosition();
@@ -398,12 +408,14 @@ async function main() {
                 console.log("GAME OVER");
                 isGameOver = true;
                 let highScoreCompare = score.leaderScore(current_score);
-                displayScore = current_score;
+                //displayScore = current_score;
                 if(highScoreCompare){
                     score = new scoreClass(current_score, 0, hit);
                 }
-                current_score = score.resetScore(current_score); 
+                //current_score = score.resetScore(current_score); 
+                handleGameOver();
                 return;
+
             }
 
         }
@@ -417,6 +429,27 @@ async function main() {
         // console.log("Render function is running");
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.draw();
+
+        document.getElementById("weapon1").style.display = "block";
+        const weapons = document.querySelectorAll(".weapon-icon");
+
+        function selectWeapon(index) {
+        weapons.forEach((weapon, i) => {
+            if (i === index) {
+            weapon.classList.add("selected");
+            } else {
+            weapon.classList.remove("selected");
+            }
+            });
+        }
+
+        // Listen for number keys (1, 2, 3) to switch weapons
+        document.addEventListener("keydown", (event) => {
+        if (event.key === "1") selectWeapon(0);
+        if (event.key === "2") selectWeapon(1);
+        if (event.key === "3") selectWeapon(2);
+        });
+
 
 
         
@@ -504,6 +537,9 @@ async function main() {
         document.getElementById("playButton").style.display = "block";
         document.getElementById("settingsButton_S").style.display = "block";
         document.getElementById("aboutButton_S").style.display = "block";
+        document.querySelectorAll(".weapon-icon").forEach(icon => {
+            icon.style.display = "none";
+        });
     }
 
     function renderPauseScreen() {
@@ -513,6 +549,9 @@ async function main() {
         document.getElementById("settingsButton_P").style.display = "block";
         weaponDisplay.style.display = "none";
         ammoDisplay.style.display = "none";
+        document.querySelectorAll(".weapon-icon").forEach(icon => {
+            icon.style.display = "none";
+        });
         if (keys["Escape"]) debouncedUnpause(); 
     }
 
@@ -524,6 +563,9 @@ async function main() {
         document.getElementById("aboutButton_GO").style.display = "block";
         weaponDisplay.style.display = "none";
         ammoDisplay.style.display = "none";
+        document.querySelectorAll(".weapon-icon").forEach(icon => {
+            icon.style.display = "none";
+        });
     }
 
 
@@ -552,6 +594,68 @@ async function main() {
         player.kills = 0;
         // Reset to default weapon (blaster)
         player.weapon = player.weapons.blaster;
+        current_score = 0;
+
+    }
+
+    function updateLeaderBoard(){
+        leaderBoard.innerHTML = "\n      <h2>LeaderBoard</h2>\n      " +leaderboard.map((entry, index) => {
+            if (index < 5){
+                return `<li>${index +1}. ${entry.name}: ${entry.score}</li>`;
+            }
+            
+        }).join('');
+        console.log(" update ran ");
+    }
+
+    // Call this function to save a new high score and update leaderboard
+    function saveHighScoreAndLeaderboard(playerName, score) {
+    // Update the high score if it's higher than the current stored one
+    console.log("saved highscore and leader");
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem(HIGH_SCORE_KEY, highScore);
+        }
+
+        // Add the new score to the leaderboard
+        leaderboard.push({ name: playerName, score: score });
+        
+        // Sort leaderboard based on the score (highest first)
+        leaderboard.sort((a, b) => b.score - a.score);
+        
+        // Limit leaderboard to the top 10 scores
+        leaderboard = leaderboard.slice(0, 5);
+
+        // Save updated leaderboard to localStorage
+        localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
+        console.log("storage ran");
+
+        // Update leaderboard display
+        updateLeaderBoard();
+    }
+
+    // When the game ends, save the current score to localStorage
+    function handleGameOver() {
+        console.log("promt");
+        const playerName = prompt("Game Over! Enter your name for the leaderboard:");
+
+        if (playerName && current_score > 0) {
+            saveHighScoreAndLeaderboard(playerName, current_score); 
+        }
+
+         //displayScore = current_score;
+        // // Reset the score for the next round
+        //score.resetScore(current_score);  // Reset score display
+
+        // Optionally, display the leaderboard
+        document.getElementById("leaderBoard").style.display = "block";
+        updateLeaderBoard();
+    }
+
+    
+    // Initialize leaderboard display when the game loads
+    window.onload = function() {
+        updateLeaderBoard();
     }
 
     function update() {
@@ -578,17 +682,20 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
-            leaderBoard.innerHTML = `
-            <h2>LeaderBoard</h2>
-            <ul>
-                <li>High Score: ${score.highScore1} pts</li>
-                <li>You: ${displayScore} pts</li>
-            </ul>
-            `;
-            scoreBox.innerHTML = `Score: ${displayScore} | Lives: ${player.getLives()}`;
-            scoreBox.style.backgroundColor = "#c81fbaac";
+
+            // leaderBoard.innerHTML = `
+            // <h2>LeaderBoard</h2>
+            // <ul>
+            //     <li>High Score: ${score.highScore1} pts</li>
+            //     <li>You: ${displayScore} pts</li>
+            // </ul>
+            // `;
+            // scoreBox.innerHTML = `Score: ${displayScore}`;
+            // scoreBox.style.backgroundColor = "#c81fbaac";
+            // leaderBoard.style.display="none";
+    
         }
-        else {
+        else{
             leaderBoard.style.display="none";
             while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
                 updateGame();
@@ -600,7 +707,7 @@ async function main() {
                 currentVisualFrame=Math.floor(currentTime / FRAME_LENGTH);
             }
         }
-
+        
         requestAnimationFrame(update); // Loop
     }
 
