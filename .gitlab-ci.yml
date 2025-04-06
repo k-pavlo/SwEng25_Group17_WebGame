@@ -3,6 +3,7 @@ default:
     - docker
 
 stages:
+  - create-pages
   - cleanup
   - lint
   - test
@@ -33,3 +34,11 @@ test:
     - npm test
   rules:
     - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
+
+create-pages:
+  stage: create-pages
+  script:
+    - gem install bundler
+    - bundle install
+    - bundle exec jekyll build -d public
+  pages: true  # specifies that this is a Pages job
