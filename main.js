@@ -306,7 +306,7 @@ async function main() {
     // }
 
     let previousPlayerPos = {x: 0, y: 0};
-    function renderGame() {
+    function updateGame() {
         //frameCount++;
         scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
@@ -408,12 +408,14 @@ async function main() {
                 console.log("GAME OVER");
                 isGameOver = true;
                 let highScoreCompare = score.leaderScore(current_score);
-                displayScore = current_score;
+                //displayScore = current_score;
                 if(highScoreCompare){
                     score = new scoreClass(current_score, 0, hit);
                 }
-                current_score = score.resetScore(current_score); 
+                //current_score = score.resetScore(current_score); 
+                handleGameOver();
                 return;
+
             }
 
         }
@@ -558,10 +560,11 @@ async function main() {
                 }
             }
         }
+        player.kills = 0;
+        // Reset to default weapon (blaster)
+        player.weapon = player.weapons.blaster;
+        current_score = 0;
 
-        // Reset to default weapon (e.g., pistol)
-        player.weapon = player.weapons.pistol;
-        current_score =0;
     }
 
     function updateLeaderBoard(){
