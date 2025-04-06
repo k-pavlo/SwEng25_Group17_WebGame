@@ -7,7 +7,8 @@ import {scoreClass} from "./score.js";
 
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
-// import { AmmoDrop } from './ammoDrop.js';
+import { AmmoDrop } from './ammoDrop.js';
+import { sound } from "./sound.js";
 
 
 //CONSTANTS
@@ -107,6 +108,14 @@ const NORMAL_SPEED = 3;      // Normal speed of player
 const DASH_SPEED = 5;       // Dash speed is quicker
 
 async function main() {
+    
+    // Load background music
+    const soundManager = new sound();
+    soundManager.load("background music","music/space-ambience.mp3",
+        {volume: 0.5, loop: true}
+    );
+
+
     let cursorPosition = { x: 0, y: 0 };   
 
     //console.log("starting main function...");
@@ -239,11 +248,79 @@ async function main() {
     // Create Player Object
     player = new Player(gl, playerShaderProgram, NORMAL_SPEED, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
+ 
+    
+
+    // enemy-player collision detection 
+    // function checkCollision(player, enemies, canvas) {
+    //     const playerPos = player.getPosition();
+    //     const playerSize = 200;
+
+    //      // Convert player position to NDC
+    //     const playerHalfSizeX = (playerSize / canvas.width) * 2 / 2;
+    //     const playerHalfSizeY = (playerSize / canvas.height) * 2 / 2;
+
+    //     // Convert player position and size to Normalized Device Coordinates (NDC)
+    //     // const playerLeft = (playerPos.x / canvas.width) * 2 - 1;
+    //     // const playerRight = ((playerPos.x + playerSize) / canvas.width) * 2 - 1;
+    //     // const playerTop = 1 - (playerPos.y / canvas.height) * 2; 
+    //     // const playerBottom = 1 - ((playerPos.y + playerSize) / canvas.height) * 2;
+
+    //     const playerLeft = (playerPos.x / canvas.width) * 2 - 1;
+    //     const playerRight = playerLeft + playerHalfSizeX * 2;
+    //     const playerBottom = 1 - (playerPos.y / canvas.height) * 2;
+    //     const playerTop = playerBottom + playerHalfSizeY * 2;
+
+    //     console.log(`Player Bounds: Left=${playerLeft}, Right=${playerRight}, Bottom=${playerBottom}, Top=${playerTop}`);
+
+    //     for(let enemy of enemies){
+    //         console.log(`Checking enemy at x=${enemy.x}, y=${enemy.y}, size=${enemy.size}`);
+
+    //                // Scale enemy size properly in NDC
+    //         const enemyHalfSizeX = (enemy.size * canvas.width) / 2;  
+    //         const enemyHalfSizeY = (enemy.size * canvas.height) / 2;
+
+    //         const enemyLeft = (enemy.x * canvas.width - enemyHalfSizeX) / canvas.width * 2;
+    //         const enemyRight = (enemy.x * canvas.width + enemyHalfSizeX) / canvas.width * 2;
+    //         const enemyBottom = (enemy.y * canvas.height - enemyHalfSizeY) / canvas.height * 2;
+    //         const enemyTop = (enemy.y * canvas.height + enemyHalfSizeY) / canvas.height * 2;
+
+    //     // Reduce enemy size for more precise collision detection
+    //     // const halfSizeX = (enemy.size / canvas.width) * 4.0; // Scale down
+    //     // const halfSizeY = (enemy.size / canvas.height) * 4.0; // Scale down
+
+    //         // const halfSize = enemy.size / 2;
+
+    //         // // Compute actual bounding box of the enemy
+    //         // const enemyLeft = enemy.x - halfSize;
+    //         // const enemyRight = enemy.x + halfSize;
+    //         // const enemyBottom = enemy.y - halfSize;
+    //         // const enemyTop = enemy.y + halfSize;
+
+    //          console.log(`Comparing Enemy and Player Bounds:
+    //             Enemy: Left=${enemyLeft}, Right=${enemyRight}, Top=${enemyTop}, Bottom=${enemyBottom}
+    //             Player: Left=${playerLeft}, Right=${playerRight}, Top=${playerTop}, Bottom=${playerBottom}`);         
+
+    //         if (
+    //             enemyRight > playerLeft &&
+    //             enemyLeft < playerRight &&
+    //             enemyTop > playerBottom &&
+    //             enemyBottom < playerTop
+    //         ) {
+    //             console.log("Collision detected!");
+    //             return true;
+    //         }
+            
+    //     }
+    //     return false;
+    // }
 
     let previousPlayerPos = {x: 0, y: 0};
     function updateGame() {
+        if(soundManager.playingSound("background music") === false && soundManager.state("background music") === "loaded"){
+            soundManager.play("background music");
+        }
         //frameCount++;
-        scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
         background.update();
         const currentPlayerPos = player.getPosition();
@@ -358,7 +435,8 @@ async function main() {
         player.weapon.update(keys, cursorPosition, player.getPosition());
     }
     function drawGame() {
-        scoreBox.innerHTML = `Score: ${current_score}`;
+        const hearts = "❤️".repeat(player.getLives());
+        scoreBox.innerHTML = `Score: ${current_score} | Lives : ${hearts}`;
         weaponDisplay.style.display = "block";
         ammoDisplay.style.display = "block";
         // console.log("Render function is running");
@@ -434,7 +512,6 @@ async function main() {
         current_score = newScore;
         const hearts = "❤️".repeat(player.getLives());
         scoreBox.innerHTML = `Score: ${current_score} | Lives : ${hearts}`;
-
     }
 
     function renderStartScreen() {
@@ -448,6 +525,7 @@ async function main() {
     }
 
     function renderPauseScreen() {
+        soundManager.pause("background music");
         pauseScr.draw();
         document.getElementById("resumeButton").style.display = "block";
         document.getElementById("restartButton_P").style.display = "block";
@@ -461,6 +539,7 @@ async function main() {
     }
 
     function renderGameOverScreen() {
+        soundManager.pause("background music");
         gameOverScr.draw();
         document.getElementById("leaderBoard").style.display = "block";  // Show the leaderboard
         document.getElementById("restartButton_GO").style.display = "block";
@@ -541,10 +620,11 @@ async function main() {
 
     // When the game ends, save the current score to localStorage
     function handleGameOver() {
+        soundManager.stop("background music");
         console.log("promt");
         const playerName = prompt("Game Over! Enter your name for the leaderboard:");
 
-        if (playerName && current_score > 0) {
+        if (playerName && current_score > 0) {    
             saveHighScoreAndLeaderboard(playerName, current_score); 
         }
 
@@ -587,8 +667,19 @@ async function main() {
         }
         else if (isGameOver) {
             renderGameOverScreen();
+
+            // leaderBoard.innerHTML = `
+            // <h2>LeaderBoard</h2>
+            // <ul>
+            //     <li>High Score: ${score.highScore1} pts</li>
+            //     <li>You: ${displayScore} pts</li>
+            // </ul>
+            // `;
+            // scoreBox.innerHTML = `Score: ${displayScore}` | Lives: ${player.getLives()}`;;
+            // scoreBox.style.backgroundColor = "#c81fbaac";
+            // leaderBoard.style.display="none";
         }
-        else{
+        else if( !gameStarted && !gamePaused && !isGameOver){
             leaderBoard.style.display="none";
             while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
                 updateGame();

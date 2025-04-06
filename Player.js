@@ -47,16 +47,10 @@ export class Player {
     update(keys, cursorPosition) {
 
         //arrow key system
-        if (keys["ArrowLeft"]) this.mapPosition.x -= this.speed;
-        if (keys["ArrowRight"]) this.mapPosition.x += this.speed;
-        if (keys["ArrowUp"]) this.mapPosition.y += this.speed;
-        if (keys["ArrowDown"]) this.mapPosition.y -= this.speed;
-
-        //WASD system
-        if (keys["a"]) this.mapPosition.x -= this.speed;
-        if (keys["d"]) this.mapPosition.x += this.speed;
-        if (keys["w"]) this.mapPosition.y += this.speed;
-        if (keys["s"]) this.mapPosition.y -= this.speed;
+        if (keys["ArrowLeft"] || keys["a"]) this.mapPosition.x -= this.speed;
+        if (keys["ArrowRight"] || keys["d"]) this.mapPosition.x += this.speed;
+        if (keys["ArrowUp"] || keys["w"]) this.mapPosition.y += this.speed;
+        if (keys["ArrowDown"] || keys["s"]) this.mapPosition.y -= this.speed;
 
         // **Weapon switching using number keys**
         if (keys["1"]) this.weapon = this.weapons.blaster;
