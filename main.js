@@ -321,7 +321,6 @@ async function main() {
             soundManager.play("background music");
         }
         //frameCount++;
-        scoreBox.innerHTML = `Score: ${current_score}`;
         // console.log("Render function is running");
         background.update();
         const currentPlayerPos = player.getPosition();
