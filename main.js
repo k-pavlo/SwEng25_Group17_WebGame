@@ -430,6 +430,27 @@ async function main() {
         gl.clear(gl.COLOR_BUFFER_BIT); // Clear screen
         background.draw();
 
+        document.getElementById("weapon1").style.display = "block";
+        const weapons = document.querySelectorAll(".weapon-icon");
+
+        function selectWeapon(index) {
+        weapons.forEach((weapon, i) => {
+            if (i === index) {
+            weapon.classList.add("selected");
+            } else {
+            weapon.classList.remove("selected");
+            }
+            });
+        }
+
+        // Listen for number keys (1, 2, 3) to switch weapons
+        document.addEventListener("keydown", (event) => {
+        if (event.key === "1") selectWeapon(0);
+        if (event.key === "2") selectWeapon(1);
+        if (event.key === "3") selectWeapon(2);
+        });
+
+
 
         
 
@@ -515,6 +536,9 @@ async function main() {
         document.getElementById("playButton").style.display = "block";
         document.getElementById("settingsButton_S").style.display = "block";
         document.getElementById("aboutButton_S").style.display = "block";
+        document.querySelectorAll(".weapon-icon").forEach(icon => {
+            icon.style.display = "none";
+        });
     }
 
     function renderPauseScreen() {
@@ -524,6 +548,9 @@ async function main() {
         document.getElementById("settingsButton_P").style.display = "block";
         weaponDisplay.style.display = "none";
         ammoDisplay.style.display = "none";
+        document.querySelectorAll(".weapon-icon").forEach(icon => {
+            icon.style.display = "none";
+        });
         if (keys["Escape"]) debouncedUnpause(); 
     }
 
@@ -535,6 +562,9 @@ async function main() {
         document.getElementById("aboutButton_GO").style.display = "block";
         weaponDisplay.style.display = "none";
         ammoDisplay.style.display = "none";
+        document.querySelectorAll(".weapon-icon").forEach(icon => {
+            icon.style.display = "none";
+        });
     }
 
 

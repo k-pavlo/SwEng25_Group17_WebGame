@@ -121,6 +121,28 @@
       font-weight: bold;
       text-align: center;
       }
+      #weapon-ui {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      }
+
+      .weapon-icon {
+      width: 50px;  /* Adjust size */
+      height: 50px;
+      cursor: pointer;
+      opacity: 0.5;  /* Dim inactive weapons */
+      transition: opacity 0.2s ease-in-out;
+      }
+
+      .weapon-icon.selected {
+      opacity: 1;  /* Highlight selected weapon */
+      border: 2px solid yellow;
+      border-radius: 5px;
+      }
+
 
     </style>
   </head>
@@ -189,8 +211,16 @@
     <div id="Lasergun_Unlock">Lasergun Unlocked! (Press 2) </div>
     <div id="Cannon_Unlock">Cannon Unlocked! (Press 3) </div>
     
+    <div id="weapon-ui">
+      <img id="weapon1" class="weapon-icon selected" src="assets/blaster_bullet.jpg" alt="Pistol">
+      <img id="weapon2" class="weapon-icon" src="assets/laser_bullet.jpg" alt="Shotgun">
+      <img id="weapon3" class="weapon-icon" src="assets/spacecannon_image.jpg" alt="Rifle">
+    </div>
+
     <score  id="score" class="score" style="top: 20%; left: 25%">
       SCORE
-      </score>
+    </score>
   </body>
+
+
 </html>
