@@ -463,10 +463,6 @@ async function main() {
         if (event.key === "3") selectWeapon(2);
         });
 
-
-
-        
-
         // Draw background meteors first
         meteors.filter(m => m.parallaxLevel === "background").forEach(m => m.draw());
 
@@ -496,32 +492,6 @@ async function main() {
             console.error(`WebGL Error: ${error}`);
         }
 
-        // if (Math.random() < 0.1) {  
-        //     let x = 0;  // Random x position in NDC
-        //     let y = 0;  // Start slightly above the screen
-        //     //console.log(x, y);
-        //     ammoDrops.push(new AmmoDrop(gl, enemyShaderProgram, {x, y}));
-        // }
-
-        // // Loop through each ammo drop and check for collisions
-        // for (let i = 0; i < ammoDrops.length; i++) {
-        //     const ammoDrop = ammoDrops[i];
-
-        //     // Check if the player collides with the ammo drop
-        //     if (ammoDrop.checkCollision(player)) {
-        //     console.log("Ammo picked up!");
-        //     player.weapon.addAmmo(ammoDrop.ammoAmount);
-
-        //     // Remove the ammo drop (despawn it)
-        //     ammoDrops.splice(i, 1);
-        //     i--; 
-        //     } else {
-        //     ammoDrop.draw();
-        //     }
-        // }
-        
-        // Remove ammo drops that go off-screen
-        //ammoDrops = ammoDrops.filter(drop => drop.isActive);
     }
 
     function dashSpeed(){ // console log,
