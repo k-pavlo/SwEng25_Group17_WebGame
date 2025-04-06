@@ -27,6 +27,10 @@
     "sweng25_group17_webgame": "file:"
   },
   "jest": {
-    "testEnvironment": "jsdom"
+    "testEnvironment": "jsdom",
+    "collectCoverage": true,
+    "collectCoverageFrom": [
+    "./*.js"
+  ]
   }
 }
