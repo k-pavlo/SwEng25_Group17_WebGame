@@ -25,9 +25,9 @@ export class Player {
         this.uTexture = gl.getUniformLocation(this.program, "u_texture");
 
         this.weapons = {
-            blaster: new blaster(gl, program),
-            cannon: new cannon(gl, program),
-            lasergun: new lasergun(gl, program) 
+            blaster: new blaster(gl, projectileProgram),
+            cannon: new cannon(gl, projectileProgram),
+            lasergun: new lasergun(gl, projectileProgram) 
         };
         this.lives = 3; // player's health
         this.invincible = false; 

@@ -393,7 +393,7 @@ async function main() {
                     break;
                 case 3: // Boss enemy
                     if (current_score >= 25 && !boss_enemy && (current_score % 20 == 0)){
-                        enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
+                        //enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
                         boss_enemy = true;
                         enemy_health = 10;
                         enemy_speed = ENEMY_SPEED / 1.2;
@@ -559,6 +559,7 @@ async function main() {
         document.querySelectorAll(".weapon-icon").forEach(icon => {
             icon.style.display = "none";
         });
+        keys={}
     }
 
 
