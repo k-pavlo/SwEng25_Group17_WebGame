@@ -118,6 +118,7 @@ async function main() {
     soundManager.load("background music","music/space-ambience.mp3",
         {volume: 0.5, loop: true}
     );
+    soundManager.load("hit sound", "music/player_collision.mp3", {volume: 0.1});
 
 
     let cursorPosition = { x: 0, y: 0 };   
@@ -396,7 +397,7 @@ async function main() {
         if(soundManager.playingSound("background music") === false && soundManager.state("background music") === "loaded"){
             soundManager.play("background music");
         }
-        //frameCount++;
+      
         // console.log("Render function is running");
         background.update();
         const currentPlayerPos = player.getPosition();
@@ -501,8 +502,8 @@ async function main() {
 
         if(!isGameOver && player.detectCollision(enemies)){
             player.loseLife();
-            console.log(`Player hit! Lives left: ${player.getLives()}`);
-
+            //console.log(`Player hit! Lives left: ${player.getLives()}`);
+            soundManager.play("hit sound");
             if(player.getLives() <= 0){
                 console.log("GAME OVER");
                 isGameOver = true;
