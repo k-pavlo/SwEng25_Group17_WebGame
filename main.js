@@ -83,7 +83,7 @@ let gamePaused = false;
 let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
-let enemy_color = [] ;
+let enemyTexture = "";
 let ammoDrops = [];
 
 let current_score =0;
@@ -161,7 +161,7 @@ async function main() {
     const ammoShaderProgram = await setupShaders(gl, "/shaders/ammoDrop.vs", "/shaders/ammoDrop.fs");
     if (!ammoShaderProgram) return;
 
-    const background = new Background(gl, imageScreenShaderProgram, "/assets/purple.png");
+    const background = new Background(gl, imageScreenShaderProgram, "/assets/purpleBackground.png");
     const numberOfMeteors = 3;
     let meteors = [];
 
@@ -240,16 +240,15 @@ async function main() {
     const debouncedPause = debounce(() => (gamePaused = true), 25);
     const debouncedUnpause = debounce(resumeGame, 100);
 
-    // Create Game Over Screen Object
+    // Create Objects of Screens
     const startScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/StartScreen.png");
     const pauseScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/PauseScreen.png");
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    player = new Player(gl, playerShaderProgram, NORMAL_SPEED, [1.0, 1.0, 0.0, 1.0], PLAYER_WIDTH, PLAYER_HEIGHT); // gl, program, speed, color, width, height
-    let score = new scoreClass(newHighScore, current_score, hit);
+    const player = new Player(gl, playerShaderProgram, projectileShaderProgram, "/assets/player.png", NORMAL_SPEED, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, programs, texScr, speed, width, height
+
  
-    
 
     // enemy-player collision detection 
     // function checkCollision(player, enemies, canvas) {
@@ -366,26 +365,31 @@ async function main() {
             let enemyHeight=ENEMY_MIN_HEIGHT+(0.5 * (ENEMY_MAX_HEIGHT-ENEMY_MIN_HEIGHT));
             switch(enemy_type){
                 case 0:     // smaller enemy -> faster, less health
-                    enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
+                    //enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
                     enemy_health = 2;
                     enemy_speed = ENEMY_SPEED * 2;
                     enemyWidth = enemyWidth /2;
-                    enemyHeight = enemyHeight /2;
-                    enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
+                    enemyHeight = enemyHeight / 2;
+                    enemyTexture = "/assets/smallEnemy.png";
+                    enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     break;
                 case 1:     // middle enemy -> middle on all 
-                    enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
+                    //enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
                     enemy_health = 3;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
+                    enemyWidth = enemyWidth;
+                    enemyHeight = enemyHeight;
+                    enemyTexture = "/assets/mediumEnemy.png";
+                    enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     break;
                 case 2:     // bigger enemy -> slower, more health
-                    enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
+                    //enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
                     enemy_health = 4; 
                     enemy_speed = ENEMY_SPEED / 1.5;
                     enemyWidth = enemyWidth *2;
-                    enemyHeight = enemyHeight *2;
-                    enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
+                    enemyHeight = enemyHeight * 2;
+                    enemyTexture = "/assets/bigEnemy.png";
+                    enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     break;
                 case 3: // Boss enemy
                     if (current_score >= 25 && !boss_enemy && (current_score % 20 == 0)){
@@ -395,7 +399,8 @@ async function main() {
                         enemy_speed = ENEMY_SPEED / 1.2;
                         enemyWidth = enemyWidth * 2.1;
                         enemyHeight = enemyHeight * 2.1;
-                        enemies.push(new Enemy(gl, enemyShaderProgram, enemy_speed, player.getPosition(), enemy_color, enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
+                        enemyTexture = "/assets/bullet_not_used.png";
+                        enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     } 
                     else {
                         break;
@@ -404,11 +409,15 @@ async function main() {
                 default:
                     console.error(`Unknown enemy type: ${enemy_type}`);
             }
+            //enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type));
         }
         
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
+        
         player.update(keys, cursorPosition);
+        //player.weapon.update(keys, cursorPosition, player.getPosition());
+    	//player.weapon.draw(player.getOffset());
         //player.draw();
         player.updateInvincibility();
 
