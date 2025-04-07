@@ -544,6 +544,8 @@ async function main() {
     function renderPauseScreen() {
         soundManager.pause("background music");
         pauseScr.draw();
+        crosshair.update(cursorPosition.x, cursorPosition.y);
+        crosshair.draw();
         document.getElementById("resumeButton").style.display = "block";
         document.getElementById("restartButton_P").style.display = "block";
         document.getElementById("settingsButton_P").style.display = "block";
@@ -558,6 +560,8 @@ async function main() {
     function renderGameOverScreen() {
         soundManager.pause("background music");
         gameOverScr.draw();
+        crosshair.update(cursorPosition.x, cursorPosition.y);
+        crosshair.draw();
         document.getElementById("leaderBoard").style.display = "block";  // Show the leaderboard
         document.getElementById("restartButton_GO").style.display = "block";
         document.getElementById("settingsButton_GO").style.display = "block";
