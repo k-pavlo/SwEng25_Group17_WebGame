@@ -395,7 +395,7 @@ async function main() {
                     if (current_score >= 50){
                         //enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
                         boss_enemy = true;
-                        enemy_health = 50;
+                        enemy_health = 25;
                         enemy_speed = ENEMY_SPEED / 1.2;
                         enemyWidth = enemyWidth * 3.5;
                         enemyHeight = enemyHeight * 3.5;
