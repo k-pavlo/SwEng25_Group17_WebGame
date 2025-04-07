@@ -19,6 +19,7 @@ export class Enemy{
         this.indexBuffer = gl.createBuffer();
         this.textureBuffer = gl.createBuffer();
         this.texture = loadTexture(gl, textureSrc);
+        this.flashTimer = 0; // Time left for flash in frames
 
         this.indices = new Uint16Array([
             0, 1, 2,  // First triangle
@@ -41,9 +42,9 @@ export class Enemy{
         //this.color = color;
 
         // Define a farther spawn distance
-const minSpawnDistance = canvas.width / 4; 
-const maxSpawnDistance = canvas.width / 2;      // Up to full canvas width
-const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - minSpawnDistance);
+        const minSpawnDistance = canvas.width / 4; 
+        const maxSpawnDistance = canvas.width / 2;      // Up to full canvas width
+        const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - minSpawnDistance);
 
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
@@ -82,10 +83,11 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
         this.speedY = (dy / distanceToCenter) * this.speed;
 
         this.mapPositionAttribute = gl.getAttribLocation(this.program, "a_position");
-                this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
+        this.textureAttribute = gl.getAttribLocation(this.program, "a_texCoord");
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.translationUniform = gl.getUniformLocation(this.program, "u_translation");
         this.uTexture = gl.getUniformLocation(this.program, "u_texture");
+        this.uFlash = gl.getUniformLocation(this.program, "u_flash");
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.indices, gl.STATIC_DRAW);
@@ -145,7 +147,8 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
                 projectileRange.maxX > thisRange.minX &&
                 projectileRange.minY < thisRange.maxY && 
                 projectileRange.maxY > thisRange.minY) {
-
+                    
+                    this.flashTimer = 7; // frames to flash (adjust to taste)
                     this.health = this.health - projectileDamage;
                     this.hitFade = 1.0;
                     if(this.health <= 0){
@@ -170,9 +173,9 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
                         //this.color = [1.0, 0.0, 0.0, 1.0]; // bright red
                         this.width = this.width * .9;
                         this.height = this.height * .9;
-                        setTimeout(() => {
-                            this.color = origin_color; // return to green, or store original
-                        }, 100); // flash for 100ms
+                        // setTimeout(() => {
+                        //     this.color = origin_color; // return to green, or store original
+                        // }, 100); // flash for 100ms
                     }
 
                     //this.isActive = false; // mark enemy inactive
@@ -240,7 +243,15 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
         gl.bindTexture(gl.TEXTURE_2D, this.texture);
         gl.uniform1i(this.uTexture, 0);
 
-        // Draw a projectile
+        // Update flash effect
+        if (this.flashTimer > 0) {
+            gl.uniform1f(this.uFlash, 0.8);
+            this.flashTimer--;
+        } else {
+            gl.uniform1f(this.uFlash, 0.0);
+        }
+
+        // Draw an enemy
         gl.drawElements(gl.TRIANGLES, this.indices.length, gl.UNSIGNED_SHORT, 0);
     }
 
