@@ -49,7 +49,7 @@ let highScore = parseInt(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
 const PLAYER_WIDTH = 50;
 const PLAYER_HEIGHT = 50;
 
-const ENEMY_MIN_WIDTH = 10;
+const ENEMY_MIN_WIDTH = 20;
 const ENEMY_MAX_WIDTH = 50;
 
 const ENEMY_MIN_HEIGHT = 10;
@@ -58,8 +58,8 @@ const ENEMY_MAX_HEIGHT = 100;
 // const PROJECTILE_WIDTH = 50;
 // const PROJECTILE_HEIGHT = 50;
 
-const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.2;
-const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.1;
+const ENEMY_COUNT_INCREASE_PER_TIMER_COUNT = 0.05;
+const ENEMY_SPEED_INCREASE_PER_TIMER_COUNT = 0.05;
 const ENEMY_INCREASE_TIME = 400;
 
 
@@ -104,8 +104,8 @@ let hit= false;
 let dashActive = false;
 let dashEndTime = 0;
 const DASH_DURATION = 3000;  // Dash lasts for 3 seconds
-const NORMAL_SPEED = 3;      // Normal speed of player
-const DASH_SPEED = 5;       // Dash speed is quicker
+const NORMAL_SPEED = 1.75;      // Normal speed of player
+const DASH_SPEED = 3;       // Dash speed is quicker
 
 async function main() {
     
@@ -366,7 +366,7 @@ async function main() {
             switch(enemy_type){
                 case 0:     // smaller enemy -> faster, less health
                     //enemy_color = [1.0, 0.0, 0.0, 1.0];   // Red Basic 
-                    enemy_health = 2;
+                    enemy_health = 5;
                     enemy_speed = ENEMY_SPEED * 2;
                     enemyWidth = enemyWidth /2;
                     enemyHeight = enemyHeight / 2;
@@ -375,7 +375,7 @@ async function main() {
                     break;
                 case 1:     // middle enemy -> middle on all 
                     //enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
-                    enemy_health = 3;
+                    enemy_health = 9;
                     enemy_speed = ENEMY_SPEED * 2;
                     enemyWidth = enemyWidth;
                     enemyHeight = enemyHeight;
@@ -384,7 +384,7 @@ async function main() {
                     break;
                 case 2:     // bigger enemy -> slower, more health
                     //enemy_color = [0.0, 0.0, 1.0, 1.0];    // Blue Difficult
-                    enemy_health = 4; 
+                    enemy_health = 12; 
                     enemy_speed = ENEMY_SPEED / 1.5;
                     enemyWidth = enemyWidth *2;
                     enemyHeight = enemyHeight * 2;
@@ -392,14 +392,14 @@ async function main() {
                     enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     break;
                 case 3: // Boss enemy
-                    if (current_score >= 25 && !boss_enemy && (current_score % 20 == 0)){
+                    if (current_score >= 50){
                         //enemy_color = [0.0, 1.0, 1.0, 1.0]; // cyan boss 
                         boss_enemy = true;
-                        enemy_health = 10;
+                        enemy_health = 50;
                         enemy_speed = ENEMY_SPEED / 1.2;
-                        enemyWidth = enemyWidth * 2.1;
-                        enemyHeight = enemyHeight * 2.1;
-                        enemyTexture = "/assets/bigEnemy.png";
+                        enemyWidth = enemyWidth * 3.5;
+                        enemyHeight = enemyHeight * 3.5;
+                        enemyTexture = "/assets/boss.png";
                         enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     } 
                     else {

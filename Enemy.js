@@ -166,10 +166,10 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
                     }
                     else{
                         console.log(`Enemy hit: ${this.health}`);
-                        let origin_color = this.color;
-                        this.color = [1.0, 0.0, 0.0, 1.0]; // bright red
-                        this.width = this.width * .5;
-                        this.height = this.height * .5;
+                        //let origin_color = this.color;
+                        //this.color = [1.0, 0.0, 0.0, 1.0]; // bright red
+                        this.width = this.width * .9;
+                        this.height = this.height * .9;
                         setTimeout(() => {
                             this.color = origin_color; // return to green, or store original
                         }, 100); // flash for 100ms

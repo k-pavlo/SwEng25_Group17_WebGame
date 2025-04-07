@@ -30,8 +30,8 @@
     "testEnvironment": "jsdom",
     "collectCoverage": true,
     "collectCoverageFrom": [
-    "./*.js",
-    "!./ammoDrop.js"
-  ]
+      "./*.js",
+      "!./ammoDrop.js"
+    ]
   }
 }
