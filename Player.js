@@ -23,6 +23,7 @@ export class Player {
         this.resolutionUniform = gl.getUniformLocation(this.program, "u_resolution");
         this.matrixUniform = gl.getUniformLocation(this.program, "u_matrix");
         this.uTexture = gl.getUniformLocation(this.program, "u_texture");
+        this.uFlash = gl.getUniformLocation(this.program, "u_flash");
 
         this.weapons = {
             blaster: new blaster(gl, projectileProgram),
@@ -136,7 +137,14 @@ export class Player {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, this.texture);
         gl.uniform1i(this.uTexture, 0);
-        
+
+        // Update flash effect
+        if (this.invincible) {
+            gl.uniform1f(this.uFlash, 0.7);
+        } else {
+            gl.uniform1f(this.uFlash, 0.0);
+        }
+
         // Draw the player
         gl.drawElements(gl.TRIANGLES, this.indices.length, gl.UNSIGNED_SHORT, 0);
     }
