@@ -501,9 +501,8 @@ async function main() {
         player.updateInvincibility();
 
         if(!isGameOver && player.detectCollision(enemies)){
-            player.loseLife();
+            player.loseLife(soundManager);
             //console.log(`Player hit! Lives left: ${player.getLives()}`);
-            soundManager.play("hit sound");
             if(player.getLives() <= 0){
                 console.log("GAME OVER");
                 isGameOver = true;

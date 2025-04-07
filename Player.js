@@ -177,8 +177,9 @@ export class Player {
         return this.lives;
     }
 
-    loseLife(){
+    loseLife(soundManager){
         if(this.invincible) return;
+        soundManager.play("hit sound");
         this.lives--;
         this.invincible = true;
         this.invincibleUntil = performance.now() + 1000; // 1 second of invincibility
