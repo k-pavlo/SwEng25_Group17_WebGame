@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Custom WebGL Game</title>
+    <link rel="shortcut icon" href="#" />
     <style>
       body {
         margin: 0;
@@ -11,6 +12,7 @@
       }
       canvas {
         display: block;
+        cursor: none;
         width: 100vw;
         height: 100vh;
       }
@@ -41,7 +43,7 @@
         left: 20px;
         color: white;
         background-color: #c81fbaac;
-        padding:20px;
+        padding: 20px;
         border-radius: 10px;
         font-family: Arial, sans-serif;
         font-size: 24px;
@@ -61,8 +63,8 @@
         font-size: 24px;
       }
       #leaderBoard h2 {
-      text-align: center;
-      margin-bottom: 20px;
+        text-align: center;
+        margin-bottom: 20px;
       }
       #leaderBoard ul {
         list-style: none;
@@ -79,71 +81,66 @@
         box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow */
       }
       #weaponDisplay {
-      position: absolute;
-      bottom: 60px;
-      right: 20px;
-      color: white;
-      font-family: Arial, sans-serif;
-      font-size: 20px;
-      font-weight: bold;
-      text-align: center;
+        position: absolute;
+        bottom: 60px;
+        right: 20px;
+        color: white;
+        font-family: Arial, sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
       }
-      #ammoDisplay
-      {
-      position: absolute;
-      bottom: 20px;
-      right: 20px;
-      color: white;
-      font-family: Arial, sans-serif;
-      font-size: 20px;
-      font-weight: bold;
-      text-align: center;
+      #ammoDisplay {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        color: white;
+        font-family: Arial, sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
       }
-      #Lasergun_Unlock
-      {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      color: white;
-      font-family: Arial, sans-serif;
-      font-size: 20px;
-      font-weight: bold;
-      text-align: center;
+      #Lasergun_Unlock {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: white;
+        font-family: Arial, sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
       }
-      #Cannon_Unlock
-      {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      color: white;
-      font-family: Arial, sans-serif;
-      font-size: 20px;
-      font-weight: bold;
-      text-align: center;
+      #Cannon_Unlock {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: white;
+        font-family: Arial, sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
       }
       #weapon-ui {
-      position: fixed;
-      bottom: 100px;
-      right: 20px;
-      display: flex;
-      gap: 10px;
+        position: fixed;
+        bottom: 100px;
+        right: 20px;
+        display: flex;
+        gap: 10px;
       }
 
       .weapon-icon {
-      width: 50px;  /* Adjust size */
-      height: 50px;
-      cursor: pointer;
-      opacity: 0.5;  /* Dim inactive weapons */
-      transition: opacity 0.2s ease-in-out;
+        width: 50px; /* Adjust size */
+        height: 50px;
+        cursor: pointer;
+        opacity: 0.5; /* Dim inactive weapons */
+        transition: opacity 0.2s ease-in-out;
       }
 
       .weapon-icon.selected {
-      opacity: 1;  /* Highlight selected weapon */
-      border: 2px solid yellow;
-      border-radius: 5px;
+        opacity: 1; /* Highlight selected weapon */
+        border: 2px solid yellow;
+        border-radius: 5px;
       }
-
-
     </style>
   </head>
   <body>
@@ -152,16 +149,15 @@
     <script type="module" src="main.js"></script>
 
     <!-- Score Box-->
-     <div id="scoreBox">Score: 0</div>
+    <div id="scoreBox">Score: 0</div>
 
     <!-- Leader Board -->
-    <div id ="leaderBoard">
+    <div id="leaderBoard">
       <h2>LeaderBoard</h2>
-      <ul id="leaderboardList" style="list-style: none; padding-left: 0;">
+      <ul id="leaderboardList" style="list-style: none; padding-left: 0">
         <!-- Leaderboard entries will be inserted here dynamically -->
       </ul>
     </div>
-
 
     <!-- Start Screen Button -->
     <button
@@ -208,19 +204,32 @@
     <!-- Weapon/Ammo Display -->
     <div id="ammoDisplay">Ammo</div>
     <div id="weaponDisplay">Weapon: blaster</div>
-    <div id="Lasergun_Unlock">Lasergun Unlocked! (Press 2) </div>
-    <div id="Cannon_Unlock">Cannon Unlocked! (Press 3) </div>
-    
+    <div id="Lasergun_Unlock">Lasergun Unlocked! (Press 2)</div>
+    <div id="Cannon_Unlock">Cannon Unlocked! (Press 3)</div>
+
     <div id="weapon-ui">
-      <img id="weapon1" class="weapon-icon selected" src="assets/blaster_bullet.jpg" alt="Pistol">
-      <img id="weapon2" class="weapon-icon" src="assets/laser_bullet.jpg" alt="Shotgun">
-      <img id="weapon3" class="weapon-icon" src="assets/spacecannon_image.jpg" alt="Rifle">
+      <img
+        id="weapon1"
+        class="weapon-icon selected"
+        src="assets/blaster_bullet.jpg"
+        alt="Pistol"
+      />
+      <img
+        id="weapon2"
+        class="weapon-icon"
+        src="assets/laser_bullet.jpg"
+        alt="Shotgun"
+      />
+      <img
+        id="weapon3"
+        class="weapon-icon"
+        src="assets/spacecannon_image.jpg"
+        alt="Rifle"
+      />
     </div>
 
-    <score  id="score" class="score" style="top: 20%; left: 25%">
-      SCORE
-    </score>
+    <score id="score" class="score" style="top: 20%; left: 25%"> SCORE </score>
   </body>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
 </html>
