@@ -4,7 +4,7 @@ import {Enemy} from "./Enemy.js";
 import {Player} from "./Player.js";
 import { imageScreen } from "./imageScreen.js";
 import {scoreClass} from "./score.js";
-
+import { Crosshair } from "./crosshair.js";
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
 import { AmmoDrop } from './ammoDrop.js';
@@ -95,6 +95,7 @@ const weaponDisplay = document.getElementById('weaponDisplay');
 const ammoDisplay = document.getElementById('ammoDisplay');
 
 let player;
+let crosshair;
 
 // let enemies_killed = 0;
 // const MAX_BOSSES = 1;
@@ -160,6 +161,8 @@ async function main() {
     if (!meteorShaderProgram) return;
     const ammoShaderProgram = await setupShaders(gl, "/shaders/ammoDrop.vs", "/shaders/ammoDrop.fs");
     if (!ammoShaderProgram) return;
+    const crosshairShaderProgram = await setupShaders(gl, "/shaders/crosshair.vs", "/shaders/crosshair.fs");
+    if (!crosshairShaderProgram) return;
 
     const background = new Background(gl, imageScreenShaderProgram, "/assets/purpleBackground.png");
     const numberOfMeteors = 3;
@@ -245,6 +248,7 @@ async function main() {
     const pauseScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/PauseScreen.png");
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
+    crosshair = new Crosshair(gl, crosshairShaderProgram, "/assets/crosshair.png", 10);
     // Create Player Object
     player = new Player(gl, playerShaderProgram, projectileShaderProgram, "/assets/player.png", NORMAL_SPEED, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, programs, texScr, speed, width, height
     let score = new scoreClass(newHighScore, current_score, hit);
@@ -416,6 +420,7 @@ async function main() {
         // console.log("Calling draw()...");
         
         player.update(keys, cursorPosition);
+        crosshair.update(cursorPosition.x, cursorPosition.y);
         //player.weapon.update(keys, cursorPosition, player.getPosition());
     	//player.weapon.draw(player.getOffset());
         //player.draw();
@@ -477,6 +482,7 @@ async function main() {
 
         // Draw player
         player.draw();
+        crosshair.draw();
 
         // Draw foreground meteors last
         meteors.filter(m => m.parallaxLevel === "foreground").forEach(m => m.draw());
@@ -525,6 +531,8 @@ async function main() {
 
     function renderStartScreen() {
         startScr.draw();
+        crosshair.update(cursorPosition.x, cursorPosition.y);
+        crosshair.draw();
         document.getElementById("playButton").style.display = "block";
         document.getElementById("settingsButton_S").style.display = "block";
         document.getElementById("aboutButton_S").style.display = "block";
