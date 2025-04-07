@@ -246,8 +246,8 @@ async function main() {
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
 
     // Create Player Object
-    const player = new Player(gl, playerShaderProgram, projectileShaderProgram, "/assets/player.png", NORMAL_SPEED, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, programs, texScr, speed, width, height
-
+    player = new Player(gl, playerShaderProgram, projectileShaderProgram, "/assets/player.png", NORMAL_SPEED, PLAYER_WIDTH, PLAYER_HEIGHT); // gl, programs, texScr, speed, width, height
+    let score = new scoreClass(newHighScore, current_score, hit);
  
 
     // enemy-player collision detection 
@@ -399,7 +399,7 @@ async function main() {
                         enemy_speed = ENEMY_SPEED / 1.2;
                         enemyWidth = enemyWidth * 2.1;
                         enemyHeight = enemyHeight * 2.1;
-                        enemyTexture = "/assets/bullet_not_used.png";
+                        enemyTexture = "/assets/bigEnemy.png";
                         enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     } 
                     else {

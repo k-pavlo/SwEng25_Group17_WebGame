@@ -38,7 +38,7 @@ export class Enemy{
 
         // Set color based on the randomly assigned type
         //this.color = this.enemyColours[this.type] || [1.0, 1.0, 1.0, 1.0]; // Default to white if type is undefined
-        this.color = color;
+        //this.color = color;
 
         // Define a farther spawn distance
 const minSpawnDistance = canvas.width / 4; 
@@ -203,12 +203,13 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
         gl.vertexAttribPointer(this.mapPositionAttribute, 2, gl.FLOAT, false, 0, 0);
 
         // Update the buffer data
-        gl.bufferData(gl.ARRAY_BUFFER, newVertices, gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 
         if (this.hitFade > 0){
             this.hitFade -= 0.05;
         }
 
+        /*
         const fadeFactor = Math.max(this.hitFade, 0);
         const blendedColor = [
             this.color[0] * (1 - fadeFactor) + 1.0 * fadeFactor,
@@ -216,11 +217,11 @@ const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - mi
             this.color[2] * (1 - fadeFactor),
             this.color[3]
         ];
-
+        */
 
         // Set the color of the player
         // gl.uniform4f(this.colorUniform, ...this.color);
-        gl.uniform4f(this.colorUniform, ...blendedColor);
+        //gl.uniform4f(this.colorUniform, ...blendedColor);
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
