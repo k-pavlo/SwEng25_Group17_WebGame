@@ -1,8 +1,12 @@
+default:
+  image: amazon/aws-cli:2.15.6
+  tags:
+    - docker 
+
 stages:
   - deploy
-before_script:
-  - echo "Starting deployment stage..."
-deploy:
+
+deploy_to_amplify:
   stage: deploy
   image:
     name: amazon/aws-cli
@@ -19,5 +23,3 @@ deploy:
     expire_in: 1 week
   tags:
     - data-engg
-after_script:
-  - echo "Deployment stage finished."
