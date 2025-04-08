@@ -11,7 +11,7 @@ deploy_to_amplify:
   only:
     - gitlab-pages
   script:
-    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
-    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
-    - aws configure set region $AWS_DEFAULT_REGION
-    - aws s3 sync ./build $S3_BUCKET --delete
+    - configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - configure set region $AWS_DEFAULT_REGION
+    - s3 sync ./build $S3_BUCKET --delete
