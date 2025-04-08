@@ -3,6 +3,7 @@ default:
   tags:
     - docker 
 stages:
+  - before_script
   - deploy
 before_script:
   - echo "Starting deployment stage..."
@@ -12,8 +13,7 @@ deploy:
     name: amazon/aws-cli
     entrypoint: [""]
   only:
-    - merge_requests
-    - /^prod-master$/
+    - gitlab_pages
   script:
     - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
     - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
