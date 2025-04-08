@@ -2,9 +2,6 @@ default:
   image: amazon/aws-cli:latest
   tags:
     - docker 
-
-stages:
-  - deploy
-
 deploy_to_amplify:
-  stage: deploy
+  script:
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
