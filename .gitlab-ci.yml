@@ -1,5 +1,8 @@
 default:
   image: bitnami/aws-cli:latest
+  tags:
+    - docker 
+
 deploy_to_amplify:
   stage: deploy
   only:
