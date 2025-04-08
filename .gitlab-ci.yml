@@ -2,14 +2,9 @@ deploy_to_amplify:
   stage: deploy
   only:
     - gitlab-pages
-  before_script:
-    - apt-get update && apt-get install -y python3-pip
-    - pip3 install awscli
-    - mkdir -p ~/.aws
-    - echo "[default]
-      aws_access_key_id = $AWS_ACCESS_KEY_ID
-      aws_secret_access_key = $AWS_SECRET_ACCESS_KEY
-      region = $AWS_DEFAULT_REGION" > ~/.aws/config
   script:
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set region $AWS_DEFAULT_REGION
     - aws s3 sync ./build s3://swengprojectbucket --delete
     - aws amplify start-deployment --app-id dvoixril5hth2 --branch-name gitlab-pages
