@@ -151,7 +151,8 @@ export class Enemy{
                     this.flashTimer = 7; // frames to flash (adjust to taste)
                     this.health = this.health - projectileDamage;
                     this.hitFade = 1.0;
-                    if(this.health <= 0){
+                if (this.health <= 0) {
+                        this.spawnExplosion(this.visualPosition.x*2, this.visualPosition.y*2);
                         this.isActive = false;
                         console.log("Enemy Killed");
                         player.addKill();
@@ -288,6 +289,19 @@ export class Enemy{
 
     }
 
+    spawnExplosion(x, y) {
+        this.explosion = document.createElement('div');
+        this.explosion.className = 'explosion';
+
+        this.explosion.style.left = `${x}px`;
+        this.explosion.style.top = `${y}px`;
+
+        document.body.appendChild(this.explosion);
+
+        this.explosion.addEventListener('animationend', () => {
+            this.explosion.remove();
+        });
+    }
 
     // health(health, projectile){
     //     // if hit with projectile
