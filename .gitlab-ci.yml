@@ -1,3 +1,7 @@
+default:
+  image: amazon/aws-cli:2.15.6
+  tags:
+    - docker 
 stages:
   - deploy
 before_script:
@@ -13,7 +17,7 @@ deploy:
   script:
     - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
     - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
-    - aws s3 sync $CI_PROJECT_DIR/ s3://swengprojectbucket
+    - aws s3 sync $CI_PROJECT_DIR/ s3path
   artifacts:
     paths:
       - artifact_test.txt
