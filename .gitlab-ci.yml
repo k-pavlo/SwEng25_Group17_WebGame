@@ -1,12 +1,15 @@
-pages:
+deploy_to_amplify:
   stage: deploy
+  only:
+    - gitlab-pages
+  before_script:
+    - apt-get update && apt-get install -y python3-pip
+    - pip3 install awscli
+    - mkdir -p ~/.aws
+    - echo "[default]
+      aws_access_key_id = $AWS_ACCESS_KEY_ID
+      aws_secret_access_key = $AWS_SECRET_ACCESS_KEY
+      region = $AWS_DEFAULT_REGION" > ~/.aws/config
   script:
-    - rm -rf public
-    - mkdir -p public
-    - shopt -s extglob 
-    - cp -r !(public) public/  # Copy everything except the public folder
-  artifacts:
-    paths:
-      - public
-  rules:
-    - if: $CI_COMMIT_BRANCH == "gitlab-pages"
+    - aws s3 sync ./build s3://swengprojectbucket --delete
+    - aws amplify start-deployment --app-id dvoixril5hth2 --branch-name gitlab-pages
