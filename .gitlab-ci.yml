@@ -1,9 +1,4 @@
-default:
-  image: amazon/aws-cli:2.15.6
-  tags:
-    - docker 
 stages:
-  - before_script
   - deploy
 before_script:
   - echo "Starting deployment stage..."
