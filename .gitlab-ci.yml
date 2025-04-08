@@ -1,5 +1,5 @@
 default:
-  image: bitnami/aws-cli:2.15.6
+  image: amazon/aws-cli:2.15.6
   tags:
     - docker 
 
