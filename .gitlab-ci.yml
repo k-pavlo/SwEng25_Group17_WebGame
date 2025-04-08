@@ -1,5 +1,6 @@
 deploy_to_amplify:
-  image: amazon/aws-cli:latest
+  image: 
+    name : amazon/aws-cli:latest
   tags:
     - docker 
   script:
