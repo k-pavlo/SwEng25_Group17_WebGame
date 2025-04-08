@@ -1,11 +1,49 @@
-deploy_to_amplify:
-  image: 
-    name : amazon/aws-cli:latest
-    entrypoint: [""] 
+default:
   tags:
-    - docker 
+    - docker
+
+stages:
+  - cleanup
+  - lint
+  - test
+  - deploy
+
+docker_cleanup:
+  stage: cleanup
+  image: docker:latest
+  script:
+    - docker system prune -af || true
+  rules:
+    - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
+
+lint:
+  stage: lint
+  image: node:18
+  script:
+    - npm install || (cat /root/.npm/_logs/*-debug-0.log && exit 1)
+    - npx eslint
+  rules:
+    - if: "$CI_PIPELINE_SOURCE == 'push'"
+
+test:
+  stage: test
+  image: node:18
+  script:
+    - npm install || (cat /root/.npm/_logs/*-debug-0.log && exit 1)
+    - npm test
+  rules:
+    - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
+
+deploy_to_amplify:
+  stage: deploy
+  image:
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
   script:
     - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
     - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
     - aws configure set region $AWS_DEFAULT_REGION
     - aws s3 sync . s3://swengprojectbucket --delete
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+      when: always
