@@ -1,5 +1,6 @@
-deploy_to_amplify:
+default:
   image: bitnami/aws-cli:latest
+deploy_to_amplify:
   stage: deploy
   only:
     - gitlab-pages
