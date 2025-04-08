@@ -6,12 +6,12 @@ stages:
   - cleanup
   - lint
   - test
+  - deploy
 
 docker_cleanup:
   stage: cleanup
   image: docker:latest
   script:
-    # Remove all unused Docker objects; the "|| true" ensures the pipeline continues even if cleanup fails.
     - docker system prune -af || true
   rules:
     - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
@@ -33,3 +33,17 @@ test:
     - npm test
   rules:
     - if: "$CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'"
+
+deploy_to_amplify:
+  stage: deploy
+  image:
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
+  script:
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set region $AWS_DEFAULT_REGION
+    - aws s3 sync . s3://swengprojectbucket --delete
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+      when: always
