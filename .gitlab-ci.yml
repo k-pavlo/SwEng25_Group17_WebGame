@@ -3,23 +3,15 @@ default:
   tags:
     - docker 
 
+stages:
+  - deploy
+
 deploy_to_amplify:
   stage: deploy
   only:
     - gitlab-pages
   script:
-    # Debug: Print environment variables (optional)
-    - echo "AWS Region $AWS_DEFAULT_REGION"
-    - echo "Build directory contents:"
-    - ls -la ./build
-
-    # Configure AWS CLI
-    - aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID"
-    - aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY"
-    - aws configure set region "$AWS_DEFAULT_REGION"
-
-    # Verify AWS configuration
-    - aws sts get-caller-identity
-
-    # Sync to S3
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set region $AWS_DEFAULT_REGION
     - aws s3 sync ./build s3://swengprojectbucket --delete
