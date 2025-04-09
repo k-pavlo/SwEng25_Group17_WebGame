@@ -294,10 +294,14 @@ async function main() {
         if(ecoMode){
             ecoMode = false;
             TARGET_FPS = 144;
+            currentVisualFrame=0;
+            currentPhysicsUpdate=0;
         }
         else{
             ecoMode = true;
             TARGET_FPS = 10;
+            currentVisualFrame=0;
+            currentPhysicsUpdate=0;
         }
         const button = document.getElementById("ecoModeButton");
         button.textContent = ecoMode ? "Disable Eco Mode" : "Enable Eco Mode";
@@ -795,10 +799,9 @@ async function main() {
                 updateGame();
                 currentPhysicsUpdate++;
             }
-            if(currentVisualFrame < Math.floor(currentTime / FRAME_LENGTH)){
-                //console.log(currentTime / FRAME_LENGTH);
+            if(currentVisualFrame < Math.floor(currentTime / (1000/TARGET_FPS))){
                 drawGame();
-                currentVisualFrame=Math.floor(currentTime / FRAME_LENGTH);
+                currentVisualFrame=Math.floor(currentTime / (1000/TARGET_FPS));
             }
         }
 
