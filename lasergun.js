@@ -27,7 +27,7 @@ export class lasergun extends Weapon {
 
     shoot(cursorPosition, playerPosition) {
         if (this.currentAmmo > 0) {
-            this.projectiles.push(new projectile(this.gl, this.shaderProgram,  "/assets/projectile.png", cursorPosition, playerPosition, 10, 10, this.range, this.damage));
+            this.projectiles.push(new projectile(this.gl, this.shaderProgram,  "/assets/laserBullet.png", cursorPosition, playerPosition, 10, 10, this.range, this.damage));
             this.currentAmmo--;
         }
     }
