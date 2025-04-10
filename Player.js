@@ -87,12 +87,6 @@ export class Player {
         if (keys["3"] && this.weapons.cannon.unlocked) this.weapon = this.weapons.cannon;
         if (keys["r"]) this.weapon.reload();
 
-        // for (let i = 0; i < ammoDrops.length; i++) {
-        //     if (ammoDrops[i].checkCollision(this)) {
-        //         this.weapon.maxAmmo += ammoDrops[i].ammoAmount; // Add ammo to player's max ammo
-        //     }
-        // }
-
         this.weapon.update(keys, cursorPosition, this.getPosition());
         document.getElementById("ammoDisplay").innerText = `Ammo: ${this.weapon.currentAmmo} / ${this.weapon.maxAmmo}`;
         document.getElementById("weaponDisplay").innerText = `Weapon: ${this.weapon.constructor.name}`;
