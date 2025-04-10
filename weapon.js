@@ -1,4 +1,5 @@
 import { projectile } from "./projectile.js";
+import { soundManager } from "./main.js";
 
 export class Weapon {
     constructor(gl, shaderProgram, color = [0.0, 1.0, 1.0, 1.0])  {
@@ -41,6 +42,7 @@ export class Weapon {
 
     reload() {
         if(this.maxAmmo > 0) {
+        soundManager.play("reload");
         this.maxAmmo = this.maxAmmo - (this.magAmmo - this.currentAmmo);  
         this.currentAmmo = this.magAmmo;
         }

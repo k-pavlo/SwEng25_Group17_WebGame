@@ -1,6 +1,6 @@
 import { player } from "./main.js";
-// import { AmmoDrop } from "./ammoDrop.js";
 import { loadTexture } from "./textureLoader.js";
+import { soundManager} from "./main.js";
 const REROUTETIMER = 60;
 export class Enemy{
 
@@ -14,7 +14,6 @@ export class Enemy{
         this.health =  health; // Start all enemies with health status of 3
         this.bosstype = bosstype;
         this.hitFade = 0.0;
-        //this.ammoDrops = [];
         this.vertexBuffer = gl.createBuffer();
         this.indexBuffer = gl.createBuffer();
         this.textureBuffer = gl.createBuffer();
@@ -128,7 +127,6 @@ export class Enemy{
             this.isActive = false; // mark enemy inactive
         }
 
-        //this.ammoDrops.forEach(ammoDrop => ammoDrop.update());
     }
 
     specialBossBehavior(playerPosition) {
@@ -137,7 +135,7 @@ export class Enemy{
         return playerPosition;
     }
 
-    detectCollision(projectiles/*, ammoDrops*/){
+    detectCollision(projectiles){
         const thisRange=this.getRange();
         for (let i = 0; i < projectiles.length; i++) {
             const projectileRange=projectiles[i].getRange();
@@ -151,6 +149,7 @@ export class Enemy{
                     this.flashTimer = 7; // frames to flash (adjust to taste)
                     this.health = this.health - projectileDamage;
                     this.hitFade = 1.0;
+                    soundManager.play("hit enemy");
                 if (this.health <= 0) {
                         this.spawnExplosion(this.visualPosition.x*2, this.visualPosition.y*2);
                         this.isActive = false;
@@ -161,12 +160,7 @@ export class Enemy{
                             console.log("drop");
                             player.weapon.addAmmo();
                         }
-                        //const dropChance = Math.random();
-                        // if (dropChance < 0.3) {
-                        //     console.log("drop");
-                        //     let ammoDrop = new AmmoDrop(this.gl, this.program, { x: this.visualPosition.x, y: this.visualPosition.y });
-                        //     ammoDrops.push(ammoDrop);
-                        // }
+                        
                     }
                     else{
                         console.log(`Enemy hit: ${this.health}`);

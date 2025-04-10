@@ -7,7 +7,6 @@ import {scoreClass} from "./score.js";
 import { Crosshair } from "./crosshair.js";
 import { Background } from "./background.js";
 import { Meteor } from "./meteor.js";
-import { AmmoDrop } from './ammoDrop.js';
 import { sound } from "./sound.js";
 
 
@@ -87,7 +86,6 @@ let MAX_ENEMIES = 10;
 let ENEMY_SPEED = 0.1;
 let enemy_speed =0;
 let enemyTexture = "";
-let ammoDrops = [];
 
 let current_score =0;
 let newHighScore = 0;
@@ -99,6 +97,7 @@ const ammoDisplay = document.getElementById('ammoDisplay');
 
 let player;
 let crosshair;
+let soundManager;
 
 // let enemies_killed = 0;
 // const MAX_BOSSES = 1;
@@ -114,12 +113,13 @@ const DASH_SPEED = 3;       // Dash speed is quicker
 async function main() {
     
     // Load background music
-    const soundManager = new sound();
+    soundManager = new sound();
     soundManager.load("background music","music/space-ambience.mp3",
         {volume: 0.5, loop: true}
     );
     soundManager.load("hit sound", "music/player_collision.mp3", {volume: 0.1});
-
+    soundManager.load("hit enemy", "music/hitmarker.ogg", {volume: 0.1});
+    soundManager.load("reload", "music/reload.wav", {volume: 0.02});
 
     let cursorPosition = { x: 0, y: 0 };   
 
@@ -163,8 +163,6 @@ async function main() {
     if (!imageScreenShaderProgram) return;
     const meteorShaderProgram = await setupShaders(gl, "/shaders/meteor.vs", "/shaders/meteor.fs");
     if (!meteorShaderProgram) return;
-    const ammoShaderProgram = await setupShaders(gl, "/shaders/ammoDrop.vs", "/shaders/ammoDrop.fs");
-    if (!ammoShaderProgram) return;
     const crosshairShaderProgram = await setupShaders(gl, "/shaders/crosshair.vs", "/shaders/crosshair.fs");
     if (!crosshairShaderProgram) return;
 
@@ -426,7 +424,7 @@ async function main() {
         }
         for (let i = 0; i < enemies.length; i++) {
             enemies[i].update(player.getPosition());
-            const hasCollided = enemies[i].detectCollision(player.getProjectiles(), ammoDrops);
+            const hasCollided = enemies[i].detectCollision(player.getProjectiles());
             //boss_enemy = enemies[i].boss(true);
             if(hasCollided){
                 hit = true;
@@ -496,6 +494,12 @@ async function main() {
         
         //enemyRenderer.detectCollisions(projectiles);
         // console.log("Calling draw()...");
+
+        // if(enemies.detectCollision(player.getProjectiles())){
+        //     soundManager.playingSound("hit sound") ;
+            
+        // }
+
         
         player.update(keys, cursorPosition);
         crosshair.update(cursorPosition.x, cursorPosition.y);
@@ -813,4 +817,5 @@ async function main() {
     update();
 }
 export { player };
+export { soundManager };
 main().catch(error => console.error("error in main():", error));
