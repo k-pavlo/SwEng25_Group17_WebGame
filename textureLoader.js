@@ -4,7 +4,7 @@ function loadTexture(gl, url) {
     texture.loaded = false;
     //
     let image = new Image();
-    image.onload = function() {
+    image.onload = function () {
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         //

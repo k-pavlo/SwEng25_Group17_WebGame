@@ -1,17 +1,17 @@
 import { player } from "./main.js";
 import { loadTexture } from "./textureLoader.js";
-import { soundManager} from "./main.js";
+import { soundManager } from "./main.js";
 const REROUTETIMER = 60;
-export class Enemy{
+export class Enemy {
 
-    constructor(gl, program, textureSrc, speed, playerPosition, width, height, health, type, bosstype){
-        this.width= width;
-        this.height=  height;
-        this.gl=gl;
+    constructor(gl, program, textureSrc, speed, playerPosition, width, height, health, type, bosstype) {
+        this.width = width;
+        this.height = height;
+        this.gl = gl;
         this.program = program;
-        this.rerouteCounter=0;
+        this.rerouteCounter = 0;
         this.mapPosition = { x: 0, y: 0 };
-        this.health =  health; // Start all enemies with health status of 3
+        this.health = health; // Start all enemies with health status of 3
         this.bosstype = bosstype;
         this.hitFade = 0.0;
         this.vertexBuffer = gl.createBuffer();
@@ -41,41 +41,41 @@ export class Enemy{
         //this.color = color;
 
         // Define a farther spawn distance
-        const minSpawnDistance = canvas.width / 4; 
+        const minSpawnDistance = canvas.width / 4;
         const maxSpawnDistance = canvas.width / 2;      // Up to full canvas width
         const randomDistance = minSpawnDistance + Math.random() * (maxSpawnDistance - minSpawnDistance);
 
         // 0: left, 1: right, 2: top, 3: bottom
         let spawnSide = Math.floor(Math.random() * 4);
-        switch(spawnSide){
+        switch (spawnSide) {
             case 0: // spawn from the left
                 this.mapPosition.x = playerPosition.x - randomDistance; // start from the leftmost side of the screen
-                this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4; // Random number between -1 and 1
+                this.mapPosition.y = playerPosition.y + (Math.random() * 2 - 1) * canvas.height / 4; // Random number between -1 and 1
                 break;
             case 1: // spawn from the right
                 this.mapPosition.x = playerPosition.x + randomDistance; // start at the rightmost side of the screen
-                this.mapPosition.y = playerPosition.y +(Math.random() * 2 - 1)*canvas.height/4;
+                this.mapPosition.y = playerPosition.y + (Math.random() * 2 - 1) * canvas.height / 4;
                 break;
             case 2: // top
-                this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
+                this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1) * canvas.width / 4;
                 this.mapPosition.y = playerPosition.y + randomDistance; // start at the top of the screen
                 break;
             case 3: // bottom
-                this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1)*canvas.width/4;
-                this.mapPosition.y = playerPosition.y -randomDistance; // start at the bottom of the screen
+                this.mapPosition.x = playerPosition.x + (Math.random() * 2 - 1) * canvas.width / 4;
+                this.mapPosition.y = playerPosition.y - randomDistance; // start at the bottom of the screen
                 break;
         }
         this.visualPosition = {
-            x:-playerPosition.x+(this.mapPosition.x)+(canvas.width/4), 
-            y:+playerPosition.y-(this.mapPosition.y)+(canvas.height/4)
+            x: -playerPosition.x + (this.mapPosition.x) + (canvas.width / 4),
+            y: +playerPosition.y - (this.mapPosition.y) + (canvas.height / 4)
         };
 
-        this.speed =  speed;
+        this.speed = speed;
         this.isActive = true; // flag to track if enemy is active;
         // compute direction vector towards (0,0)
-        let dx = playerPosition.x-this.mapPosition.x;
-        let dy = playerPosition.y-this.mapPosition.y;
-        let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
+        let dx = playerPosition.x - this.mapPosition.x;
+        let dy = playerPosition.y - this.mapPosition.y;
+        let distanceToCenter = Math.sqrt(dx * dx + dy * dy);
 
         // normalize the direction vector
         this.speedX = (dx / distanceToCenter) * this.speed;
@@ -94,36 +94,36 @@ export class Enemy{
         gl.bufferData(gl.ARRAY_BUFFER, this.textureCoords, gl.STATIC_DRAW);
     }
 
-    recalculateDirection(playerPosition){
-        this.rerouteCounter=REROUTETIMER;
+    recalculateDirection(playerPosition) {
+        this.rerouteCounter = REROUTETIMER;
         // compute direction vector towards (0,0)
-        let dx = playerPosition.x-this.mapPosition.x;
-        let dy = playerPosition.y-this.mapPosition.y;
-        let distanceToCenter = Math.sqrt(dx*dx + dy*dy);
+        let dx = playerPosition.x - this.mapPosition.x;
+        let dy = playerPosition.y - this.mapPosition.y;
+        let distanceToCenter = Math.sqrt(dx * dx + dy * dy);
 
         // normalize the direction vector
-        this.speedX = (dx / distanceToCenter) * this.speed*(0.875+Math.random()/4);
-        this.speedY = (dy / distanceToCenter) * this.speed*(0.875+Math.random()/4);
+        this.speedX = (dx / distanceToCenter) * this.speed * (0.875 + Math.random() / 4);
+        this.speedY = (dy / distanceToCenter) * this.speed * (0.875 + Math.random() / 4);
     }
 
-    update(playerPosition){
+    update(playerPosition) {
 
-        if (this.bosstype){
-           // this.specialBossBehavior(playerPosition);
-           this.boss(this.bosstype);
+        if (this.bosstype) {
+            // this.specialBossBehavior(playerPosition);
+            this.boss(this.bosstype);
         }
 
-        if(this.rerouteCounter>0){
+        if (this.rerouteCounter > 0) {
             this.rerouteCounter--;
         }
-        else{
+        else {
             this.recalculateDirection(playerPosition);
         }
         this.mapPosition.x += this.speedX;
         this.mapPosition.y += this.speedY;
 
         // check if enemy is off-screen
-        if(this.visualPosition.x < -canvas.width/1.5 || this.visualPosition.x > canvas.width/1.5 || this.visualPosition.y < -canvas.height/1.5 || this.visualPosition.y > canvas.height/1.5){
+        if (this.visualPosition.x < -canvas.width / 1.5 || this.visualPosition.x > canvas.width / 1.5 || this.visualPosition.y < -canvas.height / 1.5 || this.visualPosition.y > canvas.height / 1.5) {
             this.isActive = false; // mark enemy inactive
         }
 
@@ -135,57 +135,58 @@ export class Enemy{
         return playerPosition;
     }
 
-    detectCollision(projectiles){
-        const thisRange=this.getRange();
+    detectCollision(projectiles) {
+        const thisRange = this.getRange();
         for (let i = 0; i < projectiles.length; i++) {
-            const projectileRange=projectiles[i].getRange();
-            const projectileDamage=projectiles[i].damage;
+            const projectileRange = projectiles[i].getRange();
+            const projectileDamage = projectiles[i].damage;
             if (
-                projectileRange.minX < thisRange.maxX && 
+                projectileRange.minX < thisRange.maxX &&
                 projectileRange.maxX > thisRange.minX &&
-                projectileRange.minY < thisRange.maxY && 
+                projectileRange.minY < thisRange.maxY &&
                 projectileRange.maxY > thisRange.minY) {
-                    
-                    this.flashTimer = 7; // frames to flash (adjust to taste)
-                    this.health = this.health - projectileDamage;
-                    this.hitFade = 1.0;
-                    soundManager.play("hit enemy");
+
+                this.flashTimer = 7; // frames to flash (adjust to taste)
+                this.health = this.health - projectileDamage;
+                this.hitFade = 1.0;
+                soundManager.play("hit enemy");
                 if (this.health <= 0) {
-                        this.spawnExplosion(this.visualPosition.x*2, this.visualPosition.y*2);
-                        this.isActive = false;
-                        console.log("Enemy Killed");
-                        player.addKill();
-                        const dropChance = Math.random();
-                        if (dropChance < 0.3) {
-                            console.log("drop");
-                            player.weapon.addAmmo();
-                        }
-                        
-                    }
-                    else{
-                        console.log(`Enemy hit: ${this.health}`);
-                        //let origin_color = this.color;
-                        //this.color = [1.0, 0.0, 0.0, 1.0]; // bright red
-                        this.width = this.width * .9;
-                        this.height = this.height * .9;
-                        // setTimeout(() => {
-                        //     this.color = origin_color; // return to green, or store original
-                        // }, 100); // flash for 100ms
+                    this.spawnExplosion(this.visualPosition.x * 2, this.visualPosition.y * 2);
+                    this.isActive = false;
+                    console.log("Enemy Killed");
+                    player.addKill();
+                    const dropChance = Math.random();
+                    if (dropChance < 0.3) {
+                        console.log("drop");
+                        player.weapon.addAmmo();
                     }
 
-                    //this.isActive = false; // mark enemy inactive
-                    // Remove the projectile after collision
-                    projectiles.splice(i, 1);
-                    return true; // collision detected
+                }
+                else {
+                    console.log(`Enemy hit: ${this.health}`);
+                    //let origin_color = this.color;
+                    //this.color = [1.0, 0.0, 0.0, 1.0]; // bright red
+                    this.width = this.width * .9;
+                    this.height = this.height * .9;
+                    // setTimeout(() => {
+                    //     this.color = origin_color; // return to green, or store original
+                    // }, 100); // flash for 100ms
+                }
+
+                //this.isActive = false; // mark enemy inactive
+                // Remove the projectile after collision
+                projectiles.splice(i, 1);
+                return true; // collision detected
             }
         }
     }
 
-    draw(playerOffset){
+    draw(playerOffset) {
         const gl = this.gl;
         this.visualPosition = {
-            x:-playerOffset.x+this.mapPosition.x+canvas.width/4, 
-            y:+playerOffset.y-this.mapPosition.y+canvas.height/4};
+            x: -playerOffset.x + this.mapPosition.x + canvas.width / 4,
+            y: +playerOffset.y - this.mapPosition.y + canvas.height / 4
+        };
         // Update the buffer with the new position
         const vertices = new Float32Array([
             this.visualPosition.x - this.width, this.visualPosition.y - this.height, // bottom left
@@ -203,7 +204,7 @@ export class Enemy{
         // Update the buffer data
         gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 
-        if (this.hitFade > 0){
+        if (this.hitFade > 0) {
             this.hitFade -= 0.05;
         }
 
@@ -224,7 +225,7 @@ export class Enemy{
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
         gl.uniform2f(this.translationUniform, this.visualPosition.x, this.visualPosition.y);
-        
+
         // Set up texture buffer
         gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
         gl.enableVertexAttribArray(this.textureAttribute);
@@ -251,11 +252,11 @@ export class Enemy{
     }
 
     getRange() {
-        return({
-            "minX":this.mapPosition.x-(this.width/2),
-            "maxX":this.mapPosition.x+(this.width/2),
-            "minY":this.mapPosition.y-(this.height/2),
-            "maxY":this.mapPosition.y+(this.height/2)
+        return ({
+            "minX": this.mapPosition.x - (this.width / 2),
+            "maxX": this.mapPosition.x + (this.width / 2),
+            "minY": this.mapPosition.y - (this.height / 2),
+            "maxY": this.mapPosition.y + (this.height / 2)
         })
     }
 
@@ -263,23 +264,23 @@ export class Enemy{
         this.speed = speed;
     }
 
-    boss(bosstype){
+    boss(bosstype) {
         this.bosstype = bosstype;
 
-        if(bosstype){
-            if (this.health == 0){
+        if (bosstype) {
+            if (this.health == 0) {
                 return false;
             }
-            else { 
+            else {
                 this.speed * this.health;
                 return false;
-             }
+            }
         }
         else {
             return false;
         }
 
-        
+
 
     }
 
@@ -310,12 +311,12 @@ export class Enemy{
     //                 return true; // collision detected
     //         }
     //     }
-        
+
     //         this.health = health --; // Health decrease
     //         if(health > 0){
     //             this.isActive = false;
     //         }
 
-    
+
     // }
 }

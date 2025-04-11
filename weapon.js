@@ -2,7 +2,7 @@ import { projectile } from "./projectile.js";
 import { soundManager } from "./main.js";
 
 export class Weapon {
-    constructor(gl, shaderProgram, color = [0.0, 1.0, 1.0, 1.0])  {
+    constructor(gl, shaderProgram, color = [0.0, 1.0, 1.0, 1.0]) {
         this.gl = gl;
         this.shaderProgram = shaderProgram;
         this.cooldown = 20;
@@ -34,17 +34,17 @@ export class Weapon {
     }
 
     shoot(cursorPosition, playerPosition) {
-        if(this.currentAmmo > 0 ) {
-        this.projectiles.push(new projectile(this.gl, this.shaderProgram, "/assets/projectile.png", cursorPosition, playerPosition, 10, 10, this.range, this.damage));
-        this.currentAmmo--;
+        if (this.currentAmmo > 0) {
+            this.projectiles.push(new projectile(this.gl, this.shaderProgram, "/assets/projectile.png", cursorPosition, playerPosition, 10, 10, this.range, this.damage));
+            this.currentAmmo--;
         }
     }
 
     reload() {
-        if(this.maxAmmo > 0) {
-        soundManager.play("reload");
-        this.maxAmmo = this.maxAmmo - (this.magAmmo - this.currentAmmo);  
-        this.currentAmmo = this.magAmmo;
+        if (this.maxAmmo > 0) {
+            soundManager.play("reload");
+            this.maxAmmo = this.maxAmmo - (this.magAmmo - this.currentAmmo);
+            this.currentAmmo = this.magAmmo;
         }
     }
 
@@ -55,7 +55,7 @@ export class Weapon {
         }
     }
 
-    getProjectiles(){
+    getProjectiles() {
         return this.projectiles;
     }
 

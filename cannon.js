@@ -5,8 +5,8 @@ export class cannon extends Weapon {
     constructor(gl, program) {
         super(gl, program);
         this.gl = gl;
-        this.shaderProgram = program; 
-        this.cooldown = 30;  
+        this.shaderProgram = program;
+        this.cooldown = 30;
         this.cooldownTimer = 0;
         this.speed = 5;
         this.range = 150;

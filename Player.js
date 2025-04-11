@@ -1,7 +1,7 @@
 // Player Class
 import { blaster } from "./blaster.js";
 import { cannon } from "./cannon.js";
-import { lasergun} from "./lasergun.js";
+import { lasergun } from "./lasergun.js";
 import { loadTexture } from "./textureLoader.js";
 import { Matrix3 } from "./matrix3.js";
 
@@ -28,10 +28,10 @@ export class Player {
         this.weapons = {
             blaster: new blaster(gl, projectileProgram),
             cannon: new cannon(gl, projectileProgram),
-            lasergun: new lasergun(gl, projectileProgram) 
+            lasergun: new lasergun(gl, projectileProgram)
         };
         this.lives = 3; // player's health
-        this.invincible = false; 
+        this.invincible = false;
         this.invincibleUntil = 0; // add a cooldown period where player can't be hit again
         // Set weapon unlock status
         this.weapons.blaster.unlocked = true; // Default weapon is always unlocked
@@ -59,11 +59,11 @@ export class Player {
             1.0, 0.0 // bottom right
         ]);
 
-        this.visualPosition={x:this.mapPosition.x+canvas.width/4, y:this.mapPosition.y+canvas.height/4};
-        
+        this.visualPosition = { x: this.mapPosition.x + canvas.width / 4, y: this.mapPosition.y + canvas.height / 4 };
+
         gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, this.vertices, gl.STATIC_DRAW);
-        
+
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.indices, gl.STATIC_DRAW);
 
@@ -72,15 +72,15 @@ export class Player {
     }
 
     update(keys, cursorPosition) {
-        
+
         this.rotationAngle = Math.atan2(this.visualPosition.x / 2 - cursorPosition.x, this.visualPosition.y / 2 - cursorPosition.y);
-        
+
         // movement key system
         if (keys["ArrowLeft"] || keys["a"]) this.mapPosition.x -= this.speed;
         if (keys["ArrowRight"] || keys["d"]) this.mapPosition.x += this.speed;
         if (keys["ArrowUp"] || keys["w"]) this.mapPosition.y += this.speed;
         if (keys["ArrowDown"] || keys["s"]) this.mapPosition.y -= this.speed;
-        
+
         // **Weapon switching using number keys**
         if (keys["1"]) this.weapon = this.weapons.blaster;
         if (keys["2"] && this.weapons.lasergun.unlocked) this.weapon = this.weapons.lasergun;
@@ -98,7 +98,7 @@ export class Player {
         this.visualPosition.y = canvas.height / 2;
         const gl = this.gl;
         gl.useProgram(this.program);
-        
+
         // Set up position buffer
         gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
         gl.enableVertexAttribArray(this.positionAttribute);
@@ -106,7 +106,7 @@ export class Player {
 
         // Set the resolution of the player
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
-        
+
         // Compute the matrices
         this.translationMatrix = Matrix3.translation(this.visualPosition.x, this.visualPosition.y);
         this.rotationMatrix = Matrix3.rotation(this.rotationAngle);
@@ -147,60 +147,60 @@ export class Player {
         return this.mapPosition;
     }
 
-    getOffset(){
-        return({x:this.mapPosition.x, y:this.mapPosition.y});
+    getOffset() {
+        return ({ x: this.mapPosition.x, y: this.mapPosition.y });
     }
-    getRange(){
-        return({
-            "minX":this.mapPosition.x-(this.width/2),
-            "maxX":this.mapPosition.x+(this.width/2),
-            "minY":this.mapPosition.y-(this.height/2),
-            "maxY":this.mapPosition.y+(this.height/2)
+    getRange() {
+        return ({
+            "minX": this.mapPosition.x - (this.width / 2),
+            "maxX": this.mapPosition.x + (this.width / 2),
+            "minY": this.mapPosition.y - (this.height / 2),
+            "maxY": this.mapPosition.y + (this.height / 2)
         })
     }
 
-    getSpeed(){
+    getSpeed() {
         return this.speed;
     }
 
-    setSpeed(speed){
+    setSpeed(speed) {
         this.speed = speed;
     }
 
-    getLives(){
+    getLives() {
         return this.lives;
     }
 
-    loseLife(soundManager){
-        if(this.invincible) return;
+    loseLife(soundManager) {
+        if (this.invincible) return;
         soundManager.play("hit sound");
         this.lives--;
         this.invincible = true;
         this.invincibleUntil = performance.now() + 1000; // 1 second of invincibility
     }
 
-    updateInvincibility(){
-        if(this.invincible && performance.now() >= this.invincibleUntil){
+    updateInvincibility() {
+        if (this.invincible && performance.now() >= this.invincibleUntil) {
             this.invincible = false;
         }
     }
 
-    detectCollision(enemies){
-        const thisRange=this.getRange();
+    detectCollision(enemies) {
+        const thisRange = this.getRange();
         for (let i = 0; i < enemies.length; i++) {
-            const enemyRange=enemies[i].getRange();
+            const enemyRange = enemies[i].getRange();
             if (
-                enemyRange.minX < thisRange.maxX && 
+                enemyRange.minX < thisRange.maxX &&
                 enemyRange.maxX > thisRange.minX &&
-                enemyRange.minY < thisRange.maxY && 
+                enemyRange.minY < thisRange.maxY &&
                 enemyRange.maxY > thisRange.minY) {
-                    return true; // collision detected
+                return true; // collision detected
             }
         }
         return false;
     }
 
-    getProjectiles(){
+    getProjectiles() {
         return this.weapon.getProjectiles();
     }
 

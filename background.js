@@ -13,6 +13,6 @@ export class Background {
     }
 
     draw() {
-        this.imageScreen.draw({y: this.offsetY});
+        this.imageScreen.draw({ y: this.offsetY });
     }
 }

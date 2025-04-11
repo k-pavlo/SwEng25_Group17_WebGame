@@ -33,7 +33,7 @@ describe("Player Class Tests", () => {
             <div id="ammoDisplay"></div>
             <div id="weaponDisplay"></div>
         `;
-        
+
         player = new Player(mockGL, mockProgram, 5, [1, 0, 0, 1], 10, 10);
         player.weapons.lasergun.unlocked = true;
         player.weapons.cannon.unlocked = true;
@@ -47,7 +47,7 @@ describe("Player Class Tests", () => {
     test("Player movement updates position correctly", () => {
         const keys = { "ArrowRight": true };
         const initialX = player.getPosition().x;
-        
+
         player.update(keys, { x: 0, y: 0 });
 
         expect(player.getPosition().x).toBe(initialX + player.speed); // Should move right by speed

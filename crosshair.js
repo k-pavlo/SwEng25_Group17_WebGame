@@ -63,7 +63,7 @@ export class Crosshair {
         gl.uniform2f(this.resolutionUniform, canvas.width, canvas.height);
         // Set the translation (position) of the player
         gl.uniform2f(this.translationUniform, this.mapPosition.x, this.mapPosition.y);
-        
+
         // Set up texture buffer
         gl.bindBuffer(gl.ARRAY_BUFFER, this.textureBuffer);
         gl.enableVertexAttribArray(this.textureAttribute);
