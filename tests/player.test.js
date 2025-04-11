@@ -7,9 +7,6 @@ global.canvas = {
     height: 600
 };
 
-const mockProjectileProgram = {};
-const mockTextureSrc = "mockTexture.png";
-
 // Mock WebGL context
 const mockGL = {
     createBuffer: jest.fn(),
