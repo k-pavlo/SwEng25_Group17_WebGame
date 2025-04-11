@@ -79,6 +79,7 @@ let isGameOver = false;
 let gameStarted = true;
 let gamePaused = false;
 let inSettings = false;
+let inAbout = false;
 let lastMenu = null;
 let ecoMode = false;
 
@@ -234,7 +235,7 @@ async function main() {
     });
 
     //Settings Logic
-    document.getElementById("settingsButton_S").addEventListener("click", function() {
+    document.getElementById("settingsButton_S").addEventListener("click", function () {
         inSettings = true;
         gameStarted = false;
         lastMenu = "start";
@@ -242,9 +243,9 @@ async function main() {
         document.getElementById("playButton").style.display = "none";
         document.getElementById("settingsButton_S").style.display = "none";
         document.getElementById("aboutButton_S").style.display = "none";
-      });
-      
-      document.getElementById("settingsButton_P").addEventListener("click", () => {
+    });
+
+    document.getElementById("settingsButton_P").addEventListener("click", () => {
         inSettings = true;
         gamePaused = false;
         lastMenu = "pause";
@@ -252,59 +253,101 @@ async function main() {
         document.getElementById("resumeButton").style.display = "none";
         document.getElementById("restartButton_P").style.display = "none";
         document.getElementById("settingsButton_P").style.display = "none";
-      });
-      
-      document.getElementById("settingsButton_GO").addEventListener("click", () => {
+    });
+
+    document.getElementById("settingsButton_GO").addEventListener("click", () => {
         inSettings = true;
         isGameOver = false;
         lastMenu = "gameover";
 
-        document.getElementById("leaderBoard").style.display = "none"; 
+        document.getElementById("leaderBoard").style.display = "none";
         document.getElementById("restartButton_GO").style.display = "none";
         document.getElementById("settingsButton_GO").style.display = "none";
         document.getElementById("aboutButton_GO").style.display = "none";
-      });
+    });
 
-      document.getElementById("backFromSettingsButton").addEventListener("click", () => {
+    document.getElementById("backFromSettingsButton").addEventListener("click", () => {
         inSettings = false;
         document.getElementById("ecoModeButton").style.display = "none";
         document.getElementById("backFromSettingsButton").style.display = "none";
-      
-        switch (lastMenu) {
-          case "start":
-            gameStarted = true;
-            renderStartScreen();
-            break;
-          case "pause":
-            gamePaused = true;
-            renderPauseScreen();
-            break;
-          case "gameover":
-            isGameOver = true;
-            renderGameOverScreen();
-            break;
-        }
-      
-        lastMenu = null;
-      });
 
-      document.getElementById("ecoModeButton").addEventListener("click", () => {
-        if(ecoMode){
+        switch (lastMenu) {
+            case "start":
+                gameStarted = true;
+                renderStartScreen();
+                break;
+            case "pause":
+                gamePaused = true;
+                renderPauseScreen();
+                break;
+            case "gameover":
+                isGameOver = true;
+                renderGameOverScreen();
+                break;
+        }
+
+        lastMenu = null;
+    });
+
+    document.getElementById("ecoModeButton").addEventListener("click", () => {
+        if (ecoMode) {
             ecoMode = false;
             TARGET_FPS = 144;
-            currentVisualFrame=0;
-            currentPhysicsUpdate=0;
+            currentVisualFrame = 0;
+            currentPhysicsUpdate = 0;
         }
-        else{
+        else {
             ecoMode = true;
             TARGET_FPS = 10;
-            currentVisualFrame=0;
-            currentPhysicsUpdate=0;
+            currentVisualFrame = 0;
+            currentPhysicsUpdate = 0;
         }
         const button = document.getElementById("ecoModeButton");
         button.textContent = ecoMode ? "Disable Eco Mode" : "Enable Eco Mode";
         console.log(`Eco Mode: ${ecoMode ? "ON" : "OFF"}`);
-      });
+    });
+
+    //About buttons Logic
+    document.getElementById("aboutButton_S").addEventListener("click", function () {
+        inAbout = true;
+        gameStarted = false;
+        lastMenu = "start";
+
+        document.getElementById("playButton").style.display = "none";
+        document.getElementById("settingsButton_S").style.display = "none";
+        document.getElementById("aboutButton_S").style.display = "none";
+    });
+
+    document.getElementById("aboutButton_GO").addEventListener("click", () => {
+        inAbout = true;
+        isGameOver = false;
+        lastMenu = "gameover";
+
+        document.getElementById("leaderBoard").style.display = "none";
+        document.getElementById("restartButton_GO").style.display = "none";
+        document.getElementById("settingsButton_GO").style.display = "none";
+        document.getElementById("aboutButton_GO").style.display = "none";
+    });
+
+    document.getElementById("backFromAboutButton").addEventListener("click", () => {
+        inAbout = false;
+        document.getElementById("backFromAboutButton").style.display = "none";
+        document.getElementById("aboutText").style.display = "none";
+        document.getElementById("teamText").style.display = "none";
+
+        switch (lastMenu) {
+            case "start":
+                gameStarted = true;
+                renderStartScreen();
+                break;
+            case "gameover":
+                isGameOver = true;
+                renderGameOverScreen();
+                break;
+        }
+
+        lastMenu = null;
+    });
 
 
     // Debounce key logic
@@ -323,6 +366,7 @@ async function main() {
     const pauseScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/PauseScreen.png");
     const gameOverScr = new imageScreen(gl, imageScreenShaderProgram, "/assets/GameOverScreen.png");
     const settingsScr = new imageScreen(gl, imageScreenShaderProgram, "assets/SettingsScreen.png");
+    const AboutScr = new imageScreen(gl, imageScreenShaderProgram, "assets/AboutScreen.png");
 
     crosshair = new Crosshair(gl, crosshairShaderProgram, "/assets/crosshair.png", 10);
     // Create Player Object
@@ -660,7 +704,7 @@ async function main() {
         settingsScr.draw();
         crosshair.update(cursorPosition.x, cursorPosition.y);
         crosshair.draw();
-      
+
         document.getElementById("ecoModeButton").style.display = "block";
         document.getElementById("backFromSettingsButton").style.display = "block";
         weaponDisplay.style.display = "none";
@@ -668,8 +712,23 @@ async function main() {
         document.querySelectorAll(".weapon-icon").forEach(icon => {
             icon.style.display = "none";
         });
-      }
+    }
 
+    function renderAboutScreen() {
+        soundManager.pause("background music");
+        AboutScr.draw();
+        crosshair.update(cursorPosition.x, cursorPosition.y);
+        crosshair.draw();
+
+        document.getElementById("backFromAboutButton").style.display = "block";
+        document.getElementById("aboutText").style.display = "block";
+        document.getElementById("teamText").style.display = "block";
+        weaponDisplay.style.display = "none";
+        ammoDisplay.style.display = "none";
+        document.querySelectorAll(".weapon-icon").forEach(icon => {
+            icon.style.display = "none";
+        });
+    }
 
     function restartGame() {
         player.lives = 3;
@@ -771,7 +830,7 @@ async function main() {
             dashActive = false;
         }
 
-        if(gameStarted || gamePaused || isGameOver || inSettings){
+        if(gameStarted || gamePaused || isGameOver || inSettings || inAbout){
             while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
                 currentPhysicsUpdate++;
             }
@@ -797,7 +856,7 @@ async function main() {
             // scoreBox.style.backgroundColor = "#c81fbaac";
             // leaderBoard.style.display="none";
         }
-        else if(!gameStarted && !gamePaused && !isGameOver && !inSettings){
+        else if(!gameStarted && !gamePaused && !isGameOver && !inSettings && !inAbout){
             leaderBoard.style.display="none";
             while(currentPhysicsUpdate < (currentTime / UPDATE_COOLDOWN) ){
                 updateGame();
@@ -810,6 +869,8 @@ async function main() {
         }
 
         if (inSettings) renderSettingsScreen();
+
+        if (inAbout) renderAboutScreen();
         
         requestAnimationFrame(update); // Loop
     }
