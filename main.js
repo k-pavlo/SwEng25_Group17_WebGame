@@ -65,7 +65,7 @@ const ENEMY_INCREASE_TIME = 400;
 let TARGET_FPS = 144;
 
 
-const FRAME_LENGTH = 1000 / TARGET_FPS;
+// const FRAME_LENGTH = 1000 / TARGET_FPS;
 let currentVisualFrame = 0;
 
 const UPDATE_PER_SECOND = 144;
@@ -501,8 +501,8 @@ async function main() {
                     //enemy_color = [0.0, 1.0, 0.0, 1.0];   // Green Medium 
                     enemy_health = 9;
                     enemy_speed = ENEMY_SPEED * 2;
-                    enemyWidth = enemyWidth;
-                    enemyHeight = enemyHeight;
+                    // enemyWidth = enemyWidth;
+                    // enemyHeight = enemyHeight;
                     enemyTexture = "/assets/mediumEnemy.png";
                     enemies.push(new Enemy(gl, enemyShaderProgram, enemyTexture, enemy_speed, player.getPosition(), enemyWidth, enemyWidth, enemy_health, enemy_type, boss_enemy));
                     break;
