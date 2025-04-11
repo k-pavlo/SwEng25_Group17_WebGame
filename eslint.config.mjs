@@ -11,6 +11,7 @@ export default [
         ...globals.node,
         ...globals.jest,  // Add Jest globals
         canvas: "readonly",
+        Howl: "readonly",
       },
     },
   },
