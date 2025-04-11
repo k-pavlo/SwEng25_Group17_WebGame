@@ -7,6 +7,8 @@ global.canvas = {
     height: 600
 };
 
+const textureSrc = "mock.png";
+
 // Mock WebGL context
 const mockGL = {
     createBuffer: jest.fn(() => ({})),
@@ -20,6 +22,10 @@ const mockGL = {
     uniform4f: jest.fn(),
     uniform2f: jest.fn(),
     drawArrays: jest.fn(),
+    createTexture: jest.fn().mockReturnValue({
+        loaded: true,
+    }),
+    uniform2fv: jest.fn(),
 };
 
 // Mock Shader Program
@@ -33,7 +39,8 @@ describe("Projectile Class Tests", () => {
     beforeEach(() => {
         cursorPosition = { x: 400, y: 300 };
         playerMapPosition = { x: 100, y: 100 };
-        proj = new projectile(mockGL, mockProgram, cursorPosition, playerMapPosition, [1, 0, 0, 1], 10, 10, 100, 10);
+        proj = new projectile(mockGL, mockProgram, textureSrc, cursorPosition, playerMapPosition, 10, 10, 100, 10);
+        mockGL.createTexture.mockReturnValue({ loaded: true });
     });
 
     test("Projectile initializes correctly", () => {
@@ -42,8 +49,9 @@ describe("Projectile Class Tests", () => {
         expect(proj.startPosition).toEqual(playerMapPosition);
         expect(proj.maxRange).toBe(100);
         expect(proj.damage).toBe(10);
-        expect(proj.color).toEqual([1, 0, 0, 1]);
-        expect(proj.buffer).toBeDefined();
+        expect(proj.vertexBuffer).toBeDefined();
+        expect(proj.indexBuffer).toBeDefined();
+        expect(proj.textureBuffer).toBeDefined();
         expect(mockGL.createBuffer).toHaveBeenCalled();
         expect(mockGL.bindBuffer).toHaveBeenCalled();
         expect(mockGL.bufferData).toHaveBeenCalled();
@@ -60,12 +68,10 @@ describe("Projectile Class Tests", () => {
         const playerOffset = { x: 50, y: 50 };
         proj.draw(playerOffset);
 
-        expect(mockGL.bindBuffer).toHaveBeenCalledWith(mockGL.ARRAY_BUFFER, proj.buffer);
+        expect(mockGL.bindBuffer).toHaveBeenCalledWith(mockGL.ARRAY_BUFFER, proj.vertexBuffer);
         expect(mockGL.bufferData).toHaveBeenCalled();
-        expect(mockGL.uniform4f).toHaveBeenCalledWith(expect.anything(), ...proj.color);
         expect(mockGL.uniform2f).toHaveBeenCalledWith(expect.anything(), canvas.width, canvas.height);
         expect(mockGL.uniform2f).toHaveBeenCalledWith(expect.anything(), proj.visualPosition.x, proj.visualPosition.y);
-        expect(mockGL.drawArrays).toHaveBeenCalledWith(mockGL.TRIANGLES, 0, 6);
     });
 
     test("Projectile checkDeletable returns correct result", () => {

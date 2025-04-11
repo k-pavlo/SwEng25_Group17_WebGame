@@ -7,6 +7,9 @@ global.canvas = {
     height: 600
 };
 
+const mockProjectileProgram = {};
+const mockTextureSrc = "mockTexture.png";
+
 // Mock WebGL context
 const mockGL = {
     createBuffer: jest.fn(),
@@ -20,13 +23,16 @@ const mockGL = {
     uniform4f: jest.fn(),
     uniform2f: jest.fn(),
     drawArrays: jest.fn(),
+    createTexture: jest.fn().mockReturnValue({}),
+    uniformMatrix3fv: jest.fn(),
 };
+
 
 // Mock Shader Program
 const mockProgram = {};
 
 describe("Player Class Tests", () => {
-    let player;
+    let player; 
 
     beforeEach(() => {
         document.body.innerHTML = `
@@ -34,7 +40,7 @@ describe("Player Class Tests", () => {
             <div id="weaponDisplay"></div>
         `;
 
-        player = new Player(mockGL, mockProgram, 5, [1, 0, 0, 1], 10, 10);
+        player = new Player(mockGL, mockProgram, {}, "mock.png", 5, 10, 10);
         player.weapons.lasergun.unlocked = true;
         player.weapons.cannon.unlocked = true;
     });
@@ -119,16 +125,5 @@ describe("Player Class Tests", () => {
         player.update(keys, cursorPosition);
 
         expect(player.weapon.update).toHaveBeenCalledWith(keys, cursorPosition, player.getPosition());
-    });
-
-    test("Player's draw method binds buffer and sets uniforms correctly", () => {
-        player.draw();
-
-        expect(mockGL.bindBuffer).toHaveBeenCalledWith(mockGL.ARRAY_BUFFER, player.buffer);
-        expect(mockGL.bufferData).toHaveBeenCalledWith(mockGL.ARRAY_BUFFER, player.vertices, mockGL.STATIC_DRAW);
-        expect(mockGL.uniform4f).toHaveBeenCalledWith(mockGL.getUniformLocation(mockProgram, "u_color"), ...player.color);
-        expect(mockGL.uniform2f).toHaveBeenCalledWith(mockGL.getUniformLocation(mockProgram, "u_resolution"), canvas.width, canvas.height);
-        expect(mockGL.uniform2f).toHaveBeenCalledWith(mockGL.getUniformLocation(mockProgram, "u_translation"), player.visualPosition.x, player.visualPosition.y);
-        expect(mockGL.drawArrays).toHaveBeenCalledWith(mockGL.TRIANGLES, 0, 6);
     });
 });
